@@ -74,6 +74,8 @@ header { flex:none; color:var(--quiet); font-size:13px; font-variant-numeric:tab
 
 /* Одна сетка для заголовков и виртуальных строк. */
 main { flex:1; min-height:0; overflow:auto; overflow-anchor:none; overscroll-behavior:contain; position:relative; contain:layout paint }
+main:focus-visible { outline:none }
+main:focus-visible thead { border-bottom-color:var(--ring) }
 table,thead,tbody { display:block }
 table { width:100%; min-width:calc(530px + 23.2em); min-height:100%; border-spacing:0; text-align:left }
 thead { position:sticky; top:0; z-index:3; height:var(--head); background:var(--band); border-bottom:1px solid var(--edge); user-select:none }
@@ -95,7 +97,8 @@ tbody { position:relative; min-height:0 }
 .item::after { content:""; position:absolute; left:var(--pad); right:var(--pad); bottom:-2px; height:1px; background:var(--line); pointer-events:none }
 .item:not(.editing):hover { background:var(--hover) }
 .item.done { opacity:.7 }
-.item.marked,.item.marked:hover,.item.editing { background:var(--select); outline:1.5px solid var(--ring); outline-offset:-1.5px; border-radius:6px; z-index:1 }
+.item.marked,.item.editing { outline:1.5px solid var(--ring); outline-offset:-1.5px; border-radius:6px; z-index:1 }
+.item[aria-selected=true],.item[aria-selected=true]:hover,.item.editing { background:var(--select) }
 .item.editing { width:min(100%,100vw); grid-template-columns:minmax(0,1fr) }
 td { overflow:hidden; text-overflow:ellipsis; font-size:1em }
 td.tick { padding:0; height:100% }
@@ -141,17 +144,18 @@ body.drawing,body.drawing * { cursor:crosshair; user-select:none }
 /* Нижняя панель всегда остаётся на экране. */
 footer { position:relative; flex:none; padding:14px var(--pad) max(17px,env(safe-area-inset-bottom)); border-top:1px solid var(--edge); background:var(--canvas) }
 search { display:block }
-#chips,#preview { display:flex; align-items:center; overflow-x:auto; white-space:nowrap; scrollbar-width:none; min-width:0 }
-#chips:empty,#preview:empty { display:none }
-#chips { font-size:max(13px,.84em); gap:7px; padding-bottom:11px; scroll-snap-type:x proximity }
+.query-panel { display:grid; height:max(30px,calc(1.35em + 6px)); grid-template:100% / minmax(0,1fr) auto; margin-bottom:11px }
+#selection-note { grid-area:1/2; align-self:center; font-size:12px; margin-left:10px; white-space:nowrap; color:var(--quiet) }
+#chips,#preview { grid-area:1/1; display:flex; align-items:center; overflow-x:auto; overflow-y:hidden; white-space:nowrap; scrollbar-width:none; min-width:0 }
+#chips { font-size:max(13px,.84em); gap:7px; scroll-snap-type:x proximity }
 .chip { display:inline-flex; align-items:center; flex:none; height:30px; max-width:min(360px,75vw); padding-right:2px; border-radius:8px; border:1px solid var(--edge); background:var(--raised); scroll-snap-align:start }
-.chip:is(:hover,.active) { background:var(--select); color:var(--accent); border-color:var(--outline) }
+.chip:hover { background:var(--select); color:var(--accent); border-color:var(--outline) }
 .chip>button { display:flex; gap:6px; align-items:center; height:100%; min-width:0; padding:0 5px 0 10px }
 .chip svg { width:15px; height:15px }
 .chip .x { justify-content:center; padding:0; min-width:25px; height:24px; color:var(--quiet); border-radius:6px; flex:none }
 .chip .x:hover { background:var(--chip); color:var(--danger) }
 .caption { white-space:pre; text-overflow:ellipsis; overflow:hidden }
-#preview { font-size:.91em; margin:0 3px 11px; min-height:28px; color:var(--quiet); white-space:pre }
+#preview { font-size:.91em; margin-inline:3px; color:var(--quiet); white-space:pre }
 #preview>* { flex:none }
 #preview .pill { font-size:.93em; max-width:none }
 .token-tag { color:var(--accent); text-decoration:underline dashed; text-underline-offset:4px }
@@ -163,8 +167,14 @@ search { display:block }
 .entry:focus-within { border-color:var(--ring); box-shadow:0 0 0 4px var(--focus-halo),0 3px 9px rgb(22 46 54 / .035) }
 .entry>label svg { width:21px; height:21px; stroke-width:1.85; color:var(--subtle) }
 .entry:focus-within label svg { color:var(--accent) }
-#query { background:none; padding:0; outline:none; border:none; line-height:1.5; flex:1; min-width:0; height:100%; border-radius:0; caret-color:var(--accent) }
+#query { background:none; padding:0; outline:none; border:none; line-height:1.5; flex:1; min-width:0; height:100%; border-radius:0; caret-color:var(--accent); text-overflow:ellipsis }
 #query::placeholder { opacity:1; color:var(--subtle) }
+.selection-actions { display:flex; flex:none; align-items:center; gap:2px; padding-right:10px; border-right:1px solid var(--edge); margin-right:-5px }
+.selection-actions button { min-height:30px; min-width:30px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 8px; border-radius:7px; font-size:13px; font-weight:500; color:var(--quiet); white-space:nowrap }
+.selection-actions svg { width:16px; height:16px }
+.selection-actions button:is(:hover,:focus-visible) { background:var(--hover); color:var(--accent) }
+#delete-selected:is(:hover,:focus-visible) { color:var(--danger) }
+.selection-actions button:active { background:var(--chip) }
 .save-slot { display:flex; flex:none; cursor:default; margin-right:-5px }
 #save-query { width:32px; height:32px; display:grid; place-items:center; border-radius:8px; color:var(--quiet); opacity:.52 }
 #save-query svg { width:20px; height:20px }
@@ -178,7 +188,7 @@ search { display:block }
 #enter svg { width:15px; height:15px }
 .entry.ready #enter { color:white; background:var(--bright); border-color:transparent; box-shadow:none }
 #enter:hover { filter:brightness(.94) }
-#toast { margin:0 auto 10px; background:var(--text); color:var(--canvas); font-size:13px; padding:5px 14px; border-radius:8px; max-width:90vw; width:max-content }
+#toast { position:absolute; z-index:4; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); pointer-events:none; background:var(--text); color:var(--canvas); font-size:13px; padding:5px 14px; border-radius:8px; max-width:90vw; width:max-content }
 #toast:empty { display:none }
 #suggestions,dialog { position:fixed; z-index:9; background:var(--raised); color:var(--text); padding:5px; border:1px solid var(--edge); border-radius:12px; box-shadow:0 5px 25px var(--shade); overscroll-behavior:contain }
 #suggestions { margin:0; inset:auto; width:min(270px,90vw); max-height:50vh; overflow-y:auto; font-size:var(--size); list-style:none }
@@ -222,6 +232,9 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   .found { font-size:12px }
   footer { padding-block:11px max(12px,env(safe-area-inset-bottom)) }
   .entry { gap:9px; height:49px; padding-left:12px }
+  .selection-actions { padding-right:5px; gap:0 }
+  .selection-actions button { padding:0 }
+  .selection-actions span { display:none }
   #enter { padding:0 8px }
   #enter span { display:none }
   #enter svg { width:17px; height:17px }
@@ -245,7 +258,9 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   .tools a { margin-left:0 }
 }
 @media (pointer:coarse),(hover:none) {
+  .query-panel { height:34px }
   .chip { height:34px }
+  .selection-actions button { min-height:34px; min-width:32px }
   .chip .x { min-width:30px; height:30px }
   #query,#edit { font-size:max(16px,1em) }
 }
@@ -308,7 +323,7 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
     <button id="merge" title="Добавить только записи из файла">Объединить</button>
   </div>
 </header>
-<main id="viewport" aria-labelledby="caption" tabindex="-1">
+<main id="viewport" aria-labelledby="caption" tabindex="-1" aria-keyshortcuts="Control+C Control+Z">
   <table id="collection" aria-rowcount="1">
     <caption class="sr" id="caption">Коллекция</caption>
     <thead>
@@ -329,11 +344,27 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
 <footer>
   <div id="toast" role="status"></div>
   <search>
-    <div id="chips" role="group" aria-label="Сохранённые запросы"></div>
-    <div id="preview"></div>
+    <div class="query-panel">
+      <div id="chips" role="group" aria-label="Сохранённые запросы"></div>
+      <div id="preview" hidden></div>
+      <span id="selection-note" role="status" hidden></span>
+    </div>
     <form class="entry" id="entry">
       <label for="query"><span class="sr">Искать или добавить</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.4"/><path d="m16 16 5 5"/></svg></label>
       <input id="query" name="query" type="text" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" placeholder="искать или добавить" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="enter">
+      <div class="selection-actions" id="selection-actions" role="group" aria-label="Действия с выделенными записями" hidden>
+        <button id="delete-selected" type="button" value="delete" aria-label="Удалить" title="Удалить сразу. Для отмены нажмите Ctrl+Z">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m-10 0 1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/></svg>
+          <span>Удалить</span>
+        </button>
+        <button id="archive-selected" type="button" value="archive" aria-label="В архив" title="Перенести выделенные записи в архив">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-9 5h4"/></svg>
+          <span>В архив</span>
+        </button>
+        <button id="cancel-selection" type="button" value="clear" aria-label="Отмена" title="Снять выделение (Esc)">
+          <svg aria-hidden="true"><use href="#i-x"/></svg><span>Отмена</span>
+        </button>
+      </div>
       <span class="save-slot" title="Сохранить запрос (Ctrl+S)">
         <button id="save-query" type="button" aria-label="Сохранить запрос" aria-keyshortcuts="Control+S">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
@@ -364,6 +395,7 @@ const root = document.documentElement;
 const viewport = $('viewport'), table = $('collection'), rows = $('rows'), head = table.tHead;
 const query = $('query'), chips = $('chips'), preview = $('preview'), suggestions = $('suggestions');
 const saveButton = $('save-query'), MAX_SAVED_QUERIES = 10;
+const selectionActions = $('selection-actions');
 const dialog = $('remove'), lasso = $('lasso'), modes = $('modes');
 const sizes = [14,16,18], defaultSort = () => ({field:'created', direction:'asc'});
 let settings = {theme:'light', fontSize:16, savedQueries:[]}, sort = defaultSort();
@@ -399,6 +431,11 @@ function focusInput() {
   if (dialog.open) return;
   const target = editor ? editor.input : query;
   if (document.activeElement !== target) target.focus({preventScroll:true});
+}
+function focusList() {
+  if (editor || dialog.open || importing) return;
+  closePopup();
+  if (document.activeElement !== viewport) viewport.focus({preventScroll:true});
 }
 function toast(message, duration = 3100) {
   clearTimeout(toastTimer);
@@ -516,6 +553,8 @@ function typeClass(value) {
 }
 function showPreview() {
   const input = editor ? editor.input : query;
+  chips.hidden = Boolean(input.value.length || editor);
+  preview.hidden = !chips.hidden;
   const fragment = document.createDocumentFragment();
   if (input.value.trim()) {
     const {parts} = parse(input.value,null,true);
@@ -532,6 +571,16 @@ function showPreview() {
   updateEnter();
 }
 function updateEnter() {
+  selectionActions.hidden = !selected.size || Boolean(editor);
+  query.placeholder = selectionActions.hidden ? 'искать или добавить' : 'искать';
+  // Фильтр сохраняет выделение. Перед действием показываем, сколько строк он скрыл.
+  const note = $('selection-note');
+  let hidden = 0;
+  if (!selectionActions.hidden && ids.length < index.size) {
+    for (const id of selected) if (position(id) < 0) hidden++;
+  }
+  note.hidden = !hidden;
+  if (hidden) note.textContent = 'Выделено ' + selected.size + ', скрыто ' + hidden;
   const action = popup ? 'Вставить вариант' : cursor ? 'Редактировать запись' : 'Добавить запись';
   $('enter').title = action;
   $('enter').setAttribute('aria-label',action);
@@ -603,6 +652,9 @@ function save(change) {
 // Индекс в памяти. Сортируем при изменении данных или режима сортировки.
 // Поиск проходит уже упорядоченный список. У каждого id есть позиция в текущей выдаче.
 const index = new Map(), tagPool = new Map(), typePool = new Map();
+// Порядок при равных датах сохраняется даже после удаления и возврата строки.
+const itemOrder = new WeakMap();
+let sequence = 0;
 let sorted = [], ids = [], version = 0;
 let cacheDirty = true, completions = {'#':[], '!':[]};
 const counts = [0,0,0,0,0];
@@ -629,6 +681,7 @@ function release(pool, value) {
   }
 }
 function attach(item) {
+  if (!itemOrder.has(item)) itemOrder.set(item,sequence++);
   const p = item.parsed;
   const tags = [];
   for (const tag of p.tags) {
@@ -656,7 +709,7 @@ function compare(a,b) {
   if (x != null && y == null) return -1;
   if (x == null && y != null) return 1;
   if (x !== y) return (x < y ? -1 : 1) * (overdue || sort.direction === 'asc' ? 1 : -1);
-  return a.created - b.created;
+  return a.created - b.created || itemOrder.get(a.item) - itemOrder.get(b.item);
 }
 function addOrdered(row) {
   let lo = 0, hi = sorted.length;
@@ -732,7 +785,7 @@ function setSort(field) {
   refresh({follow:cursor});
   const label = head.querySelector('[aria-sort]').textContent;
   announce(label + (sort.direction === 'asc' ? ' по возрастанию' : ' по убыванию'));
-  focusInput();
+  focusList();
 }
 if ('commandForElement' in HTMLButtonElement.prototype) {
   table.addEventListener('command',event => {
@@ -741,8 +794,29 @@ if ('commandForElement' in HTMLButtonElement.prototype) {
 } else {
   for (const b of head.querySelectorAll('button')) b.addEventListener('click',() => setSort(b.dataset.field));
 }
+// Объекты записей не изменяются на месте. Для отмены достаточно сохранить
+// предыдущие версии затронутых строк и id добавленных. Один пакет — один шаг.
+const undoStack = [], MAX_UNDO = 50;
+function remember(step) {
+  undoStack.push(step);
+  if (undoStack.length > MAX_UNDO) undoStack.shift();
+}
 function changeRecords(put = [], remove = [], options = {}) {
   if (!put.length && !remove.length) return;
+  const restore = [], discard = [];
+  for (const id of remove) restore.push(index.get(id).item);
+  for (const item of put) {
+    const previous = index.get(item.id)?.item;
+    if (previous) {
+      restore.push(previous);
+      itemOrder.set(item,itemOrder.get(previous));
+    } else discard.push(item.id);
+  }
+  remember({restore,discard});
+  applyRecords(put,remove,options);
+  focusList();
+}
+function applyRecords(put,remove,options) {
   save({put,remove});
   const small = put.length + remove.length < 8;
   function forget(id) {
@@ -764,6 +838,22 @@ function changeRecords(put = [], remove = [], options = {}) {
   updateStats();
   refresh(options);
 }
+function undoRecords() {
+  if (!ready || importing || dialog.open || editor || drag || !undoStack.length) return;
+  const step = undoStack.pop();
+  if (step.replace) {
+    clearSelection();
+    settings = step.prefs;
+    save({put:step.restore,replace:true,prefs:settings});
+    applySettings();
+    loadIndex(step.restore);
+    refresh({bottom:true});
+  } else {
+    applyRecords(step.restore,step.discard,{follow:step.restore[0]?.id});
+  }
+  focusList();
+  announce('Последнее действие отменено.');
+}
 function checkDate() {
   const day = localDay();
   if (today === day || !ready || editor || importing || dialog.open) return;
@@ -779,6 +869,7 @@ function checkDate() {
   refresh({follow:cursor});
 }
 function applySettings() {
+  renderChips();
   root.dataset.theme = settings.theme;
   root.style.setProperty('--size',settings.fontSize + 'px');
   step = 2*settings.fontSize + 16;
@@ -821,13 +912,16 @@ function reveal(id, align = 'nearest') {
   else if (top < viewport.scrollTop) viewport.scrollTop = top;
   else if (bottom > viewport.scrollTop + available) viewport.scrollTop = Math.max(top,bottom - available);
 }
-function refresh({follow = null, bottom = false, center = false} = {}) {
+function refresh({follow = null, bottom = false, center = false, keepPosition = false} = {}) {
+  const top = viewport.scrollTop;
+  const first = keepPosition ? Math.max(0,rowAt(top)) : -1;
+  const pinned = ids[first], offset = first < 0 ? 0 : rowTop(first)-top;
   filterRows();
   updateHeaders();
-  renderChips();
   showPreview();
   measure();
   if (bottom) viewport.scrollTop = contentHeight;
+  else if (pinned && position(pinned) >= 0) viewport.scrollTop = rowTop(position(pinned))-offset;
   if (follow && cursor && position(follow) < 0) follow = cursor;
   if (follow) reveal(follow,center ? 'center' : 'nearest');
   render();
@@ -969,10 +1063,9 @@ function renderChips() {
   if (!limitReached && $('toast').textContent === limitMessage) toast('',0);
   // В старой базе или резервной копии запросов может быть больше. Сохраняем их все.
   const saved = settings.savedQueries.slice(0,MAX_SAVED_QUERIES).map(({query:text},i) => {
-    const chip = el('span','chip saved' + (text === query.value ? ' active' : ''));
+    const chip = el('span','chip saved');
     const apply = button('','',text);
     apply.dataset.apply = i;
-    if (text === query.value) apply.setAttribute('aria-current','true');
     apply.append(icon('save'),el('span','caption',text));
     const remove = button('x','','Удалить сохранённый запрос «' + text + '»');
     remove.dataset.forget = i;
@@ -994,8 +1087,7 @@ function saveQuery() {
   else settings.savedQueries.push({query:query.value, sort:{...sort}});
   save({prefs:{savedQueries:settings.savedQueries}});
   renderChips();
-  chips.querySelector('.active')?.scrollIntoView({block:'nearest',inline:'nearest'});
-  announce('Запрос сохранён.');
+  toast('Запрос сохранён.',1500);
 }
 function setQuery(text) {
   closePopup();
@@ -1123,8 +1215,8 @@ suggestions.addEventListener('pointermove',event => {
   if (popup && option && popup.at !== Number(option.dataset.option)) selectSuggestion(Number(option.dataset.option));
 });
 function queryChanged(complete) {
-  const hadCursor = Boolean(cursor);
-  refresh({follow:cursor, bottom:!hadCursor});
+  const atBottom = viewport.scrollTop + available >= contentHeight - 3;
+  refresh({follow:cursor, bottom:!cursor && atBottom, keepPosition:!atBottom});
   if (complete) suggest(query);
   announce('Найдено ' + ids.length + ' из ' + index.size);
 }
@@ -1221,8 +1313,8 @@ function finishEdit(commit) {
     measure();
     reveal(id);
     render();
+    focusInput();
   }
-  focusInput();
 }
 
 function clearSelection() {
@@ -1238,13 +1330,13 @@ function createItem() {
   query.value = '';
   clearSelection();
   changeRecords([item],[],{follow:id, bottom:true, center:true});
-  focusInput();
 }
 function selectRange(a,b) {
   if (a < 0 || b < 0) return;
   selected = new Set(ids.slice(Math.min(a,b),Math.max(a,b)+1));
 }
 function moveCursor(delta,shift) {
+  focusList();
   if (!ids.length) return;
   const old = position(cursor);
   const i = old < 0 ? (delta > 0 ? 0 : ids.length-1) : Math.max(0,Math.min(ids.length-1,old+delta));
@@ -1263,6 +1355,7 @@ function moveCursor(delta,shift) {
 }
 function clickRow(id,event) {
   if (position(id)<0) return;
+  focusList();
   if (event.shiftKey) {
     let source = cursor;
     if (!source) for (const sid of selected) if (position(sid)>=0) source = sid;
@@ -1290,6 +1383,40 @@ function targets() {
   if (selected.size) return Array.from(selected);
   return cursor ? [cursor] : [];
 }
+// Порядок задаёт индекс выдачи, а не порядок кликов и не видимые элементы DOM.
+function selectedText() {
+  const lines = [];
+  for (const row of sorted) if (selected.has(row.id)) lines.push(row.item.text);
+  return lines.join('\n');
+}
+function canCopyRows() {
+  return selected.size > 0 && !editor && !dialog.open && !importing;
+}
+let pendingCopy = null;
+document.addEventListener('copy',e => {
+  if (!e.clipboardData || (pendingCopy === null && !canCopyRows())) return;
+  e.clipboardData.setData('text/plain',pendingCopy ?? selectedText());
+  e.preventDefault();
+});
+function copyViaEvent(text) {
+  // Для file:// без Clipboard API. Передаём тот же снимок, даже если выделение изменилось.
+  pendingCopy = text;
+  try { return document.execCommand('copy'); }
+  catch { return false; }
+  finally { pendingCopy = null; }
+}
+async function copyRows() {
+  const text = selectedText();
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    if (!copyViaEvent(text)) {
+      toast('Не удалось скопировать строки. Проверьте доступ к буферу обмена.');
+      return;
+    }
+  }
+  announce('Выделенные строки скопированы.');
+}
 function toggleDone(list) {
   if (!list.length) return;
   const now = new Date().toISOString();
@@ -1309,7 +1436,6 @@ function openRemoval(list) {
     (n%10 >= 2 && n%10 <= 4 ? 'записи' : 'записей');
   $('question').textContent = n === 1 ? 'Удалить запись?' : 'Удалить ' + n + ' ' + plural + '?';
   dialog.style.bottom = Math.max(12,innerHeight - $('entry').getBoundingClientRect().top + 9) + 'px';
-  dialog.returnValue = '';
   dialog.showModal();
 }
 function archive(list) {
@@ -1341,6 +1467,16 @@ function deleteItems(list) {
   anchor = null;
   changeRecords([],list,{follow:cursor});
 }
+function selectionAction(action,list) {
+  if (!list.length) return;
+  if (action === 'delete') deleteItems(list);
+  else if (action === 'archive') archive(list);
+  else if (action === 'clear') {
+    clearSelection();
+    paintVisible();
+  }
+  focusList();
+}
 dialog.addEventListener('keydown',e => {
   if (e.key !== 'Tab') return;
   e.preventDefault();
@@ -1348,22 +1484,56 @@ dialog.addEventListener('keydown',e => {
   const i = buttons.indexOf(document.activeElement);
   buttons[(i+(e.shiftKey ? -1 : 1)+buttons.length)%buttons.length].focus();
 });
-dialog.addEventListener('close',() => {
-  const action = dialog.returnValue;
-  dialog.returnValue = '';
-  if (action === 'delete') deleteItems(toRemove);
-  if (action === 'archive') archive(toRemove);
+// Событие close приходит с задержкой. Фиксируем действие при подтверждении,
+// чтобы следующее нажатие Ctrl+Z уже могло его отменить.
+function finishRemoval(action) {
+  const list = toRemove;
   toRemove = [];
-  focusInput();
+  dialog.close();
+  if (action === 'cancel') focusInput();
+  else selectionAction(action,list);
+}
+dialog.addEventListener('submit',e => {
+  e.preventDefault();
+  finishRemoval(e.submitter?.value ?? 'cancel');
+});
+dialog.addEventListener('cancel',e => {
+  e.preventDefault();
+  finishRemoval('cancel');
 });
 function enter() {
   if (popup) acceptSuggestion();
   else if (cursor) startEdit(cursor);
   else createItem();
 }
-query.addEventListener('keydown',e => {
-  if (e.isComposing || e.keyCode === 229) return;
+document.addEventListener('keydown',e => {
+  if (dialog.open || e.defaultPrevented) return;
+  const inList = e.target === viewport || e.target === document.body;
+  if (e.isComposing || e.keyCode === 229) {
+    if (inList && !editor) focusInput();
+    return;
+  }
   const ctrl = e.ctrlKey;
+  const shortcut = (ctrl || e.metaKey) && !e.altKey && !e.shiftKey;
+  if (shortcut && (e.code === 'KeyZ' || lower(e.key) === 'z')) {
+    if (editor || e.target === query || e.target.isContentEditable) {
+      // На macOS штатное сочетание для отмены текста — Cmd+Z.
+      if (ctrl && /Mac|iPhone|iPad/.test(navigator.platform) && document.queryCommandEnabled?.('undo')) {
+        e.preventDefault();
+        document.execCommand('undo');
+      }
+    } else {
+      e.preventDefault();
+      undoRecords();
+    }
+    return;
+  }
+  if (editor || (!inList && e.target !== query)) return;
+  if (shortcut && (e.code === 'KeyC' || lower(e.key) === 'c') && canCopyRows()) {
+    e.preventDefault();
+    copyRows();
+    return;
+  }
   if (!ready || importing) {
     if (['Tab','Enter'].includes(e.key) || (ctrl && e.code === 'KeyS')) e.preventDefault();
     return;
@@ -1392,11 +1562,12 @@ query.addEventListener('keydown',e => {
     if (list.length) {
       e.preventDefault();
       openRemoval(list);
-    }
+    } else if (inList) focusInput();
   } else if (ctrl && (e.code === 'KeyA' || lower(e.key) === 'a')) {
     e.preventDefault();
     selected = new Set(ids);
     anchor = null;
+    focusList();
     paintVisible();
   } else if (ctrl && (e.code === 'Space' || e.key === ' ')) {
     e.preventDefault();
@@ -1404,6 +1575,12 @@ query.addEventListener('keydown',e => {
   } else if (ctrl && (e.code === 'KeyS' || lower(e.key) === 's')) {
     e.preventDefault();
     saveQuery();
+  } else if (inList && ((!ctrl && !e.metaKey && (e.key.length === 1 || e.key === 'Dead')) ||
+      ['Backspace','ArrowLeft','ArrowRight','Home','End'].includes(e.key) ||
+      ((ctrl || e.metaKey) && ['KeyV','KeyX'].includes(e.code)))) {
+    // Фокус переходит до стандартного действия браузера. Каретка и история
+    // ввода остаются у самого поля, включая первый символ после выбора строки.
+    focusInput();
   }
 });
 $('entry').addEventListener('submit',e => {
@@ -1455,7 +1632,7 @@ function stopDrag(cancel = false) {
   document.body.classList.remove('drawing');
   lasso.hidden = true;
   paintVisible();
-  focusInput();
+  focusList();
 }
 viewport.addEventListener('pointerdown',e => {
   if (e.button !== 0 || !e.isPrimary || e.pointerType === 'touch' || editor || importing || !ids.length) return;
@@ -1588,6 +1765,11 @@ async function importFile(replace) {
     const put = importedItems(data.items,replace);
     validated = true;
     await persist({put,replace,prefs});
+    // Учитываем импорт только после успешной записи. Старые id из другой
+    // коллекции не должны применяться к новой при дальнейшем откате.
+    if (replace) {
+      remember({replace:true,restore:Array.from(index.values(),row => row.item),prefs:settings});
+    } else if (put.length) remember({restore:[],discard:put.map(item => item.id)});
     if (replace) {
       settings = prefs;
       sort = defaultSort();
@@ -1602,12 +1784,14 @@ async function importFile(replace) {
     if (validated) console.error(error);
     toast(validated ? 'Не удалось сохранить импорт. Проверьте свободное место в браузере.' :
       'Импорт отменён. ' + error.message,5500);
+    focusInput();
+    return;
   } finally {
     query.readOnly = false;
     importing = false;
     table.removeAttribute('aria-busy');
-    focusInput();
   }
+  focusList();
 }
 function toolbarAction(id) {
   switch (id) {
@@ -1657,7 +1841,6 @@ viewport.addEventListener('contextmenu',e => {
   const id = row.dataset.id;
   if (editor) finishEdit(true);
   clickRow(id,e);
-  focusInput();
 });
 function restoreAfterTextSelection() {
   const selection = window.getSelection();
@@ -1687,6 +1870,11 @@ document.addEventListener('click',e => {
     restoreAfterTextSelection();
     return;
   }
+  if (b && selectionActions.contains(b)) {
+    selectionAction(b.value,Array.from(selected));
+    return;
+  }
+  if (b && head.contains(b)) return; // Обработчик сортировки сам устанавливает фокус.
   if (fromBar && b) toolbarAction(b.id);
   else if (b === saveButton) saveQuery();
   else if (fromChips && b) chipAction(b);
@@ -1694,9 +1882,12 @@ document.addEventListener('click',e => {
     if (target.closest('.tick')) toggleDone([id]);
     else if (b?.dataset.tag) addToken(b.dataset.tag);
     else if (!target.closest('a')) clickRow(id,e);
+    if (!target.closest('a') && !b?.dataset.tag) return;
   } else if (viewport.contains(target) && !target.closest('thead')) {
     clearSelection();
     paintVisible();
+    focusList();
+    return;
   }
   focusInput();
 });
@@ -1709,7 +1900,7 @@ viewport.addEventListener('dblclick',e => {
   startEdit(row.dataset.id);
 });
 window.addEventListener('focus',() => {
-  focusInput();
+  if (document.activeElement !== viewport) focusInput();
   checkDate();
 });
 document.addEventListener('visibilitychange',() => {
