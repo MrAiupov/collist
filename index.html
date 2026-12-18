@@ -1,0 +1,1744 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Collist — менеджер коллекций</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 20l13 7 13-7M3 14l13 7 13-7' fill='none' stroke='%23139680' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath fill='%23139680' d='M2 9l14-7 14 7-14 7Z'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --canvas:#fff; --band:#f6f8f8; --raised:#fff; --text:#1b292e; --quiet:#606f76;
+  --subtle:#68767c; --edge:#e0e6e7; --line:#edf0f1; --hover:#f4f8f8; --chip:#eff3f4;
+  --accent:#087c6b; --bright:#108b77; --tint:#e5f6f1; --select:#edf9f6; --ring:#188875;
+  --outline:#c6d2d3; --focus-halo:rgb(17 145 121 / .10); --danger:#bf3944;
+  --link:#1769a5; --star:#c27d12; --archived:#6d777e; --shade:rgb(22 46 54 / .13);
+  --violet:#6549ab; --lilac:#f0ecfb; --blue:#315d99; --ice:#e8f1fd;
+  --ochre:#8b5810; --gold:#fff2d9; --berry:#9d496f; --rose:#fbecf3;
+  --size:16px; --step:48px; --gap:4px; --head:44px;
+  --pad:clamp(16px,2.1vw,38px);
+  --columns: 48px minmax(112px, 12%) minmax(180px, 1fr) minmax(150px, 23%) 7.3em 8.5em 7.4em;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas:#151a1e; --band:#1b2227; --raised:#20282e; --text:#e3ebee; --quiet:#adbcc2;
+  --subtle:#9bacb4; --edge:#303b40; --line:#273035; --hover:#1f292e; --chip:#293439;
+  --accent:#68dac3; --bright:#157966; --tint:#193d36; --select:#19342f; --ring:#50bda5;
+  --outline:#435159; --focus-halo:rgb(54 186 157 / .13); --danger:#ff8c90;
+  --link:#8cc9ff; --star:#edb954; --archived:#9da6ac; --shade:rgb(0 0 0 / .28);
+  --violet:#c3b0ff; --lilac:#322d49; --blue:#a6ceff; --ice:#23364b;
+  --ochre:#eec481; --gold:#42331f; --berry:#f5accf; --rose:#422b39;
+}
+* { box-sizing:border-box }
+html { background:var(--canvas); color:var(--text); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif }
+body { margin:0; height:100vh; height:100dvh; display:flex; flex-direction:column; font-size:var(--size); -webkit-text-size-adjust:100% }
+button,a,input,textarea { font:inherit; color:inherit; -webkit-tap-highlight-color:transparent }
+button,a { cursor:pointer; touch-action:manipulation; user-select:none }
+button { border:0; padding:0; background:none }
+a { text-decoration:none }
+button:focus-visible, a:focus-visible { outline:2px solid var(--ring); outline-offset:2px }
+svg { display:block; flex:none; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+[hidden] { display:none !important }
+.sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
+::selection { color:var(--text); background:var(--focus-halo); background:color-mix(in srgb,var(--accent) 23%,var(--canvas)) }
+:where(main,#chips,#preview,.tags,#suggestions) { scrollbar-width:thin; scrollbar-color:var(--outline) transparent }
+header { flex:none; color:var(--quiet); font-size:13px; font-variant-numeric:tabular-nums; user-select:none }
+.bar,.brand,.summary,.tools,.tools>*,.import-modes { display:flex; align-items:center }
+.bar { min-height:65px; gap:20px; padding:12px var(--pad); border-bottom:1px solid var(--edge); white-space:nowrap }
+.brand { color:var(--text); font-size:20px; letter-spacing:-.7px; font-weight:690; margin:0; gap:8px }
+.brand svg { width:27px; height:27px; color:var(--accent) }
+.summary { gap:22px; min-width:0 }
+.found { position:relative; padding-left:20px; font-size:13px }
+.found::before,.tools .split::before { content:""; position:absolute; left:0; top:50%; translate:0 -50%; width:1px; height:20px; background:var(--edge) }
+.found b { color:var(--text); font-weight:620 }
+#stats { font-size:12px; color:var(--subtle); white-space:normal; text-wrap:balance }
+#stats span { white-space:nowrap }
+#stats b { font-weight:550; color:var(--quiet) }
+.tools { margin-left:auto; gap:4px }
+.tools>* { min-height:34px; padding:0 9px; gap:7px; justify-content:center; border-radius:7px; font-weight:500; line-height:1 }
+.tools .split { width:1px; margin:0 7px; padding:0; position:relative }
+.tools button:hover,.tools a:hover { background:var(--hover); color:var(--accent) }
+#font { gap:5px; font-size:12px }
+#font svg { width:21px; height:20px }
+#theme svg { width:18px; height:18px }
+[data-theme=light] .sun,[data-theme=dark] .moon { display:none }
+.tools a { padding-right:0; gap:4px; font-size:12px }
+.tools a svg { width:13px; height:13px }
+.import-modes { gap:12px; padding:7px var(--pad); background:var(--tint); border-bottom:1px solid var(--edge) }
+#file-label { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.import-modes button,.actions button { padding:7px 12px; min-height:34px; background:var(--raised); border:1px solid var(--outline); border-radius:8px; color:var(--text); font-weight:500; white-space:nowrap }
+.import-modes button:hover,.actions button:hover { border-color:var(--accent); color:var(--accent) }
+.import-modes button:last-child { background:var(--bright); color:white; border-color:transparent }
+
+/* Одна сетка для заголовков и виртуальных строк. */
+main { flex:1; min-height:0; overflow:auto; overflow-anchor:none; overscroll-behavior:contain; position:relative; contain:layout paint }
+table,thead,tbody { display:block }
+table { width:100%; min-width:calc(530px + 23.2em); min-height:100%; border-spacing:0; text-align:left }
+thead { position:sticky; top:0; z-index:3; height:var(--head); background:var(--band); border-bottom:1px solid var(--edge); user-select:none }
+tr { display:grid; grid-template-columns:var(--columns); align-items:center; padding:0 var(--pad) 0 calc(var(--pad) - 12px) }
+thead tr { height:100% }
+th,td { min-width:0; padding:0 10px; white-space:nowrap }
+th { color:var(--quiet); font-size:13px; font-weight:540; height:100%; display:flex; align-items:center; gap:7px }
+th:first-child { justify-content:center }
+th svg { width:16px; height:16px; opacity:.83 }
+th.sort { padding:0 }
+.sort button { padding:0 10px; display:flex; align-items:center; gap:7px; width:100%; height:100%; font-weight:inherit }
+.sort button:focus-visible { outline-offset:-3px }
+.sort button:hover,th[aria-sort] { color:var(--accent) }
+.sort .arr { display:none; margin-left:-3px; width:16px; height:16px; opacity:1; stroke-width:2 }
+th[aria-sort] .arr { display:block }
+th[aria-sort=descending] .arr { rotate:180deg }
+tbody { position:relative; min-height:0 }
+.item { position:absolute; width:100%; height:calc(var(--step) - var(--gap)); left:0; color:var(--text); cursor:default; user-select:text }
+.item::after { content:""; position:absolute; left:var(--pad); right:var(--pad); bottom:-2px; height:1px; background:var(--line); pointer-events:none }
+.item:not(.editing):hover { background:var(--hover) }
+.item.done { opacity:.7 }
+.item.marked,.item.marked:hover,.item.editing { background:var(--select); outline:1.5px solid var(--ring); outline-offset:-1.5px; border-radius:6px; z-index:1 }
+.item.editing { width:min(100%,100vw); grid-template-columns:minmax(0,1fr) }
+td { overflow:hidden; text-overflow:ellipsis; font-size:1em }
+td.tick { padding:0; height:100% }
+.tick button { width:100%; height:100%; display:flex; justify-content:center; align-items:center }
+.box { border:1.5px solid var(--subtle); width:17px; height:17px; border-radius:5px; display:grid; place-items:center; opacity:0 }
+.box svg { width:14px; height:14px; stroke-width:2.6 }
+.item:hover .box,.tick button:focus-visible .box,.tick button[aria-checked=true] .box { opacity:1 }
+.tick button[aria-checked=true] .box { color:white; border-color:var(--bright); background:var(--bright) }
+.tick button[aria-checked=false]:hover .box { border-color:var(--accent); background:var(--tint) }
+.title,.rating,.tags,.completed,.link,.pill { display:flex; align-items:center }
+.title,.rating,.tags { gap:7px }
+.name { overflow:hidden; text-overflow:ellipsis; white-space:pre }
+.name:empty { display:none }
+.completed { flex:none; font-size:.8em; gap:3px; color:var(--accent); font-variant-numeric:tabular-nums }
+.completed svg { width:15px; height:15px; stroke-width:2.4 }
+.link { max-width:100%; color:var(--link); min-height:26px; gap:4px; flex:none; justify-content:center; min-width:24px }
+.link span { overflow:hidden; text-overflow:ellipsis }
+.link svg { width:16px; height:16px }
+.link:hover { color:var(--accent); text-decoration:underline }
+.problem { width:7px; height:7px; border-radius:50%; background:var(--danger); flex:none; cursor:help }
+.pill { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; border-radius:99px; vertical-align:middle; font-size:max(12px,.81em); line-height:1.45; padding:3px 10px; font-weight:520 }
+.type-0 { color:var(--violet); background:var(--lilac) }
+.type-1 { color:var(--accent); background:var(--tint) }
+.type-2 { color:var(--blue); background:var(--ice) }
+.type-3 { color:var(--ochre); background:var(--gold) }
+.type-4 { color:var(--berry); background:var(--rose) }
+.tags { gap:5px; overflow-x:auto; scrollbar-width:none }
+.tag { flex:none; font-weight:450; color:var(--quiet); background:var(--chip); min-height:24px }
+.tag:hover { background:var(--tint); color:var(--accent) }
+.rating,.date { font-size:.88em; font-variant-numeric:tabular-nums }
+.date { color:var(--quiet) }
+.rating { font-weight:560; gap:5px }
+.rating svg { width:14px; height:14px; color:var(--star); fill:currentColor; stroke-width:1.4 }
+.late { color:var(--danger); font-weight:550 }
+.item.archive,.archive :is(.date,.rating,.rating svg,.completed,.pill,.link,.box) { color:var(--archived) }
+.archive .pill { background:var(--chip) }
+.archive .tick button[aria-checked=true] .box { background:var(--archived); border-color:var(--archived) }
+.edit-cell { grid-column:1/-1; padding-left:12px; padding-right:0; overflow:visible }
+#edit { display:block; width:100%; resize:none; line-height:1.5; min-height:1.5em; overflow-y:hidden; padding:0; border:0; background:none; color:var(--text); caret-color:var(--accent); outline:none }
+#lasso { position:fixed; z-index:5; border:1px solid var(--accent); background:var(--focus-halo); pointer-events:none }
+body.drawing,body.drawing * { cursor:crosshair; user-select:none }
+
+/* Нижняя панель всегда остаётся на экране. */
+footer { position:relative; flex:none; padding:14px var(--pad) max(17px,env(safe-area-inset-bottom)); border-top:1px solid var(--edge); background:var(--canvas) }
+search { display:block }
+#chips,#preview { display:flex; align-items:center; overflow-x:auto; white-space:nowrap; scrollbar-width:none; min-width:0 }
+#chips:empty,#preview:empty { display:none }
+#chips { font-size:max(13px,.84em); gap:7px; padding-bottom:11px; scroll-snap-type:x proximity }
+.chip { display:inline-flex; align-items:center; flex:none; height:30px; max-width:min(360px,75vw); padding-right:2px; border-radius:8px; border:1px solid var(--edge); background:var(--raised); scroll-snap-align:start }
+.chip:is(:hover,.active) { background:var(--select); color:var(--accent); border-color:var(--outline) }
+.chip>button { display:flex; gap:6px; align-items:center; height:100%; min-width:0; padding:0 5px 0 10px }
+.chip svg { width:15px; height:15px }
+.chip .x { justify-content:center; padding:0; min-width:25px; height:24px; color:var(--quiet); border-radius:6px; flex:none }
+.chip .x:hover { background:var(--chip); color:var(--danger) }
+.caption { white-space:pre; text-overflow:ellipsis; overflow:hidden }
+#preview { font-size:.91em; margin:0 3px 11px; min-height:28px; color:var(--quiet); white-space:pre }
+#preview>* { flex:none }
+#preview .pill { font-size:.93em; max-width:none }
+.token-tag { color:var(--accent); text-decoration:underline dashed; text-underline-offset:4px }
+.token-rating { color:var(--ochre) }
+.token-due { color:var(--violet) }
+.token-url { color:var(--link); text-decoration:underline; text-underline-offset:3px }
+.token-error { color:var(--danger) }
+.entry { height:calc(38px + var(--size)); display:flex; align-items:center; gap:12px; padding:0 10px 0 16px; background:var(--raised); border:1.5px solid var(--outline); border-radius:14px; cursor:text }
+.entry:focus-within { border-color:var(--ring); box-shadow:0 0 0 4px var(--focus-halo),0 3px 9px rgb(22 46 54 / .035) }
+.entry>label svg { width:21px; height:21px; stroke-width:1.85; color:var(--subtle) }
+.entry:focus-within label svg { color:var(--accent) }
+#query { background:none; padding:0; outline:none; border:none; line-height:1.5; flex:1; min-width:0; height:100%; border-radius:0; caret-color:var(--accent) }
+#query::placeholder { opacity:1; color:var(--subtle) }
+.save-slot { display:flex; flex:none; cursor:default; margin-right:-5px }
+#save-query { width:32px; height:32px; display:grid; place-items:center; border-radius:8px; color:var(--quiet); opacity:.52 }
+#save-query svg { width:20px; height:20px }
+#save-query:is(:hover,:focus-visible) { opacity:1; color:var(--accent); background:var(--tint) }
+#save-query:active { background:var(--chip) }
+#save-query:disabled { opacity:.28; pointer-events:none }
+@media (prefers-reduced-motion:no-preference) {
+  .box,#save-query { transition:opacity .14s ease-out }
+}
+#enter { border-radius:8px; height:31px; padding:0 9px; display:flex; align-items:center; gap:7px; font-size:12px; color:var(--quiet); background:var(--band); border:1px solid var(--edge); box-shadow:0 1px 1px var(--edge) }
+#enter svg { width:15px; height:15px }
+.entry.ready #enter { color:white; background:var(--bright); border-color:transparent; box-shadow:none }
+#enter:hover { filter:brightness(.94) }
+#toast { margin:0 auto 10px; background:var(--text); color:var(--canvas); font-size:13px; padding:5px 14px; border-radius:8px; max-width:90vw; width:max-content }
+#toast:empty { display:none }
+#suggestions,dialog { position:fixed; z-index:9; background:var(--raised); color:var(--text); padding:5px; border:1px solid var(--edge); border-radius:12px; box-shadow:0 5px 25px var(--shade); overscroll-behavior:contain }
+#suggestions { margin:0; inset:auto; width:min(270px,90vw); max-height:50vh; overflow-y:auto; font-size:var(--size); list-style:none }
+#suggestions li { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; cursor:pointer; padding:6px 11px; border-radius:7px }
+#suggestions [aria-selected=true] { background:var(--tint); color:var(--accent) }
+dialog { width:max-content; max-width:calc(100vw - 24px); margin:0 auto; inset:auto 0 84px; padding:16px 18px; font-size:14px }
+dialog::backdrop { background:rgb(10 22 28 / .18) }
+dialog form,.actions { display:flex; align-items:center; gap:8px }
+dialog form { gap:22px; flex-wrap:wrap }
+dialog h1 { margin:0; font-size:16px; font-weight:600 }
+.actions button:first-child { background:#bc3844; color:white; border-color:transparent; outline-color:var(--danger) }
+
+@media (max-width:1180px) {
+  .bar { gap:14px }
+  .summary { gap:15px }
+  .found { padding-left:14px }
+  .tools .file-action span { display:none }
+  .tools { gap:2px }
+  .tools .split { margin:0 4px }
+}
+@media (max-width:980px) {
+  .bar { display:grid; grid-template-columns:auto 1fr; gap:9px 16px; padding-block:8px 11px }
+  .summary { grid-column:1/-1; grid-row:2; justify-content:space-between }
+  .found { padding:0 }
+  .found::before { display:none }
+  .tools { grid-column:2; grid-row:1 }
+  .tools .file-action span { display:inline }
+}
+@media (max-width:720px) {
+  :root { --pad:14px; --head:39px; --columns: 42px 95px minmax(174px,1fr) 145px 6.7em 7.4em 7.1em }
+  table { min-width:calc(480px + 21.2em) }
+  th,.sort button,td { padding-inline:6px }
+  th { font-size:12px }
+  .bar { gap:5px 8px; padding:9px var(--pad) }
+  .brand { gap:6px; font-size:18px }
+  .brand svg { width:24px; height:24px }
+  .tools .file-action span { display:none }
+  .tools>* { padding:0 6px }
+  .summary { flex-wrap:wrap; gap:3px 15px }
+  #stats { text-wrap:pretty; font-size:11.5px }
+  .found { font-size:12px }
+  footer { padding-block:11px max(12px,env(safe-area-inset-bottom)) }
+  .entry { gap:9px; height:49px; padding-left:12px }
+  #enter { padding:0 8px }
+  #enter span { display:none }
+  #enter svg { width:17px; height:17px }
+  .import-modes { gap:5px }
+  .import-modes button,.actions button { padding:7px 8px; font-size:13px }
+  dialog { padding:13px }
+  dialog form { gap:12px }
+  .actions { flex-wrap:wrap }
+}
+@media (max-width:500px) {
+  .tools { gap:1px }
+  .tools .split,.tools a svg { display:none }
+  .tools a { margin-left:3px }
+  .tools button { padding:0 5px; min-width:29px }
+  .tools .file-action { min-width:30px }
+  #font svg { width:18px }
+}
+@media (max-width:360px) {
+  :root { --pad:9px }
+  #font svg { display:none }
+  .tools a { margin-left:0 }
+}
+@media (pointer:coarse),(hover:none) {
+  .chip { height:34px }
+  .chip .x { min-width:30px; height:30px }
+  #query,#edit { font-size:max(16px,1em) }
+}
+@media (forced-colors:active) {
+  .entry:focus-within { outline:2px solid Highlight }
+  .item.marked,.item.editing { outline-color:Highlight }
+  #save-query:not(:disabled) { opacity:1 }
+  .problem { border:3px solid CanvasText }
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.9 5.9 6.6 1-4.8 4.6 1.1 6.6-5.8-3.1-5.8 3.1 1.1-6.6-4.8-4.6 6.6-1Z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M6 18 18 6M6.5 6H18v11.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 15 6-6m-2.5 8-2.4 2.4a4.6 4.6 0 0 1-6.5-6.5L7 9.5m4.5-2.4 2.4-2.4a4.6 4.6 0 0 1 6.5 6.5L17 14.6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m6-6-6 6-6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 21V5c0-1 .9-2 2-2h8c1.1 0 2 1 2 2v16l-6-4Z"/></symbol>
+</svg>
+<header>
+  <div class="bar">
+    <h1 class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="m3 20 13 7 13-7" stroke-width="3"/>
+        <path d="m3 14 13 7 13-7" stroke-width="3" opacity=".65"/>
+        <path fill="currentColor" d="M3 9 16 2.5 29 9l-13 6.6Z"/>
+      </svg>Collist
+    </h1>
+    <div class="summary">
+      <span class="found">найдено: <b id="found">0</b> из <b id="total">0</b></span>
+      <span id="stats"><span>выполнено: <b id="done">0</b>,</span> <span>не выполнено: <b id="open-count">0</b>,</span>
+      <span>в архиве: <b id="archived">0</b>,</span> <span>просрочено: <b id="late">0</b></span></span>
+    </div>
+    <div class="tools">
+      <button id="export" class="file-action" aria-label="Экспорт" title="Экспорт в JSON">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Экспорт</span>
+      </button>
+      <button id="import" class="file-action" aria-label="Импорт" title="Импорт из JSON">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Импорт</span>
+      </button>
+      <input type="file" id="file" accept=".json,application/json" hidden aria-label="Файл коллекции">
+      <span class="split" aria-hidden="true"></span>
+      <button id="theme" aria-label="Тёмная тема" aria-pressed="false" title="Включить тёмную тему">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M20.8 14.3A9.1 9.1 0 0 1 9.7 3.2a9 9 0 1 0 11.1 11.1Z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+      </button>
+      <button id="font" aria-label="Размер шрифта" title="Размер шрифта">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 18 6.7 5h.7L13 18M3.3 13h7.4M22 18v-5c0-3.7-4.4-3.5-6.2-2m6.2 3.1c-4.1-.7-6.6.1-6.6 2 0 2.7 4.4 2.9 6.6-.1"/></svg>
+        <span id="size">16</span>
+      </button>
+      <span class="split" aria-hidden="true"></span>
+      <a href="https://github.com/MrAiupov/collist" target="_blank" rel="noopener noreferrer" draggable="false" title="Collist: менеджер коллекций, открытый код на GitHub">GitHub<svg aria-hidden="true"><use href="#i-ext"/></svg></a>
+    </div>
+  </div>
+  <div class="import-modes" id="modes" hidden>
+    <span id="file-label"></span>
+    <button id="replace" title="Заменить записи, запросы и настройки данными из файла">Заменить всё</button>
+    <button id="merge" title="Добавить только записи из файла">Объединить</button>
+  </div>
+</header>
+<main id="viewport" aria-labelledby="caption" tabindex="-1">
+  <table id="collection" aria-rowcount="1">
+    <caption class="sr" id="caption">Коллекция</caption>
+    <thead>
+      <tr aria-rowindex="1">
+        <th scope="col" aria-label="Выполнение"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><use href="#i-check"/></svg></th>
+        <th scope="col"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><circle cx="17.5" cy="6.5" r="3.5"/><rect x="14" y="14" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/></svg>Тип</th>
+        <th scope="col"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Название</th>
+        <th scope="col"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9Z"/><circle cx="8" cy="8" r="1.2"/></svg>Теги</th>
+        <th scope="col" class="sort"><button type="button" commandfor="collection" command="--sort" data-field="rating" aria-description="Сортировка"><svg aria-hidden="true"><use href="#i-star"/></svg>Рейтинг<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
+        <th scope="col" class="sort"><button type="button" commandfor="collection" command="--sort" data-field="dueDate" aria-description="Сортировка"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg>Срок<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
+        <th scope="col" class="sort" aria-sort="ascending"><button type="button" commandfor="collection" command="--sort" data-field="created" aria-description="Сортировка"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>Дата<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<div id="lasso" hidden aria-hidden="true"></div>
+<footer>
+  <div id="toast" role="status"></div>
+  <search>
+    <div id="chips" role="group" aria-label="Сохранённые запросы"></div>
+    <div id="preview"></div>
+    <form class="entry" id="entry">
+      <label for="query"><span class="sr">Искать или добавить</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.4"/><path d="m16 16 5 5"/></svg></label>
+      <input id="query" name="query" type="text" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" placeholder="искать или добавить" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="enter">
+      <span class="save-slot" title="Сохранить запрос (Ctrl+S)">
+        <button id="save-query" type="button" aria-label="Сохранить запрос" aria-keyshortcuts="Control+S">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+        </button>
+      </span>
+      <button id="enter" type="submit" title="Добавить запись" aria-label="Добавить запись"><span>Enter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v8a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/></svg></button>
+    </form>
+  </search>
+  <div id="announce" class="sr" role="status"></div>
+</footer>
+<ul id="suggestions" role="listbox" aria-label="Автодополнение" popover="manual" hidden></ul>
+<dialog id="remove" aria-labelledby="question">
+  <form method="dialog">
+    <h1 id="question">Удалить запись?</h1>
+    <div class="actions">
+      <button value="delete">Удалить навсегда</button>
+      <button value="archive">В архив</button>
+      <button value="cancel">Отмена</button>
+    </div>
+  </form>
+</dialog>
+<script>
+'use strict';
+(() => {
+
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const viewport = $('viewport'), table = $('collection'), rows = $('rows'), head = table.tHead;
+const query = $('query'), chips = $('chips'), preview = $('preview'), suggestions = $('suggestions');
+const saveButton = $('save-query'), MAX_SAVED_QUERIES = 10;
+const dialog = $('remove'), lasso = $('lasso'), modes = $('modes');
+const sizes = [14,16,18], defaultSort = () => ({field:'created', direction:'asc'});
+let settings = {theme:'light', fontSize:16, savedQueries:[]}, sort = defaultSort();
+let db, ready = false, importing = false, pendingFile = null;
+let cursor = null, anchor = null, selected = new Set(), editor = null, popup = null, drag = null;
+let step = 48, gap = 4, paddingTop = 0, toastTimer, announceTimer;
+let today = localDay();
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns,'svg'), use = document.createElementNS(ns,'use');
+  svg.setAttribute('aria-hidden','true');
+  use.setAttribute('href','#i-' + name);
+  svg.append(use);
+  return svg;
+}
+function button(cls, label, title) {
+  const b = el('button',cls,label);
+  b.type = 'button';
+  if (title) {
+    b.title = title;
+    if (!label) b.setAttribute('aria-label',title);
+  }
+  return b;
+}
+function focusInput() {
+  if (dialog.open) return;
+  const target = editor ? editor.input : query;
+  if (document.activeElement !== target) target.focus({preventScroll:true});
+}
+function toast(message, duration = 3100) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = message;
+  if (duration) toastTimer = setTimeout(() => { $('toast').textContent = ''; },duration);
+}
+function announce(text) {
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => { $('announce').textContent = text; },240);
+}
+function localDay(value = new Date()) {
+  const d = new Date(value);
+  return [String(d.getFullYear()).padStart(4,'0'),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function validDay(s) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(s) || s.startsWith('0000')) return false;
+  const date = new Date(s + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === s;
+}
+function displayDate(s) {
+  const date = s.length === 10 ? s : localDay(s);
+  return date.split('-').reverse().join('.');
+}
+function makeTime(value, format = 'local') {
+  const node = el('time','',format === 'iso' ? value : displayDate(value));
+  node.dateTime = value;
+  return node;
+}
+const lower = s => s.toLowerCase();
+const decimal = s => Number(s.replace(',','.'));
+const scorePattern = /^рейтинг:(\d+(?:,\d+)?)$/i;
+const limitPattern = /^рейтинг:(>=|<=)(\d+(?:,\d+)?)$/i;
+const donePattern = /^выполнено:(да|нет)$/i;
+const wordTag = /^#[^#\s]+$/u, wordType = /^![^!\s]+$/u;
+
+// Операторы интерпретируются только на стороне запроса.
+function readQuery(text) {
+  const words = [];
+  let min = null, max = null, done = null;
+  for (const token of text.match(/\S+/gu) || []) {
+    const key = lower(token), limit = key.match(limitPattern), flag = key.match(donePattern);
+    if (limit && Number.isFinite(decimal(limit[2]))) {
+      const n = decimal(limit[2]);
+      if (limit[1] === '>=') min = min == null ? n : Math.max(min,n);
+      else max = max == null ? n : Math.min(max,n);
+    } else if (flag) {
+      const value = flag[1] === 'да';
+      done = done === null || done === value ? value : 'none';
+    } else words.push(key);
+  }
+  return {words, min, max, done};
+}
+
+// Поле text не нормализуется. Для записи в базу не нужны детали отрисовки.
+function parse(text, state = null, details = false) {
+  const parsed = {type:null, tags:[], rating:null, dueDate:null, url:null,
+    done:state?.done === true, doneDate:state?.done ? state.doneDate ?? null : null, words:[]};
+  const parts = [], title = [], errors = [];
+  let previousEnd = 0, previousTitleEnd = -1;
+  for (const match of text.matchAll(/\S+/gu)) {
+    const raw = match[0], key = lower(raw), index = match.index;
+    let kind = '', error = '';
+    if (parsed.words.length === 0 && wordType.test(raw)) {
+      kind = 'type';
+      parsed.type = raw.slice(1);
+    } else if (wordTag.test(raw)) {
+      kind = 'tag';
+      parsed.tags.push(raw.slice(1));
+    } else if (key.startsWith('рейтинг:') && !limitPattern.test(key)) {
+      const score = key.match(scorePattern);
+      if (!score || !Number.isFinite(decimal(score[1]))) error = 'неверный рейтинг';
+      else if (parsed.rating == null) {
+        kind = 'rating';
+        parsed.rating = decimal(score[1]);
+      }
+    } else if (key.startsWith('срок:')) {
+      const day = key.slice(5);
+      if (!validDay(day)) error = 'невалидная дата';
+      else if (!parsed.dueDate) {
+        kind = 'due';
+        parsed.dueDate = day;
+      }
+    } else if (/^https?:\/\//i.test(raw)) {
+      try {
+        const url = new URL(raw);
+        if (!url.hostname || !['http:','https:'].includes(url.protocol)) error = 'неверная ссылка';
+        else if (parsed.url) error = 'вторая ссылка';
+        else {
+          kind = 'url';
+          parsed.url = raw;
+        }
+      } catch { error = 'неверная ссылка'; }
+    }
+    parsed.words.push(key);
+    if (!details) continue;
+    if (!kind) {
+      if (title.length) title.push(previousTitleEnd === previousEnd ? text.slice(previousEnd,index) : ' ');
+      title.push(raw);
+      previousTitleEnd = index + raw.length;
+    }
+    if (error) {
+      kind = 'error';
+      error += ': ' + raw;
+      errors.push(error);
+    }
+    parts.push({space:text.slice(previousEnd,index), raw, kind, error});
+    previousEnd = index + raw.length;
+  }
+  return details ? {parsed, parts, title:title.join(''), errors} : parsed;
+}
+function typeClass(value) {
+  let hash = 0;
+  for (const c of lower(value)) hash = ((hash * 47) + c.codePointAt(0)) >>> 0;
+  return 'pill type-' + ((hash + 2) % 5);
+}
+function showPreview() {
+  const input = editor ? editor.input : query;
+  const fragment = document.createDocumentFragment();
+  if (input.value.trim()) {
+    const {parts} = parse(input.value,null,true);
+    for (const {space, raw, kind, error} of parts) {
+      if (space) fragment.append(el('span','',space));
+      const cls = kind === 'type' ? typeClass(raw.slice(1)) : kind ? 'token-' + kind : '';
+      const node = el('span',cls,raw);
+      if (error) node.title = error;
+      fragment.append(node);
+    }
+  }
+  preview.replaceChildren(fragment);
+  preview.scrollLeft = input.selectionStart === input.value.length ? preview.scrollWidth : input.scrollLeft;
+  updateEnter();
+}
+function updateEnter() {
+  const action = popup ? 'Вставить вариант' : cursor ? 'Редактировать запись' : 'Добавить запись';
+  $('enter').title = action;
+  $('enter').setAttribute('aria-label',action);
+  $('entry').classList.toggle('ready',Boolean(cursor || query.value.trim()));
+}
+
+// IndexedDB. Пакетное изменение и полная замена выполняются одной транзакцией.
+function openDatabase() {
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open('Collist',1);
+    request.onupgradeneeded = () => {
+      const storage = request.result;
+      storage.createObjectStore('records',{keyPath:'id'});
+      storage.createObjectStore('settings');
+    };
+    request.onblocked = () => toast('Закройте другие вкладки Collist, чтобы открыть хранилище.',0);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+  });
+}
+function readDatabase() {
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction(['records','settings'],'readonly');
+    const all = tx.objectStore('records').getAll();
+    const options = Object.keys(settings).map(key => [key,tx.objectStore('settings').get(key)]);
+    tx.oncomplete = () => {
+      for (const [k,req] of options) if (req.result !== undefined) settings[k] = req.result;
+      resolve(all.result);
+    };
+    tx.onabort = () => reject(tx.error);
+  });
+}
+function persist({put = [], remove = [], replace = false, prefs = null}) {
+  return new Promise((resolve,reject) => {
+    const stores = [];
+    if (replace || put.length || remove.length) stores.push('records');
+    if (prefs) stores.push('settings');
+    if (!stores.length) { resolve(); return; }
+    const tx = db.transaction(stores,'readwrite');
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+    try {
+      if (stores.includes('records')) {
+        const store = tx.objectStore('records');
+        if (replace) store.clear();
+        for (const id of remove) store.delete(id);
+        for (const item of put) store.put(item);
+      }
+      if (prefs) {
+        const store = tx.objectStore('settings');
+        if (replace) store.clear();
+        for (const [key,value] of Object.entries(prefs)) store.put(value,key);
+      }
+      // Начать фиксацию сразу, даже если страницу тут же перезагрузят.
+      tx.commit?.();
+    } catch (error) {
+      tx.abort();
+      reject(error);
+    }
+  });
+}
+function save(change) {
+  persist(change).catch(error => {
+    console.error(error);
+    toast('Не удалось сохранить изменения в браузере. Экспортируйте коллекцию перед закрытием.',0);
+  });
+}
+
+// Индекс в памяти. Сортируем при изменении данных или режима сортировки.
+// Поиск проходит уже упорядоченный список. У каждого id есть позиция в текущей выдаче.
+const index = new Map(), tagPool = new Map(), typePool = new Map();
+let sorted = [], ids = [], version = 0;
+let cacheDirty = true, completions = {'#':[], '!':[]};
+const counts = [0,0,0,0,0];
+function layer(parsed, archived) {
+  if (archived) return parsed.done ? 0 : 1;
+  if (parsed.done) return 2;
+  return parsed.dueDate && parsed.dueDate < today ? 4 : 3;
+}
+function acquire(pool, label) {
+  const key = lower(label);
+  let value = pool.get(key);
+  if (!value) {
+    value = {key, label, count:0};
+    pool.set(key,value);
+    cacheDirty = true;
+  }
+  value.count++;
+  return value;
+}
+function release(pool, value) {
+  if (value && --value.count === 0) {
+    pool.delete(value.key);
+    cacheDirty = true;
+  }
+}
+function attach(item) {
+  const p = item.parsed;
+  const tags = [];
+  for (const tag of p.tags) {
+    if (!tags.some(t => t.key === lower(tag))) tags.push(acquire(tagPool,tag));
+  }
+  const bucket = layer(p,tags.some(t => t.key === 'архив'));
+  const row = {id:item.id, item, tags, type:p.type ? acquire(typePool,p.type) : null,
+    search:p.words.join(' '), bucket, created:Date.parse(item.created),
+    dueDate:p.dueDate, rating:p.rating, pos:-1, seen:0};
+  index.set(item.id,row);
+  counts[bucket]++;
+  return row;
+}
+function detach(row) {
+  for (const tag of row.tags) release(tagPool,tag);
+  release(typePool,row.type);
+  counts[row.bucket]--;
+  index.delete(row.id);
+}
+function compare(a,b) {
+  if (a.bucket !== b.bucket) return a.bucket - b.bucket;
+  const overdue = a.bucket === 4;
+  const key = overdue ? 'dueDate' : sort.field;
+  const x = a[key], y = b[key];
+  if (x != null && y == null) return -1;
+  if (x == null && y != null) return 1;
+  if (x !== y) return (x < y ? -1 : 1) * (overdue || sort.direction === 'asc' ? 1 : -1);
+  return a.created - b.created;
+}
+function addOrdered(row) {
+  let lo = 0, hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (compare(sorted[mid],row) <= 0) lo = mid + 1;
+    else hi = mid;
+  }
+  sorted.splice(lo,0,row);
+}
+function loadIndex(items, replace = true) {
+  if (replace) {
+    tagPool.clear();
+    typePool.clear();
+    index.clear();
+    counts.fill(0);
+    cacheDirty = true;
+    sorted = [];
+  }
+  for (const item of items) sorted.push(attach(item));
+  sorted.sort(compare);
+  updateStats();
+}
+function updateStats() {
+  $('total').textContent = index.size;
+  $('done').textContent = counts[2];
+  $('open-count').textContent = counts[3] + counts[4];
+  $('archived').textContent = counts[0] + counts[1];
+  $('late').textContent = counts[4];
+  if (cacheDirty) {
+    for (const [prefix,pool] of [['#',tagPool],['!',typePool]]) {
+      completions[prefix] = Array.from(pool.values()).sort((a,b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+    }
+    cacheDirty = false;
+  }
+}
+function position(id) {
+  const row = index.get(id);
+  return row && row.seen === version ? row.pos : -1;
+}
+function filterRows() {
+  const {words,min,max,done} = readQuery(query.value);
+  const matched = [];
+  version++;
+  outer: for (let i=0; i<sorted.length; i++) {
+    const row = sorted[i];
+    if (done !== null && row.item.parsed.done !== done) continue;
+    if (min !== null && (row.rating == null || row.rating < min)) continue;
+    if (max !== null && (row.rating == null || row.rating > max)) continue;
+    for (let j=0; j<words.length; j++) if (!row.search.includes(words[j])) continue outer;
+    row.pos = matched.length;
+    row.seen = version;
+    matched.push(row.id);
+  }
+  ids = matched;
+  if (cursor && position(cursor) < 0) cursor = ids[0] ?? null;
+  if (position(anchor) < 0) anchor = null;
+  $('found').textContent = ids.length;
+  table.setAttribute('aria-rowcount',ids.length + 1);
+}
+function updateHeaders() {
+  for (const b of head.querySelectorAll('button')) {
+    if (b.dataset.field === sort.field) b.parentElement.setAttribute('aria-sort',sort.direction === 'asc' ? 'ascending' : 'descending');
+    else b.parentElement.removeAttribute('aria-sort');
+  }
+}
+function setSort(field) {
+  if (!ready || importing) return;
+  if (editor) finishEdit(true);
+  closePopup();
+  sort = {field, direction:sort.field === field && sort.direction === 'asc' ? 'desc' : 'asc'};
+  sorted.sort(compare);
+  refresh({follow:cursor});
+  const label = head.querySelector('[aria-sort]').textContent;
+  announce(label + (sort.direction === 'asc' ? ' по возрастанию' : ' по убыванию'));
+  focusInput();
+}
+if ('commandForElement' in HTMLButtonElement.prototype) {
+  table.addEventListener('command',event => {
+    if (event.command === '--sort') setSort(event.source.dataset.field);
+  });
+} else {
+  for (const b of head.querySelectorAll('button')) b.addEventListener('click',() => setSort(b.dataset.field));
+}
+function changeRecords(put = [], remove = [], options = {}) {
+  if (!put.length && !remove.length) return;
+  save({put,remove});
+  const small = put.length + remove.length < 8;
+  function forget(id) {
+    const row = index.get(id);
+    if (!row) return;
+    if (small) sorted.splice(sorted.indexOf(row),1);
+    detach(row);
+  }
+  for (const id of remove) {
+    forget(id);
+    selected.delete(id);
+  }
+  for (const item of put) {
+    forget(item.id);
+    const row = attach(item);
+    if (small) addOrdered(row);
+  }
+  if (!small) sorted = Array.from(index.values()).sort(compare);
+  updateStats();
+  refresh(options);
+}
+function checkDate() {
+  const day = localDay();
+  if (today === day || !ready || editor || importing || dialog.open) return;
+  today = day;
+  for (const row of sorted) {
+    if (row.bucket < 3) continue;
+    counts[row.bucket]--;
+    row.bucket = layer(row.item.parsed,false);
+    counts[row.bucket]++;
+  }
+  sorted.sort(compare);
+  updateStats();
+  refresh({follow:cursor});
+}
+function applySettings() {
+  root.dataset.theme = settings.theme;
+  root.style.setProperty('--size',settings.fontSize + 'px');
+  step = 2*settings.fontSize + 16;
+  root.style.setProperty('--step',step + 'px');
+  $('size').textContent = settings.fontSize;
+  const next = sizes[(sizes.indexOf(settings.fontSize)+1)%sizes.length];
+  $('font').title = 'Размер шрифта ' + settings.fontSize + ' пкс. Переключить на ' + next + ' пкс';
+  $('font').setAttribute('aria-label',$('font').title);
+  $('theme').setAttribute('aria-pressed',String(settings.theme === 'dark'));
+  $('theme').title = settings.theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему';
+}
+
+// Высота обычной строки постоянна. Единственная переменная высота — у редактора.
+const visible = new Map();
+let available = 0, contentHeight = 0, editAt = -1, extra = 0, frame = 0;
+const rowTop = i => paddingTop + i*step + (editAt >= 0 && i > editAt ? extra : 0);
+const rowBottom = i => rowTop(i) + step - gap + (i === editAt ? extra : 0);
+function rowAt(y) {
+  let offset = y - paddingTop;
+  if (editAt >= 0 && offset >= editAt*step) {
+    if (offset < (editAt+1)*step + extra) return editAt;
+    offset -= extra;
+  }
+  return Math.floor(offset/step);
+}
+function measure() {
+  available = Math.max(0,viewport.clientHeight - head.offsetHeight);
+  editAt = editor ? position(editor.id) : -1;
+  extra = editAt >= 0 ? Math.max(0,editor.height - step + gap) : 0;
+  const occupied = ids.length * step + extra;
+  paddingTop = Math.max(2,available - occupied - 12);
+  contentHeight = Math.max(available,paddingTop + occupied + (occupied ? 12 : 0));
+  rows.style.height = contentHeight + 'px';
+}
+function reveal(id, align = 'nearest') {
+  const pos = position(id);
+  if (pos < 0) return;
+  const top = rowTop(pos)-2, bottom = rowBottom(pos)+2;
+  if (align === 'center') viewport.scrollTop = (top+bottom-available)/2;
+  else if (top < viewport.scrollTop) viewport.scrollTop = top;
+  else if (bottom > viewport.scrollTop + available) viewport.scrollTop = Math.max(top,bottom - available);
+}
+function refresh({follow = null, bottom = false, center = false} = {}) {
+  filterRows();
+  updateHeaders();
+  renderChips();
+  showPreview();
+  measure();
+  if (bottom) viewport.scrollTop = contentHeight;
+  if (follow && cursor && position(follow) < 0) follow = cursor;
+  if (follow) reveal(follow,center ? 'center' : 'nearest');
+  render();
+}
+function rowNode(row) {
+  const {item,bucket} = row, p = item.parsed;
+  const detail = parse(item.text,p,true);
+  const tr = el('tr','item' + (bucket < 2 ? ' archive' : p.done ? ' done' : ''));
+  tr.dataset.id = row.id;
+  tr.title = item.text;
+  const cell = cls => {
+    const td = el('td',cls);
+    tr.append(td);
+    return td;
+  };
+  const tick = button('',null,p.done ? 'Снять отметку о выполнении' : 'Отметить выполненной');
+  tick.setAttribute('role','checkbox');
+  tick.setAttribute('aria-checked',String(p.done));
+  tick.setAttribute('aria-label',(p.done ? 'Снять отметку о выполнении. ' : 'Отметить выполненной. ') + item.text);
+  const box = el('span','box');
+  if (p.done) box.append(icon('check'));
+  tick.append(box);
+  cell('tick').append(tick);
+  const type = cell('type');
+  if (p.type) type.append(el('span',typeClass(p.type),p.type));
+  const title = cell('title');
+  if (detail.errors.length) {
+    const dot = el('span','problem');
+    dot.setAttribute('role','img');
+    dot.title = detail.errors.join('\n');
+    dot.setAttribute('aria-label',dot.title);
+    title.append(dot);
+  }
+  title.append(el('span','name',detail.title));
+  if (p.done && p.doneDate) {
+    const done = el('span','completed');
+    done.title = 'Выполнено ' + displayDate(p.doneDate);
+    done.append(icon('check'),makeTime(p.doneDate));
+    title.append(done);
+  }
+  if (p.url) {
+    const link = el('a','link');
+    link.href = p.url;
+    link.title = p.url;
+    link.setAttribute('aria-label','Открыть ' + p.url);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.draggable = false;
+    link.append(icon('link'));
+    if (!detail.title) link.append(el('span','',new URL(p.url).host));
+    title.append(link);
+  }
+  const tags = cell('tags');
+  const list = p.tags.slice();
+  if (bucket < 2) list.sort((a,b) => Number(lower(b)==='архив')-Number(lower(a)==='архив'));
+  for (const tag of list) {
+    const token = '#' + tag;
+    const b = button('pill tag',token,token);
+    b.dataset.tag = token;
+    tags.append(b);
+  }
+  const rating = cell('rating');
+  if (p.rating != null) rating.append(icon('star'),String(p.rating).replace('.',','));
+  const due = cell('date due' + (bucket === 4 ? ' late' : ''));
+  if (p.dueDate) due.append(makeTime(p.dueDate,'iso'));
+  cell('date created').append(makeTime(item.created));
+  return tr;
+}
+function paintSelection(tr,i,id) {
+  const marked = drag?.active ? i >= drag.first && i <= drag.last : selected.has(id);
+  tr.classList.toggle('marked',marked || id === cursor);
+  tr.toggleAttribute('data-cursor',id === cursor);
+  if (marked) tr.setAttribute('aria-selected','true');
+  else tr.removeAttribute('aria-selected');
+}
+function paintVisible() {
+  for (const [id,v] of visible) paintSelection(v.node,position(id),id);
+  updateEnter();
+}
+function render() {
+  if (frame) { cancelAnimationFrame(frame); frame = 0; }
+  const offset = viewport.scrollTop;
+  const first = Math.max(0,rowAt(offset) - 5);
+  const stop = Math.min(ids.length,rowAt(offset + available) + 6);
+  const wanted = ids.slice(first,stop);
+  if (editAt >= 0 && editAt < first) wanted.unshift(editor.id);
+  if (editAt >= stop && editAt >= 0) wanted.push(editor.id);
+  for (const [id,v] of visible) {
+    const i = position(id), row = index.get(id);
+    if (i < 0 || ((i < first || i >= stop) && i !== editAt) || v.row !== row ||
+        v.bucket !== row.bucket || v.editing !== (editor?.id === id)) {
+      v.node.remove();
+      visible.delete(id);
+    }
+  }
+  let before = rows.firstElementChild;
+  for (const id of wanted) {
+    const row = index.get(id), i = row.pos;
+    const editing = editor?.id === id;
+    let v = visible.get(id);
+    if (!v) {
+      const node = editing ? editor.node : rowNode(row);
+      v = {node, row, bucket:row.bucket, editing};
+      visible.set(id,v);
+    }
+    const tr = v.node;
+    tr.style.top = rowTop(i) + 'px';
+    tr.setAttribute('aria-rowindex',i+2);
+    paintSelection(tr,i,id);
+    if (tr !== before) {
+      if (tr.parentNode === rows && typeof rows.moveBefore === 'function') rows.moveBefore(tr,before);
+      else rows.insertBefore(tr,before);
+    }
+    before = tr.nextElementSibling;
+  }
+  if (popup && editor) placePopup();
+}
+function queueRender() {
+  if (!frame) frame = requestAnimationFrame(render);
+}
+viewport.addEventListener('scroll',queueRender,{passive:true});
+new ResizeObserver(() => {
+  const bottom = viewport.scrollTop + available >= contentHeight - 3;
+  if (editor) growEdit(false);
+  measure();
+  if (bottom && !editor) viewport.scrollTop = contentHeight;
+  render();
+  if (popup) placePopup();
+}).observe(viewport);
+
+// Только запросы, которые пользователь сохранил кнопкой «+» или Ctrl+S.
+const limitMessage = 'Достигнут лимит в ' + MAX_SAVED_QUERIES + ' запросов. Удалите один, чтобы сохранить новый.';
+function renderChips() {
+  const limitReached = settings.savedQueries.length >= MAX_SAVED_QUERIES;
+  const hint = limitReached ? limitMessage : 'Сохранить запрос (Ctrl+S)';
+  saveButton.disabled = limitReached;
+  saveButton.parentElement.title = hint;
+  saveButton.setAttribute('aria-description',hint);
+  if (!limitReached && $('toast').textContent === limitMessage) toast('',0);
+  // В старой базе или резервной копии запросов может быть больше. Сохраняем их все.
+  const saved = settings.savedQueries.slice(0,MAX_SAVED_QUERIES).map(({query:text},i) => {
+    const chip = el('span','chip saved' + (text === query.value ? ' active' : ''));
+    const apply = button('','',text);
+    apply.dataset.apply = i;
+    if (text === query.value) apply.setAttribute('aria-current','true');
+    apply.append(icon('save'),el('span','caption',text));
+    const remove = button('x','','Удалить сохранённый запрос «' + text + '»');
+    remove.dataset.forget = i;
+    remove.append(icon('x'));
+    chip.append(apply,remove);
+    return chip;
+  });
+  chips.replaceChildren(...saved);
+}
+function saveQuery() {
+  closePopup();
+  if (!query.value.trim()) return;
+  if (settings.savedQueries.length >= MAX_SAVED_QUERIES) {
+    toast(limitMessage);
+    return;
+  }
+  const previous = settings.savedQueries.find(q => q.query === query.value);
+  if (previous) previous.sort = {...sort};
+  else settings.savedQueries.push({query:query.value, sort:{...sort}});
+  save({prefs:{savedQueries:settings.savedQueries}});
+  renderChips();
+  chips.querySelector('.active')?.scrollIntoView({block:'nearest',inline:'nearest'});
+  announce('Запрос сохранён.');
+}
+function setQuery(text) {
+  closePopup();
+  query.value = text;
+  query.setSelectionRange(text.length,text.length);
+  queryChanged(false);
+  focusInput();
+}
+function addToken(token) {
+  if (readQuery(query.value).words.includes(lower(token))) return;
+  setQuery(query.value + (query.value && !/\s$/u.test(query.value) ? ' ' : '') + token);
+}
+function chipAction(b) {
+  const data = b.dataset;
+  if (data.apply != null) {
+    const entry = settings.savedQueries[Number(data.apply)];
+    sort = {...entry.sort};
+    sorted.sort(compare);
+    setQuery(entry.query);
+  } else if (data.forget != null) {
+    settings.savedQueries.splice(Number(data.forget),1);
+    save({prefs:{savedQueries:settings.savedQueries}});
+    renderChips();
+    announce('Запрос удалён.');
+  }
+}
+
+// Автодополнение общее для поиска и редактора. Словари отсортированы по префиксу.
+function closePopup() {
+  if (!popup) return;
+  popup.input.setAttribute('aria-expanded','false');
+  popup.input.removeAttribute('aria-activedescendant');
+  popup = null;
+  if (suggestions.hidePopover && suggestions.matches(':popover-open')) suggestions.hidePopover();
+  suggestions.hidden = true;
+  suggestions.replaceChildren();
+  updateEnter();
+}
+function selectSuggestion(i) {
+  const size = popup.choices.length;
+  popup.at = (i+size) % size;
+  for (let j=0; j<size; j++) suggestions.children[j].setAttribute('aria-selected',String(j === popup.at));
+  const active = suggestions.children[popup.at];
+  popup.input.setAttribute('aria-activedescendant',active.id);
+  if (active.offsetTop < suggestions.scrollTop) suggestions.scrollTop = active.offsetTop;
+  else if (active.offsetTop + active.offsetHeight > suggestions.scrollTop + suggestions.clientHeight)
+    suggestions.scrollTop = active.offsetTop + active.offsetHeight - suggestions.clientHeight;
+}
+function placePopup() {
+  const input = popup.input, box = input.getBoundingClientRect();
+  const viewTop = window.visualViewport?.offsetTop || 0;
+  const viewBottom = viewTop + (window.visualViewport?.height || window.innerHeight);
+  const above = input === query ? preview.getBoundingClientRect().top - 9 : box.top - 11;
+  const below = box.bottom + 9;
+  const down = input !== query && above - viewTop < 120 && viewBottom - below > above - viewTop;
+  suggestions.style.maxHeight = Math.max(40,Math.min(330,down ? viewBottom-below-8 : above-viewTop-8)) + 'px';
+  const w = suggestions.offsetWidth, h = suggestions.offsetHeight;
+  let x = box.left;
+  if (input === query) {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = getComputedStyle(input).font;
+    x += ctx.measureText(input.value.slice(0,popup.start)).width-input.scrollLeft;
+  }
+  const left = Math.max(8,Math.min(x-10,document.documentElement.clientWidth-w-8));
+  suggestions.style.left = left + 'px';
+  suggestions.style.top = Math.min(viewBottom-h-4,Math.max(viewTop+4,down ? below : above-h)) + 'px';
+}
+function suggest(input) {
+  closePopup();
+  const end = input.selectionStart;
+  if (end !== input.selectionEnd) return;
+  const token = input.value.slice(0,end).match(/(?:^!|#)[^\s#!]+$/u);
+  if (!token) return;
+  const prefix = token[0][0], needle = lower(token[0].slice(1));
+  const pool = completions[prefix], choices = [];
+  let lo=0, hi=pool.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (pool[mid].key < needle) lo = mid + 1;
+    else hi = mid;
+  }
+  for (let i=lo; i<pool.length && choices.length<7; i++) {
+    if (!pool[i].key.startsWith(needle)) break;
+    choices.push(prefix + pool[i].label);
+  }
+  if (!choices.length) return;
+  popup = {input, choices, start:token.index, end:end + (input.value.slice(end).match(/^[^\s#!]*/u)[0].length), at:0};
+  const items = choices.map((label,i) => {
+    const item = el('li','',label);
+    item.id = 'suggestion-' + i;
+    item.dataset.option = i;
+    item.setAttribute('role','option');
+    return item;
+  });
+  suggestions.replaceChildren(...items);
+  suggestions.hidden = false;
+  if (suggestions.showPopover) suggestions.showPopover();
+  input.setAttribute('aria-expanded','true');
+  placePopup();
+  selectSuggestion(0);
+  updateEnter();
+}
+function acceptSuggestion(at = popup.at) {
+  const {input,choices,start,end} = popup;
+  closePopup();
+  input.setRangeText(choices[at],start,end,'end');
+  focusInput();
+  if (input === query) queryChanged(false);
+  else editChanged(false);
+}
+function popupKey(e) {
+  if (!popup) return false;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') selectSuggestion(popup.at+(e.key === 'ArrowUp' ? -1 : 1));
+  else if (e.key === 'Enter' || e.key === 'Tab') acceptSuggestion();
+  else if (e.key === 'Escape') closePopup();
+  else {
+    if (['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) closePopup();
+    return false;
+  }
+  e.preventDefault();
+  return true;
+}
+suggestions.addEventListener('pointermove',event => {
+  const option = event.target.closest('li');
+  if (popup && option && popup.at !== Number(option.dataset.option)) selectSuggestion(Number(option.dataset.option));
+});
+function queryChanged(complete) {
+  const hadCursor = Boolean(cursor);
+  refresh({follow:cursor, bottom:!hadCursor});
+  if (complete) suggest(query);
+  announce('Найдено ' + ids.length + ' из ' + index.size);
+}
+query.addEventListener('input',e => queryChanged(!e.isComposing));
+
+// Редактор остаётся в DOM при прокрутке за границы виртуального окна.
+function growEdit(follow = true) {
+  const input = editor.input;
+  input.style.height = '0px';
+  const height = input.scrollHeight;
+  input.style.height = height + 'px';
+  const next = Math.max(step-gap,height+18);
+  if (editor.height !== next) {
+    editor.node.style.height = next + 'px';
+    editor.height = next;
+    measure();
+    render();
+  }
+  if (follow) {
+    if (next < available) reveal(editor.id);
+    else if (input.selectionEnd === input.value.length) viewport.scrollTop = rowBottom(editAt)+2-available;
+  }
+}
+function editChanged(complete) {
+  const input = editor.input;
+  if (/[\r\n]/.test(input.value)) {
+    const end = input.selectionStart;
+    input.value = input.value.replace(/[\r\n]/g,' ');
+    input.setSelectionRange(end,end);
+  }
+  showPreview();
+  growEdit();
+  if (complete) suggest(input);
+}
+function startEdit(id) {
+  if (editor || position(id)<0 || importing) return;
+  closePopup();
+  cursor = id;
+  anchor = null;
+  const node = el('tr','item editing'), cell = el('td','edit-cell');
+  node.dataset.id = id;
+  cell.colSpan = 7;
+  const input = el('textarea');
+  input.id = 'edit';
+  input.rows = 1;
+  input.autocomplete = 'off';
+  input.autocapitalize = 'off';
+  input.spellcheck = false;
+  input.setAttribute('autocorrect','off');
+  input.setAttribute('aria-label','Текст записи');
+  input.setAttribute('aria-autocomplete','list');
+  input.setAttribute('aria-controls','suggestions');
+  input.setAttribute('aria-expanded','false');
+  input.value = index.get(id).item.text;
+  cell.append(input);
+  node.append(cell);
+  editor = {id,node,input,height:0};
+  input.addEventListener('input',e => editChanged(!e.isComposing));
+  input.addEventListener('keydown',e => {
+    if (e.isComposing || e.keyCode === 229 || popupKey(e)) return;
+    if (e.ctrlKey && (e.code === 'KeyA' || lower(e.key) === 'a')) {
+      e.preventDefault();
+      input.select();
+      return;
+    }
+    if (e.key === 'Tab') e.preventDefault();
+    if (e.key === 'Escape' || e.key === 'Enter') {
+      e.preventDefault();
+      finishEdit(e.key === 'Enter');
+    }
+  });
+  showPreview();
+  measure();
+  reveal(id);
+  render();
+  viewport.scrollLeft = 0;
+  focusInput();
+  input.setSelectionRange(input.value.length,input.value.length);
+  growEdit();
+}
+function finishEdit(commit) {
+  if (!editor) return;
+  closePopup();
+  const {id,input} = editor, item = index.get(id).item;
+  editor = null;
+  selected.clear();
+  anchor = null;
+  cursor = id;
+  const text = input.value;
+  if (commit && text !== item.text) {
+    changeRecords([{...item,text,parsed:parse(text,item.parsed),updated:new Date().toISOString()}],[],{follow:id});
+  } else {
+    showPreview();
+    measure();
+    reveal(id);
+    render();
+  }
+  focusInput();
+}
+
+function clearSelection() {
+  cursor = null;
+  anchor = null;
+  selected.clear();
+}
+function createItem() {
+  if (!query.value.trim() || !ready || importing) return;
+  closePopup();
+  const now = new Date().toISOString(), text = query.value, id = crypto.randomUUID();
+  const item = {id,text,parsed:parse(text),created:now,updated:now};
+  query.value = '';
+  clearSelection();
+  changeRecords([item],[],{follow:id, bottom:true, center:true});
+  focusInput();
+}
+function selectRange(a,b) {
+  if (a < 0 || b < 0) return;
+  selected = new Set(ids.slice(Math.min(a,b),Math.max(a,b)+1));
+}
+function moveCursor(delta,shift) {
+  if (!ids.length) return;
+  const old = position(cursor);
+  const i = old < 0 ? (delta > 0 ? 0 : ids.length-1) : Math.max(0,Math.min(ids.length-1,old+delta));
+  if (shift) {
+    if (position(anchor)<0) anchor = cursor || ids[i];
+    selectRange(position(anchor),i);
+  } else {
+    anchor = null;
+    selected.clear();
+  }
+  cursor = ids[i];
+  reveal(cursor);
+  render();
+  updateEnter();
+  announce((i+1) + ' из ' + ids.length + '. ' + index.get(cursor).item.text);
+}
+function clickRow(id,event) {
+  if (position(id)<0) return;
+  if (event.shiftKey) {
+    let source = cursor;
+    if (!source) for (const sid of selected) if (position(sid)>=0) source = sid;
+    if (!source) return;
+    anchor = source;
+    selectRange(position(source),position(id));
+    cursor = id;
+  } else if (event.ctrlKey || event.metaKey) {
+    anchor = null;
+    if (selected.has(id)) {
+      selected.delete(id);
+      if (cursor === id) cursor = null;
+    } else {
+      selected.add(id);
+      cursor = id;
+    }
+  } else {
+    anchor = null;
+    selected = new Set([id]);
+    cursor = id;
+  }
+  paintVisible();
+}
+function targets() {
+  if (selected.size) return Array.from(selected);
+  return cursor ? [cursor] : [];
+}
+function toggleDone(list) {
+  if (!list.length) return;
+  const now = new Date().toISOString();
+  const put = list.map(id => {
+    const item = index.get(id).item, done = !item.parsed.done;
+    return {...item,updated:now,parsed:{...item.parsed,done,doneDate:done ? now : null}};
+  });
+  changeRecords(put,[],{follow:cursor});
+}
+
+let toRemove = [];
+function openRemoval(list) {
+  closePopup();
+  toRemove = list;
+  const n = list.length;
+  const plural = n%100 >= 11 && n%100 <= 14 ? 'записей' : n%10 === 1 ? 'запись' :
+    (n%10 >= 2 && n%10 <= 4 ? 'записи' : 'записей');
+  $('question').textContent = n === 1 ? 'Удалить запись?' : 'Удалить ' + n + ' ' + plural + '?';
+  dialog.style.bottom = Math.max(12,innerHeight - $('entry').getBoundingClientRect().top + 9) + 'px';
+  dialog.returnValue = '';
+  dialog.showModal();
+}
+function archive(list) {
+  const put = [], updated = new Date().toISOString();
+  for (const id of list) {
+    const row = index.get(id);
+    if (!row || row.bucket < 2) continue;
+    const {item} = row;
+    const text = item.text + (/\s$/u.test(item.text) ? '' : ' ') + '#архив';
+    put.push({...item,text,updated,parsed:parse(text,item.parsed)});
+  }
+  selected.clear();
+  anchor = null;
+  if (put.length) changeRecords(put);
+  else paintVisible();
+}
+function deleteItems(list) {
+  const removed = new Set(list);
+  if (cursor && removed.has(cursor)) {
+    const i = position(cursor);
+    cursor = null;
+    for (let distance = 1; i+distance < ids.length || i-distance >= 0; distance++) {
+      const after = ids[i+distance], before = ids[i-distance];
+      if (after && !removed.has(after)) { cursor = after; break; }
+      if (before && !removed.has(before)) { cursor = before; break; }
+    }
+  }
+  selected.clear();
+  anchor = null;
+  changeRecords([],list,{follow:cursor});
+}
+dialog.addEventListener('keydown',e => {
+  if (e.key !== 'Tab') return;
+  e.preventDefault();
+  const buttons = Array.from(dialog.querySelectorAll('button'));
+  const i = buttons.indexOf(document.activeElement);
+  buttons[(i+(e.shiftKey ? -1 : 1)+buttons.length)%buttons.length].focus();
+});
+dialog.addEventListener('close',() => {
+  const action = dialog.returnValue;
+  dialog.returnValue = '';
+  if (action === 'delete') deleteItems(toRemove);
+  if (action === 'archive') archive(toRemove);
+  toRemove = [];
+  focusInput();
+});
+function enter() {
+  if (popup) acceptSuggestion();
+  else if (cursor) startEdit(cursor);
+  else createItem();
+}
+query.addEventListener('keydown',e => {
+  if (e.isComposing || e.keyCode === 229) return;
+  const ctrl = e.ctrlKey;
+  if (!ready || importing) {
+    if (['Tab','Enter'].includes(e.key) || (ctrl && e.code === 'KeyS')) e.preventDefault();
+    return;
+  }
+  if (ctrl && e.key === 'Enter') {
+    e.preventDefault();
+    createItem();
+    return;
+  }
+  if (popupKey(e)) return;
+  if (e.key === 'Tab') e.preventDefault();
+  else if (e.key === 'Escape') {
+    e.preventDefault();
+    if (cursor || selected.size) {
+      clearSelection();
+      paintVisible();
+    } else if (query.value) setQuery('');
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    moveCursor(e.key === 'ArrowUp' ? -1 : 1,e.shiftKey);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    enter();
+  } else if (e.key === 'Delete') {
+    const list = targets();
+    if (list.length) {
+      e.preventDefault();
+      openRemoval(list);
+    }
+  } else if (ctrl && (e.code === 'KeyA' || lower(e.key) === 'a')) {
+    e.preventDefault();
+    selected = new Set(ids);
+    anchor = null;
+    paintVisible();
+  } else if (ctrl && (e.code === 'Space' || e.key === ' ')) {
+    e.preventDefault();
+    toggleDone(targets());
+  } else if (ctrl && (e.code === 'KeyS' || lower(e.key) === 's')) {
+    e.preventDefault();
+    saveQuery();
+  }
+});
+$('entry').addEventListener('submit',e => {
+  e.preventDefault();
+  if (ready && !importing) enter();
+});
+
+// Протяжка начинается лишь на пустом участке списка. До отпускания кнопки
+// рамка хранит два индекса, поэтому её движение не копирует тысячи id за кадр.
+let dragFrame = 0, skipClick = false, pointerStart = null;
+function drawRange() {
+  dragFrame = 0;
+  if (!drag?.active) return;
+  const rect = viewport.getBoundingClientRect(), top = rect.top+head.offsetHeight;
+  const bottom = top+available;
+  const edge = 22;
+  const speed = drag.y < top+edge ? Math.max(-65,(drag.y-top-edge)*.56)
+    : drag.y > bottom-edge ? Math.min(65,(drag.y-bottom+edge)*.56) : 0;
+  const old = viewport.scrollTop;
+  if (speed) viewport.scrollTop += speed;
+  const currentY = Math.max(top,Math.min(bottom,drag.y));
+  const y = currentY-top+viewport.scrollTop;
+  let start = Math.min(drag.startY,y), end = Math.max(drag.startY,y);
+  let first = rowAt(start), last = rowAt(end);
+  if (first >= 0 && start > rowBottom(first)) first++;
+  drag.first = Math.max(first,0);
+  drag.last = Math.min(ids.length-1,last);
+  const x = Math.max(rect.left,Math.min(rect.right,drag.x));
+  const sy = Math.max(top,Math.min(bottom,drag.startY+top-viewport.scrollTop));
+  Object.assign(lasso.style,{left:Math.min(drag.startX,x)+'px', top:Math.min(sy,currentY)+'px',
+    width:Math.max(1,Math.abs(x-drag.startX))+'px',height:Math.max(1,Math.abs(currentY-sy))+'px'});
+  lasso.hidden = false;
+  render();
+  if (old !== viewport.scrollTop) dragFrame = requestAnimationFrame(drawRange);
+}
+function stopDrag(cancel = false) {
+  if (!drag) return;
+  cancelAnimationFrame(dragFrame);
+  dragFrame = 0;
+  if (drag.active && !cancel) {
+    selected = new Set(ids.slice(drag.first,Math.max(drag.first,drag.last+1)));
+    anchor = selected.size ? ids[drag.first] : null;
+    cursor = selected.size ? ids[drag.last] : null;
+    skipClick = true;
+    setTimeout(() => { skipClick = false; },0);
+  }
+  if (viewport.hasPointerCapture(drag.pointer)) viewport.releasePointerCapture(drag.pointer);
+  drag = null;
+  document.body.classList.remove('drawing');
+  lasso.hidden = true;
+  paintVisible();
+  focusInput();
+}
+viewport.addEventListener('pointerdown',e => {
+  if (e.button !== 0 || !e.isPrimary || e.pointerType === 'touch' || editor || importing || !ids.length) return;
+  if (e.target.closest('thead,.item')) return;
+  const rect = viewport.getBoundingClientRect();
+  const startY = e.clientY - rect.top - head.offsetHeight + viewport.scrollTop;
+  if (startY < paddingTop || e.clientX >= rect.left+viewport.clientWidth ||
+      e.clientY >= rect.top+viewport.clientHeight) return;
+  e.preventDefault();
+  drag = {pointer:e.pointerId,startX:e.clientX,sy:e.clientY,startY,active:false};
+});
+viewport.addEventListener('pointermove',e => {
+  if (!drag || drag.pointer !== e.pointerId) return;
+  if (!drag.active) {
+    if (Math.hypot(e.clientX-drag.startX,e.clientY-drag.sy) < 3) return;
+    drag.active = true;
+    viewport.setPointerCapture(e.pointerId);
+    document.body.classList.add('drawing');
+    closePopup();
+    clearSelection();
+  }
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  if (!dragFrame) dragFrame = requestAnimationFrame(drawRange);
+});
+window.addEventListener('pointerup',e => {
+  if (drag && drag.pointer === e.pointerId) {
+    if (drag.active) {
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      cancelAnimationFrame(dragFrame);
+      drawRange();
+    }
+    stopDrag();
+  }
+});
+window.addEventListener('pointercancel',() => stopDrag(true));
+window.addEventListener('blur',() => stopDrag(true));
+document.addEventListener('dragstart',e => e.preventDefault());
+document.addEventListener('drop',e => e.preventDefault());
+document.addEventListener('dragover',e => e.preventDefault());
+
+// Обмен JSON. До подтверждения транзакции импорта текущая коллекция остаётся целой.
+function exportFile() {
+  const exportedAt = new Date().toISOString();
+  const header = JSON.stringify({version:1,exportedAt,settings});
+  const chunks = [header.slice(0,-1),',"items":['];
+  let buffer = [];
+  for (const {item} of index.values()) {
+    buffer.push(JSON.stringify(item));
+    if (buffer.length === 1000) {
+      chunks.push((chunks.length>2 ? ',' : '') + buffer.join(','));
+      buffer = [];
+    }
+  }
+  if (buffer.length) chunks.push((chunks.length>2 ? ',' : '') + buffer.join(','));
+  chunks.push(']}');
+  const href = URL.createObjectURL(new Blob(chunks,{type:'application/json;charset=utf-8'}));
+  const link = el('a');
+  link.href = href;
+  link.download = 'collist-' + localDay() + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href),30000);
+}
+function preferences(source) {
+  if (!source || !['light','dark'].includes(source.theme) || !sizes.includes(source.fontSize) ||
+      !Array.isArray(source.savedQueries)) throw new Error('В файле неверные настройки.');
+  const savedQueries = source.savedQueries.map(q => {
+    if (typeof q?.query !== 'string' || !['created','rating','dueDate'].includes(q.sort?.field) ||
+        !['asc','desc'].includes(q.sort?.direction)) throw new Error('В файле неверный формат сохранённых запросов.');
+    return {query:q.query, sort:{field:q.sort.field, direction:q.sort.direction}};
+  });
+  return {theme:source.theme, fontSize:source.fontSize, savedQueries};
+}
+function validStamp(value) {
+  return typeof value === 'string' && validDay(value.slice(0,10)) && Number.isFinite(Date.parse(value));
+}
+function importedItems(items, replace) {
+  const used = new Set();
+  return items.map((record,i) => {
+    if (typeof record?.text !== 'string' || /[\r\n]/.test(record.text) ||
+        !validStamp(record.created) || !validStamp(record.updated) ||
+        (record.parsed?.doneDate != null && !validStamp(record.parsed.doneDate))) {
+      throw new Error('Проверьте текст и даты записи № ' + (i+1) + '.');
+    }
+    let id = record.id;
+    while (typeof id !== 'string' || !id || used.has(id) || (!replace && index.has(id))) id = crypto.randomUUID();
+    used.add(id);
+    return {id,text:record.text,parsed:parse(record.text,record.parsed),
+      created:record.created,updated:record.updated};
+  });
+}
+let fileVersion = 0;
+$('file').addEventListener('change',async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const n = ++fileVersion;
+  pendingFile = null;
+  modes.hidden = true;
+  focusInput();
+  try {
+    const data = JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+    if (n !== fileVersion) return;
+    if (data?.version !== 1 || !Array.isArray(data.items)) throw new Error();
+    pendingFile = data;
+    $('file-label').textContent = file.name + ' · ' + data.items.length;
+    modes.hidden = false;
+  } catch {
+    toast('Не удалось открыть файл. Выберите JSON коллекции Collist версии 1.');
+  }
+});
+$('file').addEventListener('cancel',focusInput);
+async function importFile(replace) {
+  if (!pendingFile || importing) return;
+  const data = pendingFile;
+  pendingFile = null;
+  modes.hidden = true;
+  importing = true;
+  query.readOnly = true;
+  table.setAttribute('aria-busy','true');
+  focusInput();
+  let validated = false;
+  try {
+    if (data.items.length >= 2000) {
+      toast('Импорт записей…',0);
+      await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve,0)));
+    }
+    const prefs = replace ? preferences(data.settings) : null;
+    const put = importedItems(data.items,replace);
+    validated = true;
+    await persist({put,replace,prefs});
+    if (replace) {
+      settings = prefs;
+      sort = defaultSort();
+      applySettings();
+    }
+    clearSelection();
+    query.value = '';
+    loadIndex(put,replace);
+    refresh({bottom:true});
+    toast('Импортировано записей: ' + put.length);
+  } catch (error) {
+    if (validated) console.error(error);
+    toast(validated ? 'Не удалось сохранить импорт. Проверьте свободное место в браузере.' :
+      'Импорт отменён. ' + error.message,5500);
+  } finally {
+    query.readOnly = false;
+    importing = false;
+    table.removeAttribute('aria-busy');
+    focusInput();
+  }
+}
+function toolbarAction(id) {
+  switch (id) {
+    case 'export': exportFile(); break;
+    case 'import': $('file').click(); break;
+    case 'replace': importFile(true); break;
+    case 'merge': importFile(false); break;
+    case 'theme':
+      settings.theme = settings.theme === 'light' ? 'dark' : 'light';
+      applySettings();
+      save({prefs:{theme:settings.theme}});
+      break;
+    case 'font': {
+      const wasBottom = viewport.scrollTop + available >= contentHeight - 3;
+      const topId = ids[Math.max(0,rowAt(viewport.scrollTop))];
+      settings.fontSize = sizes[(sizes.indexOf(settings.fontSize)+1)%sizes.length];
+      applySettings();
+      save({prefs:{fontSize:settings.fontSize}});
+      measure();
+      if (wasBottom) viewport.scrollTop = contentHeight;
+      else if (position(topId) >= 0) viewport.scrollTop = rowTop(position(topId));
+      if (cursor) reveal(cursor);
+      render();
+      break;
+    }
+  }
+  focusInput();
+}
+
+// Клик по другой строке сначала завершает правку, затем обрабатывается
+// по исходному id, даже если сортировка уже изменила положение строк.
+document.addEventListener('pointerdown',e => {
+  pointerStart = {x:e.clientX,y:e.clientY,row:e.target.closest('.item')?.dataset.id};
+  if (dialog.open || e.target.closest('#suggestions,#enter,.tools a')) return;
+  if (popup) closePopup();
+},true);
+document.addEventListener('mousedown',e => {
+  if (dialog.open || e.button !== 0 || e.target.closest('input,textarea')) return;
+  if (e.target.closest('button,a,#suggestions,label') ||
+      (e.target.closest('.item') && (e.shiftKey || e.ctrlKey || e.metaKey || e.detail > 1))) e.preventDefault();
+});
+// В macOS Ctrl + левая кнопка может породить только contextmenu, без click.
+viewport.addEventListener('contextmenu',e => {
+  const row = e.target.closest('.item');
+  if (!row || !e.ctrlKey || e.button !== 0 || e.target.closest('button,a,.editing') || importing) return;
+  e.preventDefault();
+  const id = row.dataset.id;
+  if (editor) finishEdit(true);
+  clickRow(id,e);
+  focusInput();
+});
+function restoreAfterTextSelection() {
+  const selection = window.getSelection();
+  const range = selection?.rangeCount && !selection.isCollapsed && rows.contains(selection.anchorNode)
+    ? selection.getRangeAt(0).cloneRange() : null;
+  focusInput();
+  if (range) {
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+}
+document.addEventListener('click',e => {
+  const target = e.target;
+  if (dialog.open || target.closest('dialog') || target === $('file')) return;
+  if (skipClick) { e.preventDefault(); return; }
+  const option = target.closest('[data-option]');
+  if (option && popup) { acceptSuggestion(Number(option.dataset.option)); return; }
+  if (target.closest('.editing')) return;
+  const row = target.closest('.item'), id = row?.dataset.id;
+  const b = target.closest('button');
+  const fromChips = chips.contains(target), fromBar = Boolean(target.closest('header'));
+  const moved = e.detail && pointerStart?.row && Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y)>4;
+  if (!ready || importing) { focusInput(); return; }
+  if (editor) finishEdit(true);
+  if (moved) {
+    e.preventDefault();
+    restoreAfterTextSelection();
+    return;
+  }
+  if (fromBar && b) toolbarAction(b.id);
+  else if (b === saveButton) saveQuery();
+  else if (fromChips && b) chipAction(b);
+  else if (row && index.has(id)) {
+    if (target.closest('.tick')) toggleDone([id]);
+    else if (b?.dataset.tag) addToken(b.dataset.tag);
+    else if (!target.closest('a')) clickRow(id,e);
+  } else if (viewport.contains(target) && !target.closest('thead')) {
+    clearSelection();
+    paintVisible();
+  }
+  focusInput();
+});
+viewport.addEventListener('dblclick',e => {
+  if (e.target.closest('button,a,.editing,.tick') || importing) return;
+  const row = e.target.closest('.item');
+  if (!row) return;
+  e.preventDefault();
+  window.getSelection()?.removeAllRanges();
+  startEdit(row.dataset.id);
+});
+window.addEventListener('focus',() => {
+  focusInput();
+  checkDate();
+});
+document.addEventListener('visibilitychange',() => {
+  if (!document.hidden) checkDate();
+});
+setInterval(checkDate,30000);
+async function start() {
+  focusInput();
+  try {
+    db = await openDatabase();
+    db.onversionchange = () => {
+      db.close();
+      ready = false;
+      toast('Хранилище обновлено. Перезагрузите страницу.',0);
+    };
+    const items = await readDatabase();
+    applySettings();
+    loadIndex(items);
+    ready = true;
+    refresh({bottom:true});
+    if (query.value) suggest(query);
+    focusInput();
+  } catch (error) {
+    console.error(error);
+    toast('Браузер не открыл IndexedDB. Разрешите локальное хранение данных и перезагрузите страницу.',0);
+  }
+}
+start();
+})();
+</script>
+</body>
+</html>
