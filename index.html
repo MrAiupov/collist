@@ -19,12 +19,14 @@
   --ochre:#8b5810; --gold:#fff2d9; --berry:#9d496f; --rose:#fbecf3;
   --size:16px; --step:48px; --gap:4px; --head:44px;
   --pad:clamp(16px,2.1vw,38px);
-  --columns: 48px minmax(112px, 12%) minmax(180px, 1fr) minmax(150px, 23%) 7.3em 8.5em 7.4em;
+  --created:#6c787e; --cell-pad:8px;
+  --types-width:clamp(124px,15vw,224px); --tags-width:clamp(150px,21vw,480px);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --canvas:#151a1e; --band:#1b2227; --raised:#20282e; --text:#e3ebee; --quiet:#adbcc2;
   --subtle:#9bacb4; --edge:#303b40; --line:#273035; --hover:#1f292e; --chip:#293439;
+  --created:#8b9ba2;
   --accent:#68dac3; --bright:#157966; --tint:#193d36; --select:#19342f; --ring:#50bda5;
   --outline:#435159; --focus-halo:rgb(54 186 157 / .13); --danger:#ff8c90;
   --link:#8cc9ff; --star:#edb954; --archived:#9da6ac; --shade:rgb(0 0 0 / .28);
@@ -33,7 +35,7 @@
 }
 * { box-sizing:border-box }
 html { background:var(--canvas); color:var(--text); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif }
-body { margin:0; height:100vh; height:100dvh; display:flex; flex-direction:column; font-size:var(--size); -webkit-text-size-adjust:100% }
+body { margin:0; height:100dvh; display:flex; flex-direction:column; font-size:var(--size); -webkit-text-size-adjust:100% }
 button,a,input,textarea { font:inherit; color:inherit; -webkit-tap-highlight-color:transparent }
 button,a { cursor:pointer; touch-action:manipulation; user-select:none }
 button { border:0; padding:0; background:none }
@@ -42,9 +44,9 @@ button:focus-visible, a:focus-visible { outline:2px solid var(--ring); outline-o
 svg { display:block; flex:none; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
 [hidden] { display:none !important }
 .sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
-::selection { color:var(--text); background:var(--focus-halo); background:color-mix(in srgb,var(--accent) 23%,var(--canvas)) }
+::selection { color:var(--text); background:color-mix(in srgb,var(--accent) 23%,var(--canvas)) }
 :where(main,#chips,#preview,.tags,#suggestions) { scrollbar-width:thin; scrollbar-color:var(--outline) transparent }
-header { flex:none; color:var(--quiet); font-size:13px; font-variant-numeric:tabular-nums; user-select:none }
+header { position:relative; flex:none; color:var(--quiet); font-size:13px; font-variant-numeric:tabular-nums; user-select:none }
 .bar,.brand,.summary,.tools,.tools>*,.import-modes { display:flex; align-items:center }
 .bar { min-height:65px; gap:20px; padding:12px var(--pad); border-bottom:1px solid var(--edge); white-space:nowrap }
 .brand { color:var(--text); font-size:20px; letter-spacing:-.7px; font-weight:690; margin:0; gap:8px }
@@ -60,6 +62,10 @@ header { flex:none; color:var(--quiet); font-size:13px; font-variant-numeric:tab
 .tools>* { min-height:34px; padding:0 9px; gap:7px; justify-content:center; border-radius:7px; font-weight:500; line-height:1 }
 .tools .split { width:1px; margin:0 7px; padding:0; position:relative }
 .tools button:hover,.tools a:hover { background:var(--hover); color:var(--accent) }
+.tools .export-formats { gap:0; padding:0 }
+.export-formats button { display:flex; align-items:center; gap:7px; padding:0 8px; min-height:34px; border-radius:7px; font-size:12px; font-weight:550; letter-spacing:.02em }
+.export-formats::before { content:""; order:1; height:14px; width:1px; background:var(--edge) }
+#export-txt { order:2 }
 #font { gap:5px; font-size:12px }
 #font svg { width:21px; height:20px }
 #theme svg { width:18px; height:18px }
@@ -69,32 +75,57 @@ header { flex:none; color:var(--quiet); font-size:13px; font-variant-numeric:tab
 .import-modes { gap:12px; padding:7px var(--pad); background:var(--tint); border-bottom:1px solid var(--edge) }
 #file-label { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .import-modes button,.actions button { padding:7px 12px; min-height:34px; background:var(--raised); border:1px solid var(--outline); border-radius:8px; color:var(--text); font-weight:500; white-space:nowrap }
-.import-modes button:hover,.actions button:hover { border-color:var(--accent); color:var(--accent) }
+.import-modes button:hover { border-color:var(--accent); color:var(--accent) }
 .import-modes button:last-child { background:var(--bright); color:white; border-color:transparent }
+#import-error { display:flex; align-items:flex-start; gap:12px; position:absolute; z-index:8; top:calc(100% + 6px); right:var(--pad); width:min(580px,100% - 2 * var(--pad)); padding:12px 12px 12px 16px; border-radius:10px; border:1px solid var(--edge); border-left:3px solid var(--danger); background:var(--raised); box-shadow:0 5px 25px var(--shade); color:var(--text); user-select:text }
+#import-error [role=alert] { flex:1; min-width:0; max-height:40vh; overflow:auto; overflow-wrap:anywhere }
+#import-error strong { color:var(--danger); font-weight:600 }
+#error-line { margin:6px 0 0; font:inherit; white-space:pre-wrap }
+#dismiss-error { display:grid; place-items:center; width:28px; height:28px; color:var(--quiet); border-radius:6px }
+#dismiss-error:hover { background:var(--hover); color:var(--accent) }
 
 /* Одна сетка для заголовков и виртуальных строк. */
-main { flex:1; min-height:0; overflow:auto; overflow-anchor:none; overscroll-behavior:contain; position:relative; contain:layout paint }
+main { flex:1; min-height:0; min-width:0; overflow:auto; overflow-anchor:none; overscroll-behavior:contain; position:relative }
 main:focus-visible { outline:none }
 main:focus-visible thead { border-bottom-color:var(--ring) }
 table,thead,tbody { display:block }
-table { width:100%; min-width:calc(530px + 23.2em); min-height:100%; border-spacing:0; text-align:left }
-thead { position:sticky; top:0; z-index:3; height:var(--head); background:var(--band); border-bottom:1px solid var(--edge); user-select:none }
-tr { display:grid; grid-template-columns:var(--columns); align-items:center; padding:0 var(--pad) 0 calc(var(--pad) - 12px) }
-thead tr { height:100% }
-th,td { min-width:0; padding:0 10px; white-space:nowrap }
+table { width:100%; min-width:min-content; min-height:100%; border-spacing:0; text-align:left }
+thead { position:sticky; top:0; z-index:6; height:var(--head); background:var(--band); border-bottom:1px solid var(--edge); user-select:none }
+tr { display:grid; grid-template-columns:var(--columns); align-items:center; padding:0 var(--pad) 0 max(0px,var(--pad) - 12px) }
+thead tr { height:100%; grid-template-columns:max-content max-content var(--types-width) var(--name-width,minmax(204px,1fr)) var(--tags-width) max-content max-content }
+th,td { min-width:0; padding:0 var(--cell-pad); white-space:nowrap }
 th { color:var(--quiet); font-size:13px; font-weight:540; height:100%; display:flex; align-items:center; gap:7px }
-th:first-child { justify-content:center }
+th.check-heading { justify-content:center; padding-inline:6px }
+th.check-heading svg { width:17px; height:17px; stroke-width:2.3 }
+th[data-column] { position:relative }
+th[data-column=types] { justify-content:flex-end }
+.grip { position:absolute; z-index:1; inset:0 -6px 0 auto; width:12px; display:grid; place-items:center; touch-action:none; cursor:col-resize; outline-offset:-2px }
+.grip::before { content:""; width:1px; height:45%; background:var(--outline); border-radius:1px }
+.grip:hover::before,.grip:focus-visible::before,.grip.moving::before { height:74%; width:2px; background:var(--accent) }
+.grip:focus-visible { outline:2px solid var(--ring) }
+body:has(.grip.moving) * { user-select:none; cursor:col-resize }
 th svg { width:16px; height:16px; opacity:.83 }
-th.sort { padding:0 }
-.sort button { padding:0 10px; display:flex; align-items:center; gap:7px; width:100%; height:100%; font-weight:inherit }
+th.sort { padding:0; display:grid; grid-template-rows:100%; gap:0 }
+th.sort > * { grid-area:1/1 }
+.sort button { padding:0 var(--cell-pad); display:flex; align-items:center; gap:6px; height:100%; font-weight:inherit }
+.sort button[data-field=created],.date.created { padding-left:12px; font-weight:400; color:var(--created) }
+.sort button[data-field=dueDate],td.due { padding-right:0 }
+.sort .sample { visibility:hidden; padding-inline:var(--cell-pad); font-size:calc(.88 * var(--size)); width:max-content }
+.sort .sample.created { padding-left:12px }
+.sort .sample.due { padding-right:0 }
+.sample::after { content:attr(data-value) }
+.sort button[data-field=created] .arr { color:var(--accent) }
+.sort button[data-field=rating] { gap:5px }
 .sort button:focus-visible { outline-offset:-3px }
 .sort button:hover,th[aria-sort] { color:var(--accent) }
-.sort .arr { display:none; margin-left:-3px; width:16px; height:16px; opacity:1; stroke-width:2 }
-th[aria-sort] .arr { display:block }
+.sort .arr { visibility:hidden; margin-left:-3px; width:16px; height:16px; opacity:1; stroke-width:2 }
+th[aria-sort] .arr { visibility:visible }
 th[aria-sort=descending] .arr { rotate:180deg }
 tbody { position:relative; min-height:0 }
 .item { position:absolute; width:100%; height:calc(var(--step) - var(--gap)); left:0; color:var(--text); cursor:default; user-select:text }
+.item:not(.editing) { grid-template-rows:minmax(0,1fr) }
 .item::after { content:""; position:absolute; left:var(--pad); right:var(--pad); bottom:-2px; height:1px; background:var(--line); pointer-events:none }
+.item.pinned::before { content:""; position:absolute; inset-block:17%; left:max(4px,calc(var(--pad) - 14px)); width:3px; border-radius:3px; background:var(--accent); opacity:.65; pointer-events:none }
 .item:not(.editing):hover { background:var(--hover) }
 .item.done { opacity:.7 }
 .item.marked,.item.editing { outline:1.5px solid var(--ring); outline-offset:-1.5px; border-radius:6px; z-index:1 }
@@ -108,10 +139,18 @@ td.tick { padding:0; height:100% }
 .item:hover .box,.tick button:focus-visible .box,.tick button[aria-checked=true] .box { opacity:1 }
 .tick button[aria-checked=true] .box { color:white; border-color:var(--bright); background:var(--bright) }
 .tick button[aria-checked=false]:hover .box { border-color:var(--accent); background:var(--tint) }
-.title,.rating,.tags,.completed,.link,.pill { display:flex; align-items:center }
-.title,.rating,.tags { gap:7px }
+.cell-content,.rating,.completed,.link,.pill { display:flex; align-items:center }
+.cell-content,.rating { gap:7px }
+td.types,td.title,td.tags { position:relative; height:100%; padding:0; overflow:visible }
+.cell-content { height:100%; min-width:0; padding-inline:var(--cell-pad); overflow:hidden }
+.types .cell-content { direction:rtl; gap:4px }
+.types .pill { direction:ltr; unicode-bidi:isolate; text-align:right; padding:2px 8px; line-height:1.25; flex:none }
+.types .pill:hover { box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 45%,transparent) }
 .name { overflow:hidden; text-overflow:ellipsis; white-space:pre }
 .name:empty { display:none }
+.mention { color:var(--accent); background:var(--tint); border-radius:4px; box-decoration-break:clone; -webkit-box-decoration-break:clone }
+.email { color:var(--link); text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb,currentColor 42%,transparent); user-select:text }
+.email:is(:hover,:focus-visible) { text-decoration-color:currentColor }
 .completed { flex:none; font-size:.8em; gap:3px; color:var(--accent); font-variant-numeric:tabular-nums }
 .completed svg { width:15px; height:15px; stroke-width:2.4 }
 .link { max-width:100%; color:var(--link); min-height:26px; gap:4px; flex:none; justify-content:center; min-width:24px }
@@ -125,15 +164,33 @@ td.tick { padding:0; height:100% }
 .type-2 { color:var(--blue); background:var(--ice) }
 .type-3 { color:var(--ochre); background:var(--gold) }
 .type-4 { color:var(--berry); background:var(--rose) }
-.tags { gap:5px; overflow-x:auto; scrollbar-width:none }
-.tag { flex:none; font-weight:450; color:var(--quiet); background:var(--chip); min-height:24px }
+.tags .cell-content { gap:5px }
+.tag { flex:none; font-weight:450; color:var(--quiet); background:var(--chip); min-height:24px; text-align:left }
+:is(.types,.tags):not(.unfold) .cell-content { flex-wrap:nowrap; overflow:clip }
+:is(.types,.tags):not(.unfold) .pill { white-space:nowrap; max-width:none }
 .tag:hover { background:var(--tint); color:var(--accent) }
+/* Ячейка остаётся в сетке. Над соседями раскрывается лишь её содержимое. */
+.item.expanded { z-index:5; opacity:1 }
+td.unfold { z-index:1 }
+.item.done.expanded > td:not(.unfold),.item.done.expanded .unfold .cell-content > * { opacity:.7 }
+.unfold .cell-content {
+  position:fixed; width:max-content; height:auto;
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; background:var(--hover);
+  border-radius:6px; box-shadow:0 0 0 1px var(--edge),0 4px 10px var(--shade);
+}
+.item[aria-selected=true] .unfold .cell-content { background:var(--select) }
+:is(.types,.tags).unfold .cell-content { flex-wrap:wrap; align-content:start }
+.unfold .name,.unfold .pill,.unfold .link span { white-space:pre-wrap; overflow-wrap:anywhere; text-overflow:clip }
+.unfold .name { min-width:0; align-self:flex-start }
+.unfold .pill { border-radius:12px }
+.title.unfold .cell-content { align-items:flex-start }
 .rating,.date { font-size:.88em; font-variant-numeric:tabular-nums }
-.date { color:var(--quiet) }
+.date { color:var(--quiet); letter-spacing:-.012em }
 .rating { font-weight:560; gap:5px }
 .rating svg { width:14px; height:14px; color:var(--star); fill:currentColor; stroke-width:1.4 }
 .late { color:var(--danger); font-weight:550 }
 .item.archive,.archive :is(.date,.rating,.rating svg,.completed,.pill,.link,.box) { color:var(--archived) }
+.item .date.created { color:var(--created) }
 .archive .pill { background:var(--chip) }
 .archive .tick button[aria-checked=true] .box { background:var(--archived); border-color:var(--archived) }
 .edit-cell { grid-column:1/-1; padding-left:12px; padding-right:0; overflow:visible }
@@ -175,6 +232,7 @@ search { display:block }
 .selection-actions button:is(:hover,:focus-visible) { background:var(--hover); color:var(--accent) }
 #delete-selected:is(:hover,:focus-visible) { color:var(--danger) }
 .selection-actions button:active { background:var(--chip) }
+.selection-actions button:disabled,.actions button:disabled { cursor:default; opacity:.48; color:var(--quiet); background:none }
 .save-slot { display:flex; flex:none; cursor:default; margin-right:-5px }
 #save-query { width:32px; height:32px; display:grid; place-items:center; border-radius:8px; color:var(--quiet); opacity:.52 }
 #save-query svg { width:20px; height:20px }
@@ -189,7 +247,7 @@ search { display:block }
 .entry.ready #enter { color:white; background:var(--bright); border-color:transparent; box-shadow:none }
 #enter:hover { filter:brightness(.94) }
 #toast { position:absolute; z-index:4; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); pointer-events:none; background:var(--text); color:var(--canvas); font-size:13px; padding:5px 14px; border-radius:8px; max-width:90vw; width:max-content }
-#toast:empty { display:none }
+#toast:empty,body:has(#remove[open]) #toast { display:none }
 #suggestions,dialog { position:fixed; z-index:9; background:var(--raised); color:var(--text); padding:5px; border:1px solid var(--edge); border-radius:12px; box-shadow:0 5px 25px var(--shade); overscroll-behavior:contain }
 #suggestions { margin:0; inset:auto; width:min(270px,90vw); max-height:50vh; overflow-y:auto; font-size:var(--size); list-style:none }
 #suggestions li { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; cursor:pointer; padding:6px 11px; border-radius:7px }
@@ -199,9 +257,15 @@ dialog::backdrop { background:rgb(10 22 28 / .18) }
 dialog form,.actions { display:flex; align-items:center; gap:8px }
 dialog form { gap:22px; flex-wrap:wrap }
 dialog h1 { margin:0; font-size:16px; font-weight:600 }
-.actions button:first-child { background:#bc3844; color:white; border-color:transparent; outline-color:var(--danger) }
+.actions button[value=delete] { color:var(--danger) }
+.actions button:focus {
+  color:var(--accent); background:var(--tint); border-color:transparent;
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+.actions button[value=delete]:focus { color:var(--danger); background:color-mix(in srgb,var(--danger) 11%,var(--raised)); outline-color:var(--danger) }
 
 @media (max-width:1180px) {
+  .types .pill { font-size:clamp(12px,.81em,13px); padding-inline:6px }
   .bar { gap:14px }
   .summary { gap:15px }
   .found { padding-left:14px }
@@ -217,10 +281,14 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   .tools { grid-column:2; grid-row:1 }
   .tools .file-action span { display:inline }
 }
+@media (max-width:860px) {
+  .selection-actions button { padding:0 }
+  .selection-actions span { display:none }
+}
 @media (max-width:720px) {
-  :root { --pad:14px; --head:39px; --columns: 42px 95px minmax(174px,1fr) 145px 6.7em 7.4em 7.1em }
-  table { min-width:calc(480px + 21.2em) }
-  th,.sort button,td { padding-inline:6px }
+  :root { --pad:14px; --head:39px; --cell-pad:6px }
+  .sort button[data-field=rating] { gap:3px }
+  .sort .arr { width:14px }
   th { font-size:12px }
   .bar { gap:5px 8px; padding:9px var(--pad) }
   .brand { gap:6px; font-size:18px }
@@ -233,8 +301,6 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   footer { padding-block:11px max(12px,env(safe-area-inset-bottom)) }
   .entry { gap:9px; height:49px; padding-left:12px }
   .selection-actions { padding-right:5px; gap:0 }
-  .selection-actions button { padding:0 }
-  .selection-actions span { display:none }
   #enter { padding:0 8px }
   #enter span { display:none }
   #enter svg { width:17px; height:17px }
@@ -244,6 +310,9 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   dialog form { gap:12px }
   .actions { flex-wrap:wrap }
 }
+@media (max-width:540px) {
+  .types .pill { font-size:12px; padding-inline:5px }
+}
 @media (max-width:500px) {
   .tools { gap:1px }
   .tools .split,.tools a svg { display:none }
@@ -252,10 +321,26 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   .tools .file-action { min-width:30px }
   #font svg { width:18px }
 }
-@media (max-width:360px) {
-  :root { --pad:9px }
+@media (max-width:390px) {
+  .tools .export-formats button { padding:0 3px }
   #font svg { display:none }
   .tools a { margin-left:0 }
+}
+@media (max-width:360px) {
+  :root { --pad:9px }
+  #export { gap:3px }
+  .brand { gap:4px }
+  .brand svg { width:20px; height:20px }
+  .tools { gap:0 }
+  .tools button { min-width:27px }
+  .tools a { padding-left:2px }
+  #query::placeholder { font-size:14px }
+}
+@media (max-width:430px) {
+  .entry { gap:6px; padding-inline:9px 6px }
+  .entry:has(.selection-actions:not([hidden])) > label { position:absolute; width:1px; overflow:hidden }
+  .entry .selection-actions button { min-width:28px }
+  .selection-actions,.save-slot { margin-right:0 }
 }
 @media (pointer:coarse),(hover:none) {
   .query-panel { height:34px }
@@ -265,6 +350,7 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   #query,#edit { font-size:max(16px,1em) }
 }
 @media (forced-colors:active) {
+  .item.pinned::before { border-left:3px solid Highlight }
   .entry:focus-within { outline:2px solid Highlight }
   .item.marked,.item.editing { outline-color:Highlight }
   #save-query:not(:disabled) { opacity:1 }
@@ -281,6 +367,8 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m6-6-6 6-6-6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 21V5c0-1 .9-2 2-2h8c1.1 0 2 1 2 2v16l-6-4Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M6 3h12M8 3l1 7-4 4v2h14v-2l-4-4 1-7M12 16v6"/></symbol>
+  <symbol id="i-unpin" viewBox="0 0 24 24"><path d="m3 3 18 18M9 3h9m-2 0-1 7 4 4v1M8.8 9l.2 1-4 4v2h11m-4 0v6"/></symbol>
 </svg>
 <header>
   <div class="bar">
@@ -297,13 +385,16 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
       <span>в архиве: <b id="archived">0</b>,</span> <span>просрочено: <b id="late">0</b></span></span>
     </div>
     <div class="tools">
-      <button id="export" class="file-action" aria-label="Экспорт" title="Экспорт в JSON">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Экспорт</span>
+      <div class="export-formats" role="group" aria-label="Экспорт всех записей" title="Экспорт">
+        <button id="export" aria-label="Экспорт в JSON" title="Экспорт">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>JSON
+        </button>
+        <button id="export-txt" aria-label="Экспорт в TXT" title="Экспорт">TXT</button>
+      </div>
+      <button id="import" class="file-action" aria-label="Импорт из JSON или TXT" title="Импорт из JSON или текстового файла (TXT)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Импорт</span>
       </button>
-      <button id="import" class="file-action" aria-label="Импорт" title="Импорт из JSON">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Импорт</span>
-      </button>
-      <input type="file" id="file" accept=".json,application/json" hidden aria-label="Файл коллекции">
+      <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden aria-label="Файл коллекции JSON или TXT">
       <span class="split" aria-hidden="true"></span>
       <button id="theme" aria-label="Тёмная тема" aria-pressed="false" title="Включить тёмную тему">
         <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M20.8 14.3A9.1 9.1 0 0 1 9.7 3.2a9 9 0 1 0 11.1 11.1Z"/></svg>
@@ -322,19 +413,27 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
     <button id="replace" title="Заменить записи, запросы и настройки данными из файла">Заменить всё</button>
     <button id="merge" title="Добавить только записи из файла">Объединить</button>
   </div>
+  <div id="import-error" hidden>
+    <div role="alert">
+      <strong id="error-heading"></strong>
+      <div id="error-reason"></div>
+      <pre id="error-line"></pre>
+    </div>
+    <button id="dismiss-error" type="button" aria-label="Закрыть сообщение об ошибке" title="Закрыть (Esc)"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
 </header>
 <main id="viewport" aria-labelledby="caption" tabindex="-1" aria-keyshortcuts="Control+C Control+Z">
   <table id="collection" aria-rowcount="1">
     <caption class="sr" id="caption">Коллекция</caption>
     <thead>
       <tr aria-rowindex="1">
-        <th scope="col" aria-label="Выполнение"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><use href="#i-check"/></svg></th>
-        <th scope="col"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><circle cx="17.5" cy="6.5" r="3.5"/><rect x="14" y="14" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/></svg>Тип</th>
-        <th scope="col"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Название</th>
-        <th scope="col"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9Z"/><circle cx="8" cy="8" r="1.2"/></svg>Теги</th>
+        <th scope="col" class="sort" aria-sort="ascending"><button type="button" commandfor="collection" command="--sort" data-field="created" aria-description="Сортировка"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>Дата<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
+        <th scope="col" class="check-heading" aria-label="Выполнение"><svg aria-hidden="true"><use href="#i-check"/></svg></th>
+        <th scope="col" data-column="types"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Типы</th>
+        <th class="name-heading" scope="col" data-column="name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Название</th>
+        <th scope="col" data-column="tags"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9Z"/><circle cx="8" cy="8" r="1.2"/></svg>Теги</th>
         <th scope="col" class="sort"><button type="button" commandfor="collection" command="--sort" data-field="rating" aria-description="Сортировка"><svg aria-hidden="true"><use href="#i-star"/></svg>Рейтинг<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
         <th scope="col" class="sort"><button type="button" commandfor="collection" command="--sort" data-field="dueDate" aria-description="Сортировка"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg>Срок<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
-        <th scope="col" class="sort" aria-sort="ascending"><button type="button" commandfor="collection" command="--sort" data-field="created" aria-description="Сортировка"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>Дата<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
       </tr>
     </thead>
     <tbody id="rows"></tbody>
@@ -361,6 +460,12 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-9 5h4"/></svg>
           <span>В архив</span>
         </button>
+        <button id="pin-selected" type="button" value="pin" aria-label="Закрепить" title="Закрепить">
+          <svg aria-hidden="true"><use href="#i-pin"/></svg><span>Закрепить</span>
+        </button>
+        <button id="unpin-selected" type="button" value="unpin" aria-label="Открепить" title="Открепить">
+          <svg aria-hidden="true"><use href="#i-unpin"/></svg><span>Открепить</span>
+        </button>
         <button id="cancel-selection" type="button" value="clear" aria-label="Отмена" title="Снять выделение (Esc)">
           <svg aria-hidden="true"><use href="#i-x"/></svg><span>Отмена</span>
         </button>
@@ -378,10 +483,12 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
 <ul id="suggestions" role="listbox" aria-label="Автодополнение" popover="manual" hidden></ul>
 <dialog id="remove" aria-labelledby="question">
   <form method="dialog">
-    <h1 id="question">Удалить запись?</h1>
+    <h1 id="question">Выбрана 1 запись</h1>
     <div class="actions">
-      <button value="delete">Удалить навсегда</button>
       <button value="archive">В архив</button>
+      <button value="pin">Закрепить</button>
+      <button value="unpin">Открепить</button>
+      <button value="delete">Удалить навсегда</button>
       <button value="cancel">Отмена</button>
     </div>
   </form>
@@ -397,8 +504,9 @@ const query = $('query'), chips = $('chips'), preview = $('preview'), suggestion
 const saveButton = $('save-query'), MAX_SAVED_QUERIES = 10;
 const selectionActions = $('selection-actions');
 const dialog = $('remove'), lasso = $('lasso'), modes = $('modes');
+const importError = $('import-error');
 const sizes = [14,16,18], defaultSort = () => ({field:'created', direction:'asc'});
-let settings = {theme:'light', fontSize:16, savedQueries:[]}, sort = defaultSort();
+let settings = {theme:'light', fontSize:16, savedQueries:[], columnWidths:null}, sort = defaultSort();
 let db, ready = false, importing = false, pendingFile = null;
 let cursor = null, anchor = null, selected = new Set(), editor = null, popup = null, drag = null;
 let step = 48, gap = 4, paddingTop = 0, toastTimer, announceTimer;
@@ -456,11 +564,17 @@ function validDay(s) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === s;
 }
 function displayDate(s) {
-  const date = s.length === 10 ? s : localDay(s);
-  return date.split('-').reverse().join('.');
+  return localDay(s).split('-').reverse().join('.');
 }
-function makeTime(value, format = 'local') {
-  const node = el('time','',format === 'iso' ? value : displayDate(value));
+// В TXT дата создания может быть указана без времени.
+function creationLabel(value) {
+  if (value.length === 10) return value;
+  const d = new Date(value);
+  const time = [d.getHours(),d.getMinutes(),d.getSeconds()].map(n => String(n).padStart(2,'0')).join(':');
+  return localDay(d) + ' ' + time;
+}
+function makeTime(value, label = displayDate(value)) {
+  const node = el('time','',label);
   node.dateTime = value;
   return node;
 }
@@ -470,6 +584,44 @@ const scorePattern = /^рейтинг:(\d+(?:,\d+)?)$/i;
 const limitPattern = /^рейтинг:(>=|<=)(\d+(?:,\d+)?)$/i;
 const donePattern = /^выполнено:(да|нет)$/i;
 const wordTag = /^#[^#\s]+$/u, wordType = /^![^!\s]+$/u;
+const emailPattern = /(?<![\p{L}\p{N}._+@-])[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+\p{L}+(?![\p{L}\p{N}_@-])/gu;
+
+// Сначала отделяем адреса. Упоминание может начинаться только с первого
+// символа слова, а запятые, скобки и прочий текст остаются на своих местах.
+function contacts(raw,atBoundary) {
+  const marks = [];
+  for (const match of raw.matchAll(emailPattern)) {
+    marks.push({kind:'email',start:match.index,value:match[0]});
+  }
+  const mention = atBoundary && raw.match(/^@[a-zA-Zа-яА-ЯёЁ0-9]+/u);
+  if (mention && (!marks.length || marks[0].start >= mention[0].length)) {
+    marks.unshift({kind:'mention',start:0,value:mention[0]});
+  }
+  if (!marks.length) return null;
+  const parts = [];
+  let start = 0;
+  for (const mark of marks) {
+    if (start < mark.start) parts.push(raw.slice(start,mark.start));
+    parts.push(mark);
+    start = mark.start + mark.value.length;
+  }
+  if (start < raw.length) parts.push(raw.slice(start));
+  return parts;
+}
+function renderText(node,parts) {
+  let text = '';
+  for (const part of parts) {
+    if (typeof part === 'string') { text += part; continue; }
+    if (text) { node.append(text); text = ''; }
+    if (part.kind === 'email') {
+      const link = el('a','email',part.value);
+      link.href = 'mailto:' + part.value;
+      link.draggable = false;
+      node.append(link);
+    } else node.append(el('span','mention',part.value));
+  }
+  if (text) node.append(text);
+}
 
 // Операторы интерпретируются только на стороне запроса.
 function readQuery(text) {
@@ -491,16 +643,16 @@ function readQuery(text) {
 
 // Поле text не нормализуется. Для записи в базу не нужны детали отрисовки.
 function parse(text, state = null, details = false) {
-  const parsed = {type:null, tags:[], rating:null, dueDate:null, url:null,
-    done:state?.done === true, doneDate:state?.done ? state.doneDate ?? null : null, words:[]};
+  const parsed = {types:[], tags:[], mentions:[], rating:null, dueDate:null, url:null,
+    done:state ? state.done : false, doneDate:state ? state.doneDate : null, words:[]};
   const parts = [], title = [], errors = [];
   let previousEnd = 0, previousTitleEnd = -1;
   for (const match of text.matchAll(/\S+/gu)) {
     const raw = match[0], key = lower(raw), index = match.index;
     let kind = '', error = '';
-    if (parsed.words.length === 0 && wordType.test(raw)) {
+    if (parsed.words.length === parsed.types.length && wordType.test(raw)) {
       kind = 'type';
-      parsed.type = raw.slice(1);
+      parsed.types.push(raw.slice(1));
     } else if (wordTag.test(raw)) {
       kind = 'tag';
       parsed.tags.push(raw.slice(1));
@@ -530,10 +682,14 @@ function parse(text, state = null, details = false) {
       } catch { error = 'неверная ссылка'; }
     }
     parsed.words.push(key);
+    const inline = !kind && raw.includes('@') ? contacts(raw,index === 0 || text[index-1] === ' ') : null;
+    if (inline?.[0]?.kind === 'mention') parsed.mentions.push(inline[0].value.slice(1));
     if (!details) continue;
     if (!kind) {
       if (title.length) title.push(previousTitleEnd === previousEnd ? text.slice(previousEnd,index) : ' ');
-      title.push(raw);
+      if (inline) {
+        for (const piece of inline) title.push(piece);
+      } else title.push(raw);
       previousTitleEnd = index + raw.length;
     }
     if (error) {
@@ -541,10 +697,10 @@ function parse(text, state = null, details = false) {
       error += ': ' + raw;
       errors.push(error);
     }
-    parts.push({space:text.slice(previousEnd,index), raw, kind, error});
+    parts.push({space:text.slice(previousEnd,index), raw, kind, error, inline});
     previousEnd = index + raw.length;
   }
-  return details ? {parsed, parts, title:title.join(''), errors} : parsed;
+  return details ? {parsed, parts, title, errors} : parsed;
 }
 function typeClass(value) {
   let hash = 0;
@@ -558,10 +714,12 @@ function showPreview() {
   const fragment = document.createDocumentFragment();
   if (input.value.trim()) {
     const {parts} = parse(input.value,null,true);
-    for (const {space, raw, kind, error} of parts) {
+    for (const {space, raw, kind, error, inline} of parts) {
       if (space) fragment.append(el('span','',space));
       const cls = kind === 'type' ? typeClass(raw.slice(1)) : kind ? 'token-' + kind : '';
-      const node = el('span',cls,raw);
+      const node = el('span',cls);
+      if (inline) renderText(node,inline);
+      else node.textContent = raw;
       if (error) node.title = error;
       fragment.append(node);
     }
@@ -572,6 +730,7 @@ function showPreview() {
 }
 function updateEnter() {
   selectionActions.hidden = !selected.size || Boolean(editor);
+  if (!selectionActions.hidden) updatePinButtons(selectionActions,selected);
   query.placeholder = selectionActions.hidden ? 'искать или добавить' : 'искать';
   // Фильтр сохраняет выделение. Перед действием показываем, сколько строк он скрыл.
   const note = $('selection-note');
@@ -635,7 +794,7 @@ function persist({put = [], remove = [], replace = false, prefs = null}) {
         for (const [key,value] of Object.entries(prefs)) store.put(value,key);
       }
       // Начать фиксацию сразу, даже если страницу тут же перезагрузят.
-      tx.commit?.();
+      tx.commit();
     } catch (error) {
       tx.abort();
       reject(error);
@@ -649,14 +808,141 @@ function save(change) {
   });
 }
 
+// Цифры в таблице равной ширины. Для каждой формы числа достаточно одного
+// невидимого образца в сетке заголовка, даже если его строка вне экрана.
+const samples = {created:new Map(),rating:new Map(),dueDate:new Map()};
+const ratingLabel = rating => String(rating).replace('.',',');
+function countSample(pool,value,delta) {
+  const count = (pool.get(value) || 0) + delta;
+  if (count) pool.set(value,count);
+  else pool.delete(value);
+}
+function countSamples(item,delta) {
+  const {rating,dueDate} = item.parsed;
+  countSample(samples.created,item.created.length === 10 ? '0000-00-00' : '0000-00-00 00:00:00',delta);
+  if (dueDate) countSample(samples.dueDate,'0000-00-00',delta);
+  if (rating != null) countSample(samples.rating,ratingLabel(rating).replace(/\d/g,'0'),delta);
+}
+function updateSamples() {
+  const classes = {created:'date created',rating:'rating',dueDate:'date due late'};
+  for (const [field,pool] of Object.entries(samples)) {
+    const th = head.querySelector('[data-field="'+field+'"]').parentElement;
+    for (const sample of th.querySelectorAll('.sample')) {
+      if (!pool.has(sample.dataset.value)) sample.remove();
+    }
+    for (const value of pool.keys()) {
+      if (th.querySelector('[data-value="'+value+'"]')) continue;
+      const sample = el('span','sample ' + classes[field]);
+      sample.dataset.value = value;
+      sample.setAttribute('aria-hidden','true');
+      if (field === 'rating') sample.append(icon('star'));
+      th.append(sample);
+    }
+  }
+}
+
+// Сетку заголовка рассчитывает браузер. У виртуальных строк те же размеры,
+// включая дробные пиксели и отступы для текущего размера шрифта.
+const columns = [...head.querySelectorAll('th[data-column]')];
+const columnMin = {types:86,name:126,tags:80}, columnMax = 32768;
+const columnObserver = new ResizeObserver(() => {
+  collapseCell();
+  const tracks = Array.from(head.rows[0].cells,th => th.getBoundingClientRect().width + 'px');
+  rows.style.setProperty('--columns',tracks.join(' '));
+  for (const th of columns) {
+    const handle = th.querySelector('.grip');
+    handle.setAttribute('aria-valuenow',th.offsetWidth);
+    handle.setAttribute('aria-valuetext',th.offsetWidth + ' пкс');
+  }
+});
+function setColumnWidths(widths) {
+  for (const th of columns) {
+    const key = th.dataset.column;
+    table.style.setProperty('--'+key+'-width',widths ? widths[key]+'px' : '');
+  }
+}
+function storeWidths(widths) {
+  settings.columnWidths = widths;
+  setColumnWidths(widths);
+  save({prefs:{columnWidths:widths}});
+}
+function currentWidths() {
+  return Object.fromEntries(columns.map(th => [th.dataset.column,th.offsetWidth]));
+}
+function changeWidth(start,key,dx) {
+  const value = Math.max(columnMin[key],Math.min(columnMax,Math.round(start[key] + dx)));
+  return {...start,[key]:value};
+}
+let resizing = null;
+for (const th of columns) {
+  const key = th.dataset.column;
+  const handle = el('span','grip');
+  handle.tabIndex = 0;
+  handle.setAttribute('role','separator');
+  handle.setAttribute('aria-orientation','vertical');
+  handle.setAttribute('aria-label','Ширина столбца «' + th.textContent + '»');
+  handle.setAttribute('aria-valuemin',columnMin[key]);
+  handle.setAttribute('aria-valuemax',columnMax);
+  handle.title = 'Перетащите границу или нажимайте ← и →. Двойной щелчок вернёт исходную ширину столбцов.';
+  th.append(handle);
+  handle.addEventListener('pointerdown',e => {
+    if (!ready || importing || resizing || !e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
+    if (editor) finishEdit(true);
+    collapseCell();
+    handle.focus({preventScroll:true});
+    handle.setPointerCapture(e.pointerId);
+    resizing = {x:e.clientX, start:currentWidths(), id:e.pointerId};
+    handle.classList.add('moving');
+  });
+  handle.addEventListener('pointermove',e => {
+    if (resizing?.id !== e.pointerId) return;
+    setColumnWidths(changeWidth(resizing.start,key,e.clientX-resizing.x));
+  });
+  handle.addEventListener('pointerup',e => {
+    if (resizing?.id !== e.pointerId) return;
+    const dx = e.clientX-resizing.x;
+    if (dx) {
+      storeWidths(changeWidth(resizing.start,key,dx));
+      focusInput();
+    }
+  });
+  handle.addEventListener('lostpointercapture',() => {
+    resizing = null;
+    handle.classList.remove('moving');
+    setColumnWidths(settings.columnWidths);
+  });
+  handle.addEventListener('dblclick',() => {
+    if (!ready || importing) return;
+    storeWidths(null);
+    focusInput();
+  });
+  handle.addEventListener('keydown',e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (resizing) handle.releasePointerCapture(resizing.id);
+      focusInput();
+      return;
+    }
+    if (!ready || importing || resizing) return;
+    if (e.key === 'Enter') storeWidths(null);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const dx = (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 1 : 8);
+      storeWidths(changeWidth(currentWidths(),key,dx));
+    } else return;
+    e.preventDefault();
+  });
+}
+for (const th of head.rows[0].cells) columnObserver.observe(th);
+
 // Индекс в памяти. Сортируем при изменении данных или режима сортировки.
 // Поиск проходит уже упорядоченный список. У каждого id есть позиция в текущей выдаче.
-const index = new Map(), tagPool = new Map(), typePool = new Map();
+const index = new Map(), tagPool = new Map(), typePool = new Map(), mentionPool = new Map();
 // Порядок при равных датах сохраняется даже после удаления и возврата строки.
 const itemOrder = new WeakMap();
 let sequence = 0;
 let sorted = [], ids = [], version = 0;
-let cacheDirty = true, completions = {'#':[], '!':[]};
+let cacheDirty = true, completions = {'#':[], '!':[], '@':[]};
 const counts = [0,0,0,0,0];
 function layer(parsed, archived) {
   if (archived) return parsed.done ? 0 : 1;
@@ -682,33 +968,39 @@ function release(pool, value) {
 }
 function attach(item) {
   if (!itemOrder.has(item)) itemOrder.set(item,sequence++);
+  countSamples(item,1);
   const p = item.parsed;
   const tags = [];
   for (const tag of p.tags) {
     if (!tags.some(t => t.key === lower(tag))) tags.push(acquire(tagPool,tag));
   }
   const bucket = layer(p,tags.some(t => t.key === 'архив'));
-  const row = {id:item.id, item, tags, type:p.type ? acquire(typePool,p.type) : null,
-    search:p.words.join(' '), bucket, created:Date.parse(item.created),
+  // Дата из TXT без времени означает начало указанного местного дня.
+  const created = Date.parse(item.created.length === 10 ? item.created + 'T00:00:00' : item.created);
+  const row = {id:item.id, item, tags, created, types:p.types.map(t => acquire(typePool,t)),
+    mentions:p.mentions.map(m => acquire(mentionPool,m)),
+    search:p.words.join(' '), bucket,
     dueDate:p.dueDate, rating:p.rating, pos:-1, seen:0};
   index.set(item.id,row);
   counts[bucket]++;
   return row;
 }
 function detach(row) {
+  countSamples(row.item,-1);
   for (const tag of row.tags) release(tagPool,tag);
-  release(typePool,row.type);
+  for (const type of row.types) release(typePool,type);
+  for (const mention of row.mentions) release(mentionPool,mention);
   counts[row.bucket]--;
   index.delete(row.id);
 }
 function compare(a,b) {
-  if (a.bucket !== b.bucket) return a.bucket - b.bucket;
-  const overdue = a.bucket === 4;
-  const key = overdue ? 'dueDate' : sort.field;
-  const x = a[key], y = b[key];
-  if (x != null && y == null) return -1;
-  if (x == null && y != null) return 1;
-  if (x !== y) return (x < y ? -1 : 1) * (overdue || sort.direction === 'asc' ? 1 : -1);
+  // Закрепление важнее выбранного столбца. В каждой группе пустые
+  // значения остаются сверху при смене направления сортировки.
+  if (a.item.pinned !== b.item.pinned) return a.item.pinned ? 1 : -1;
+  const x = a[sort.field], y = b[sort.field];
+  if (x == null && y != null) return -1;
+  if (x != null && y == null) return 1;
+  if (x !== y) return (x < y ? -1 : 1) * (sort.direction === 'asc' ? 1 : -1);
   return a.created - b.created || itemOrder.get(a.item) - itemOrder.get(b.item);
 }
 function addOrdered(row) {
@@ -722,8 +1014,10 @@ function addOrdered(row) {
 }
 function loadIndex(items, replace = true) {
   if (replace) {
+    for (const pool of Object.values(samples)) pool.clear();
     tagPool.clear();
     typePool.clear();
+    mentionPool.clear();
     index.clear();
     counts.fill(0);
     cacheDirty = true;
@@ -734,13 +1028,14 @@ function loadIndex(items, replace = true) {
   updateStats();
 }
 function updateStats() {
+  updateSamples();
   $('total').textContent = index.size;
   $('done').textContent = counts[2];
   $('open-count').textContent = counts[3] + counts[4];
   $('archived').textContent = counts[0] + counts[1];
   $('late').textContent = counts[4];
   if (cacheDirty) {
-    for (const [prefix,pool] of [['#',tagPool],['!',typePool]]) {
+    for (const [prefix,pool] of [['#',tagPool],['!',typePool],['@',mentionPool]]) {
       completions[prefix] = Array.from(pool.values()).sort((a,b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
     }
     cacheDirty = false;
@@ -776,24 +1071,24 @@ function updateHeaders() {
     else b.parentElement.removeAttribute('aria-sort');
   }
 }
+function applySort({field,direction}) {
+  if (sort.field === field && sort.direction === direction) return;
+  sort = {field,direction};
+  sorted.sort(compare);
+}
 function setSort(field) {
   if (!ready || importing) return;
   if (editor) finishEdit(true);
   closePopup();
-  sort = {field, direction:sort.field === field && sort.direction === 'asc' ? 'desc' : 'asc'};
-  sorted.sort(compare);
+  applySort({field,direction:sort.field === field && sort.direction === 'asc' ? 'desc' : 'asc'});
   refresh({follow:cursor});
   const label = head.querySelector('[aria-sort]').textContent;
   announce(label + (sort.direction === 'asc' ? ' по возрастанию' : ' по убыванию'));
   focusList();
 }
-if ('commandForElement' in HTMLButtonElement.prototype) {
-  table.addEventListener('command',event => {
-    if (event.command === '--sort') setSort(event.source.dataset.field);
-  });
-} else {
-  for (const b of head.querySelectorAll('button')) b.addEventListener('click',() => setSort(b.dataset.field));
-}
+table.addEventListener('command',event => {
+  if (event.command === '--sort') setSort(event.source.dataset.field);
+});
 // Объекты записей не изменяются на месте. Для отмены достаточно сохранить
 // предыдущие версии затронутых строк и id добавленных. Один пакет — один шаг.
 const undoStack = [], MAX_UNDO = 50;
@@ -864,11 +1159,11 @@ function checkDate() {
     row.bucket = layer(row.item.parsed,false);
     counts[row.bucket]++;
   }
-  sorted.sort(compare);
   updateStats();
   refresh({follow:cursor});
 }
 function applySettings() {
+  setColumnWidths(settings.columnWidths);
   renderChips();
   root.dataset.theme = settings.theme;
   root.style.setProperty('--size',settings.fontSize + 'px');
@@ -915,21 +1210,31 @@ function reveal(id, align = 'nearest') {
 function refresh({follow = null, bottom = false, center = false, keepPosition = false} = {}) {
   const top = viewport.scrollTop;
   const first = keepPosition ? Math.max(0,rowAt(top)) : -1;
-  const pinned = ids[first], offset = first < 0 ? 0 : rowTop(first)-top;
+  const topId = ids[first], offset = first < 0 ? 0 : rowTop(first)-top;
   filterRows();
   updateHeaders();
   showPreview();
   measure();
   if (bottom) viewport.scrollTop = contentHeight;
-  else if (pinned && position(pinned) >= 0) viewport.scrollTop = rowTop(position(pinned))-offset;
+  else if (topId && position(topId) >= 0) viewport.scrollTop = rowTop(position(topId))-offset;
   if (follow && cursor && position(follow) < 0) follow = cursor;
   if (follow) reveal(follow,center ? 'center' : 'nearest');
   render();
+}
+function searchPill(cls,label,token = label) {
+  const b = button(cls,label);
+  b.dataset.token = token;
+  b.setAttribute('aria-description','Добавить в поиск ' + token);
+  return b;
 }
 function rowNode(row) {
   const {item,bucket} = row, p = item.parsed;
   const detail = parse(item.text,p,true);
   const tr = el('tr','item' + (bucket < 2 ? ' archive' : p.done ? ' done' : ''));
+  if (item.pinned) {
+    tr.classList.add('pinned');
+    tr.setAttribute('aria-description','Закреплено');
+  }
   tr.dataset.id = row.id;
   tr.title = item.text;
   const cell = cls => {
@@ -937,6 +1242,7 @@ function rowNode(row) {
     tr.append(td);
     return td;
   };
+  cell('date created').append(makeTime(item.created,creationLabel(item.created)));
   const tick = button('',null,p.done ? 'Снять отметку о выполнении' : 'Отметить выполненной');
   tick.setAttribute('role','checkbox');
   tick.setAttribute('aria-checked',String(p.done));
@@ -945,9 +1251,17 @@ function rowNode(row) {
   if (p.done) box.append(icon('check'));
   tick.append(box);
   cell('tick').append(tick);
-  const type = cell('type');
-  if (p.type) type.append(el('span',typeClass(p.type),p.type));
-  const title = cell('title');
+  const contents = cls => {
+    const td = cell(cls), body = el('div','cell-content');
+    td.title = '';
+    td.append(body);
+    return body;
+  };
+  const types = contents('types');
+  for (const type of p.types) types.append(searchPill(typeClass(type),type,'!' + type));
+  const title = contents('title'), name = el('span','name');
+  renderText(name,detail.title);
+  title.append(name);
   if (detail.errors.length) {
     const dot = el('span','problem');
     dot.setAttribute('role','img');
@@ -955,8 +1269,7 @@ function rowNode(row) {
     dot.setAttribute('aria-label',dot.title);
     title.append(dot);
   }
-  title.append(el('span','name',detail.title));
-  if (p.done && p.doneDate) {
+  if (p.done) {
     const done = el('span','completed');
     done.title = 'Выполнено ' + displayDate(p.doneDate);
     done.append(icon('check'),makeTime(p.doneDate));
@@ -971,23 +1284,16 @@ function rowNode(row) {
     link.rel = 'noopener noreferrer';
     link.draggable = false;
     link.append(icon('link'));
-    if (!detail.title) link.append(el('span','',new URL(p.url).host));
+    if (!detail.title.length) link.append(el('span','',new URL(p.url).host));
     title.append(link);
   }
-  const tags = cell('tags');
-  const list = p.tags.slice();
-  if (bucket < 2) list.sort((a,b) => Number(lower(b)==='архив')-Number(lower(a)==='архив'));
-  for (const tag of list) {
-    const token = '#' + tag;
-    const b = button('pill tag',token,token);
-    b.dataset.tag = token;
-    tags.append(b);
-  }
+  const tags = contents('tags');
+  const labels = bucket < 2 ? p.tags.toSorted((a,b) => Number(lower(b)==='архив')-Number(lower(a)==='архив')) : p.tags;
+  for (const tag of labels) tags.append(searchPill('pill tag','#' + tag));
   const rating = cell('rating');
-  if (p.rating != null) rating.append(icon('star'),String(p.rating).replace('.',','));
+  if (p.rating != null) rating.append(icon('star'),ratingLabel(p.rating));
   const due = cell('date due' + (bucket === 4 ? ' late' : ''));
-  if (p.dueDate) due.append(makeTime(p.dueDate,'iso'));
-  cell('date created').append(makeTime(item.created));
+  if (p.dueDate) due.append(makeTime(p.dueDate,p.dueDate));
   return tr;
 }
 function paintSelection(tr,i,id) {
@@ -1002,6 +1308,7 @@ function paintVisible() {
   updateEnter();
 }
 function render() {
+  collapseCell();
   if (frame) { cancelAnimationFrame(frame); frame = 0; }
   const offset = viewport.scrollTop;
   const first = Math.max(0,rowAt(offset) - 5);
@@ -1032,7 +1339,7 @@ function render() {
     tr.setAttribute('aria-rowindex',i+2);
     paintSelection(tr,i,id);
     if (tr !== before) {
-      if (tr.parentNode === rows && typeof rows.moveBefore === 'function') rows.moveBefore(tr,before);
+      if (tr.parentNode === rows) rows.moveBefore(tr,before);
       else rows.insertBefore(tr,before);
     }
     before = tr.nextElementSibling;
@@ -1042,6 +1349,77 @@ function render() {
 function queueRender() {
   if (!frame) frame = requestAnimationFrame(render);
 }
+// Измеряем только ячейку под указателем. Виртуальные строки не требуют
+// отдельных обработчиков и не оставляют слой на экране после прокрутки.
+const expandableCells = 'td.types,td.title,td.tags';
+let unfolded = null;
+function collapseCell() {
+  if (!unfolded) return;
+  const {cell,panel} = unfolded;
+  cell.classList.remove('unfold');
+  cell.parentElement.classList.remove('expanded');
+  panel.removeAttribute('style');
+  unfolded = null;
+}
+function expandCell(cell) {
+  if (unfolded?.cell === cell) return;
+  collapseCell();
+  if (!cell || drag || resizing || dialog.open || importing) return;
+  const panel = cell.firstElementChild, rect = cell.getBoundingClientRect();
+  const types = cell.classList.contains('types');
+  const pills = types || cell.classList.contains('tags');
+  const clipped = node => node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight;
+  if (pills) {
+    const last = panel.lastElementChild?.getBoundingClientRect();
+    if (!last || (types ? last.left >= rect.left : last.right <= rect.right)) return;
+  } else if (!clipped(panel) && !Array.from(panel.querySelectorAll('.name,.link span')).some(clipped)) return;
+  const view = viewport.getBoundingClientRect();
+  const top = head.getBoundingClientRect().bottom, bottom = innerHeight - 5;
+  const left = view.left + 5, right = view.left + viewport.clientWidth - 5;
+  // Типы раскрываются влево. Теги и название — вправо.
+  const edge = types ? Math.min(right,Math.max(rect.right,left + rect.width))
+                     : Math.max(left,Math.min(rect.left,right - rect.width));
+  const space = types ? edge-left : right-edge;
+  const link = cell.querySelector('a.link')?.getBoundingClientRect();
+  const hasEmail = Boolean(panel.querySelector('.email'));
+  const content = panel.querySelector('.pill,.name:not(:empty),.link');
+  const inset = Math.max(0,(rect.height - (content?.getBoundingClientRect().height || 0))/2);
+  Object.assign(panel.style,{
+    [types ? 'right' : 'left']:(types ? document.documentElement.clientWidth-edge : edge)+'px',
+    top:rect.top+'px', paddingBlock:inset+'px',
+    minWidth:Math.min(rect.width,space)+'px', maxWidth:space+'px',
+    minHeight:rect.height+'px', maxHeight:(bottom-top)+'px'
+  });
+  cell.classList.add('unfold');
+  cell.parentElement.classList.add('expanded');
+  // У нижней границы сдвигаем только слой, сохраняя всю таблицу на месте.
+  const y = Math.max(top,Math.min(rect.top,bottom - panel.getBoundingClientRect().height));
+  panel.style.top = y + 'px';
+  unfolded = {cell,panel,rect,link,hasEmail,pills};
+}
+rows.addEventListener('pointerover',e => {
+  if (e.pointerType === 'touch' || e.buttons || e.target.closest('a.link')) return;
+  const cell = e.target.closest(expandableCells);
+  if (cell && (!cell.contains(e.relatedTarget) || e.relatedTarget?.closest?.('a'))) expandCell(cell);
+});
+rows.addEventListener('pointerout',e => {
+  if (unfolded && !unfolded.cell.contains(e.relatedTarget)) collapseCell();
+});
+rows.addEventListener('pointermove',e => {
+  if (!unfolded || e.buttons || e.pointerType === 'touch') return;
+  // В раскрытом слое можно нажать на любой тип, тег или адрес почты.
+  if ((unfolded.pills || unfolded.hasEmail) && unfolded.panel.contains(e.target)) return;
+  const inside = r => r && e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
+  if (inside(unfolded.rect) && !inside(unfolded.link)) return;
+  // Раскрытый слой мог перекрыть соседнюю ячейку под указателем.
+  collapseCell();
+  const next = document.elementFromPoint(e.clientX,e.clientY);
+  if (next && !next.closest('a.link')) expandCell(next.closest(expandableCells));
+});
+rows.addEventListener('focusin',e => {
+  if (e.target.matches(':focus-visible')) expandCell(e.target.closest(expandableCells));
+});
+rows.addEventListener('focusout',collapseCell);
 viewport.addEventListener('scroll',queueRender,{passive:true});
 new ResizeObserver(() => {
   const bottom = viewport.scrollTop + available >= contentHeight - 3;
@@ -1061,8 +1439,7 @@ function renderChips() {
   saveButton.parentElement.title = hint;
   saveButton.setAttribute('aria-description',hint);
   if (!limitReached && $('toast').textContent === limitMessage) toast('',0);
-  // В старой базе или резервной копии запросов может быть больше. Сохраняем их все.
-  const saved = settings.savedQueries.slice(0,MAX_SAVED_QUERIES).map(({query:text},i) => {
+  const saved = settings.savedQueries.map(({query:text},i) => {
     const chip = el('span','chip saved');
     const apply = button('','',text);
     apply.dataset.apply = i;
@@ -1104,8 +1481,7 @@ function chipAction(b) {
   const data = b.dataset;
   if (data.apply != null) {
     const entry = settings.savedQueries[Number(data.apply)];
-    sort = {...entry.sort};
-    sorted.sort(compare);
+    applySort(entry.sort);
     setQuery(entry.query);
   } else if (data.forget != null) {
     settings.savedQueries.splice(Number(data.forget),1);
@@ -1121,7 +1497,7 @@ function closePopup() {
   popup.input.setAttribute('aria-expanded','false');
   popup.input.removeAttribute('aria-activedescendant');
   popup = null;
-  if (suggestions.hidePopover && suggestions.matches(':popover-open')) suggestions.hidePopover();
+  suggestions.hidePopover();
   suggestions.hidden = true;
   suggestions.replaceChildren();
   updateEnter();
@@ -1138,8 +1514,8 @@ function selectSuggestion(i) {
 }
 function placePopup() {
   const input = popup.input, box = input.getBoundingClientRect();
-  const viewTop = window.visualViewport?.offsetTop || 0;
-  const viewBottom = viewTop + (window.visualViewport?.height || window.innerHeight);
+  const viewTop = window.visualViewport.offsetTop;
+  const viewBottom = viewTop + window.visualViewport.height;
   const above = input === query ? preview.getBoundingClientRect().top - 9 : box.top - 11;
   const below = box.bottom + 9;
   const down = input !== query && above - viewTop < 120 && viewBottom - below > above - viewTop;
@@ -1159,9 +1535,12 @@ function suggest(input) {
   closePopup();
   const end = input.selectionStart;
   if (end !== input.selectionEnd) return;
-  const token = input.value.slice(0,end).match(/(?:^!|#)[^\s#!]+$/u);
+  const before = input.value.slice(0,end);
+  const token = before.match(/(?:^| )(@[a-zA-Zа-яА-ЯёЁ0-9]*)$/u)?.[1] ?? before.match(/[!#][^\s#!]+$/u)?.[0];
   if (!token) return;
-  const prefix = token[0][0], needle = lower(token[0].slice(1));
+  const prefix = token[0], needle = lower(token.slice(1)), start = end - token.length;
+  if (prefix === '!' && !/^\s*(?:![^!\s]+\s+)*$/u.test(before.slice(0,start))) return;
+  if (prefix === '@' && mentionPool.has(needle)) return;
   const pool = completions[prefix], choices = [];
   let lo=0, hi=pool.length;
   while (lo < hi) {
@@ -1174,7 +1553,8 @@ function suggest(input) {
     choices.push(prefix + pool[i].label);
   }
   if (!choices.length) return;
-  popup = {input, choices, start:token.index, end:end + (input.value.slice(end).match(/^[^\s#!]*/u)[0].length), at:0};
+  const tail = prefix === '@' ? /^[a-zA-Zа-яА-ЯёЁ0-9]*/u : /^[^\s#!]*/u;
+  popup = {input,choices,start,end:end + input.value.slice(end).match(tail)[0].length,at:0};
   const items = choices.map((label,i) => {
     const item = el('li','',label);
     item.id = 'suggestion-' + i;
@@ -1184,7 +1564,7 @@ function suggest(input) {
   });
   suggestions.replaceChildren(...items);
   suggestions.hidden = false;
-  if (suggestions.showPopover) suggestions.showPopover();
+  suggestions.showPopover();
   input.setAttribute('aria-expanded','true');
   placePopup();
   selectSuggestion(0);
@@ -1257,6 +1637,7 @@ function startEdit(id) {
   cursor = id;
   anchor = null;
   const node = el('tr','item editing'), cell = el('td','edit-cell');
+  if (index.get(id).item.pinned) node.classList.add('pinned');
   node.dataset.id = id;
   cell.colSpan = 7;
   const input = el('textarea');
@@ -1276,7 +1657,7 @@ function startEdit(id) {
   editor = {id,node,input,height:0};
   input.addEventListener('input',e => editChanged(!e.isComposing));
   input.addEventListener('keydown',e => {
-    if (e.isComposing || e.keyCode === 229 || popupKey(e)) return;
+    if (e.isComposing || popupKey(e)) return;
     if (e.ctrlKey && (e.code === 'KeyA' || lower(e.key) === 'a')) {
       e.preventDefault();
       input.select();
@@ -1322,14 +1703,16 @@ function clearSelection() {
   anchor = null;
   selected.clear();
 }
+function newItem(text,parsed = parse(text),created = new Date().toISOString(),updated = created) {
+  return {id:crypto.randomUUID(),text,parsed,pinned:false,created,updated};
+}
 function createItem() {
   if (!query.value.trim() || !ready || importing) return;
   closePopup();
-  const now = new Date().toISOString(), text = query.value, id = crypto.randomUUID();
-  const item = {id,text,parsed:parse(text),created:now,updated:now};
+  const item = newItem(query.value);
   query.value = '';
   clearSelection();
-  changeRecords([item],[],{follow:id, bottom:true, center:true});
+  changeRecords([item],[],{follow:item.id, bottom:true, center:true});
 }
 function selectRange(a,b) {
   if (a < 0 || b < 0) return;
@@ -1383,39 +1766,36 @@ function targets() {
   if (selected.size) return Array.from(selected);
   return cursor ? [cursor] : [];
 }
+function recordLine(item) {
+  return creationLabel(item.created) + ' ' + item.text;
+}
 // Порядок задаёт индекс выдачи, а не порядок кликов и не видимые элементы DOM.
 function selectedText() {
   const lines = [];
-  for (const row of sorted) if (selected.has(row.id)) lines.push(row.item.text);
+  for (const {id,item} of sorted) {
+    if (selected.has(id)) lines.push(recordLine(item));
+  }
   return lines.join('\n');
 }
 function canCopyRows() {
+  if (!importError.hidden) {
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && importError.contains(selection.anchorNode)) return false;
+  }
   return selected.size > 0 && !editor && !dialog.open && !importing;
 }
-let pendingCopy = null;
 document.addEventListener('copy',e => {
-  if (!e.clipboardData || (pendingCopy === null && !canCopyRows())) return;
-  e.clipboardData.setData('text/plain',pendingCopy ?? selectedText());
+  if (!e.clipboardData || !canCopyRows()) return;
+  e.clipboardData.setData('text/plain',selectedText());
   e.preventDefault();
 });
-function copyViaEvent(text) {
-  // Для file:// без Clipboard API. Передаём тот же снимок, даже если выделение изменилось.
-  pendingCopy = text;
-  try { return document.execCommand('copy'); }
-  catch { return false; }
-  finally { pendingCopy = null; }
-}
 async function copyRows() {
-  const text = selectedText();
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(selectedText());
+    announce('Выделенные строки скопированы.');
   } catch {
-    if (!copyViaEvent(text)) {
-      toast('Не удалось скопировать строки. Проверьте доступ к буферу обмена.');
-      return;
-    }
+    toast('Не удалось скопировать строки. Проверьте доступ к буферу обмена.');
   }
-  announce('Выделенные строки скопированы.');
 }
 function toggleDone(list) {
   if (!list.length) return;
@@ -1427,16 +1807,39 @@ function toggleDone(list) {
   changeRecords(put,[],{follow:cursor});
 }
 
+function updatePinButtons(group,list) {
+  let canPin = false, canUnpin = false;
+  for (const id of list) {
+    if (index.get(id).item.pinned) canUnpin = true;
+    else canPin = true;
+    if (canPin && canUnpin) break;
+  }
+  group.querySelector('[value=pin]').disabled = !canPin;
+  group.querySelector('[value=unpin]').disabled = !canUnpin;
+}
+function setPinned(list,pinned) {
+  const put = [], updated = new Date().toISOString();
+  for (const id of list) {
+    const item = index.get(id).item;
+    if (item.pinned !== pinned) put.push({...item,pinned,updated});
+  }
+  if (!put.length) return;
+  changeRecords(put,[],{follow:cursor || put[0].id});
+  announce((pinned ? 'Закреплено ' : 'Откреплено ') + put.length);
+}
 let toRemove = [];
 function openRemoval(list) {
+  collapseCell();
   closePopup();
   toRemove = list;
+  updatePinButtons(dialog,list);
   const n = list.length;
   const plural = n%100 >= 11 && n%100 <= 14 ? 'записей' : n%10 === 1 ? 'запись' :
     (n%10 >= 2 && n%10 <= 4 ? 'записи' : 'записей');
-  $('question').textContent = n === 1 ? 'Удалить запись?' : 'Удалить ' + n + ' ' + plural + '?';
+  $('question').textContent = (plural === 'запись' ? 'Выбрана ' : 'Выбрано ') + n + ' ' + plural;
   dialog.style.bottom = Math.max(12,innerHeight - $('entry').getBoundingClientRect().top + 9) + 'px';
   dialog.showModal();
+  dialog.querySelector('[value=archive]').focus();
 }
 function archive(list) {
   const put = [], updated = new Date().toISOString();
@@ -1471,18 +1874,29 @@ function selectionAction(action,list) {
   if (!list.length) return;
   if (action === 'delete') deleteItems(list);
   else if (action === 'archive') archive(list);
+  else if (action === 'pin' || action === 'unpin') setPinned(list,action === 'pin');
   else if (action === 'clear') {
     clearSelection();
     paintVisible();
   }
   focusList();
 }
+// Фокус определяет и подсветку, и действие по Enter. Неподвижный указатель
+// при открытии окна не должен менять безопасный выбор по умолчанию.
+dialog.addEventListener('pointermove',e => {
+  if (e.pointerType === 'touch' || e.buttons) return;
+  const action = e.target.closest('button:enabled');
+  if (action && action !== document.activeElement) action.focus({preventScroll:true});
+});
 dialog.addEventListener('keydown',e => {
-  if (e.key !== 'Tab') return;
+  if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!['ArrowLeft','ArrowRight','Tab'].includes(e.key)) return;
   e.preventDefault();
-  const buttons = Array.from(dialog.querySelectorAll('button'));
+  const buttons = Array.from(dialog.querySelectorAll('button:enabled'));
   const i = buttons.indexOf(document.activeElement);
-  buttons[(i+(e.shiftKey ? -1 : 1)+buttons.length)%buttons.length].focus();
+  const back = e.key === 'ArrowLeft' || (e.key === 'Tab' && e.shiftKey);
+  const next = i < 0 ? 0 : (i + (back ? -1 : 1) + buttons.length) % buttons.length;
+  buttons[next].focus();
 });
 // Событие close приходит с задержкой. Фиксируем действие при подтверждении,
 // чтобы следующее нажатие Ctrl+Z уже могло его отменить.
@@ -1509,7 +1923,7 @@ function enter() {
 document.addEventListener('keydown',e => {
   if (dialog.open || e.defaultPrevented) return;
   const inList = e.target === viewport || e.target === document.body;
-  if (e.isComposing || e.keyCode === 229) {
+  if (e.isComposing) {
     if (inList && !editor) focusInput();
     return;
   }
@@ -1518,7 +1932,7 @@ document.addEventListener('keydown',e => {
   if (shortcut && (e.code === 'KeyZ' || lower(e.key) === 'z')) {
     if (editor || e.target === query || e.target.isContentEditable) {
       // На macOS штатное сочетание для отмены текста — Cmd+Z.
-      if (ctrl && /Mac|iPhone|iPad/.test(navigator.platform) && document.queryCommandEnabled?.('undo')) {
+      if (ctrl && /Mac|iPhone|iPad/.test(navigator.platform) && document.queryCommandEnabled('undo')) {
         e.preventDefault();
         document.execCommand('undo');
       }
@@ -1547,7 +1961,8 @@ document.addEventListener('keydown',e => {
   if (e.key === 'Tab') e.preventDefault();
   else if (e.key === 'Escape') {
     e.preventDefault();
-    if (cursor || selected.size) {
+    if (!importError.hidden) dismissImportError();
+    else if (cursor || selected.size) {
       clearSelection();
       paintVisible();
     } else if (query.value) setQuery('');
@@ -1675,55 +2090,101 @@ document.addEventListener('dragstart',e => e.preventDefault());
 document.addEventListener('drop',e => e.preventDefault());
 document.addEventListener('dragover',e => e.preventDefault());
 
-// Обмен JSON. До подтверждения транзакции импорта текущая коллекция остаётся целой.
-function exportFile() {
-  const exportedAt = new Date().toISOString();
-  const header = JSON.stringify({version:1,exportedAt,settings});
-  const chunks = [header.slice(0,-1),',"items":['];
-  let buffer = [];
-  for (const {item} of index.values()) {
-    buffer.push(JSON.stringify(item));
-    if (buffer.length === 1000) {
-      chunks.push((chunks.length>2 ? ',' : '') + buffer.join(','));
-      buffer = [];
+// В sorted хранится вся коллекция в текущем порядке, включая скрытые поиском записи.
+function exportFile(format) {
+  const asText = format === 'txt';
+  const chunks = [], separator = asText ? '\n' : ',';
+  let source;
+  if (asText) {
+    source = sorted;
+  } else {
+    const header = JSON.stringify({version:1,exportedAt:new Date().toISOString(),settings});
+    chunks.push(header.slice(0,-1),',"items":[');
+    source = index.values();
+  }
+  let buffer = '', count = 0;
+  for (const {item} of source) {
+    if (count) buffer += separator;
+    buffer += asText ? recordLine(item) : JSON.stringify(item);
+    if (++count % 1000 === 0) {
+      chunks.push(buffer);
+      buffer = '';
     }
   }
-  if (buffer.length) chunks.push((chunks.length>2 ? ',' : '') + buffer.join(','));
-  chunks.push(']}');
-  const href = URL.createObjectURL(new Blob(chunks,{type:'application/json;charset=utf-8'}));
+  if (buffer) chunks.push(buffer);
+  if (!asText) chunks.push(']}');
+  const type = asText ? 'text/plain' : 'application/json';
+  const href = URL.createObjectURL(new Blob(chunks,{type:type + ';charset=utf-8'}));
   const link = el('a');
   link.href = href;
-  link.download = 'collist-' + localDay() + '.json';
+  link.download = 'collist-' + localDay() + '.' + format;
   link.click();
   setTimeout(() => URL.revokeObjectURL(href),30000);
 }
-function preferences(source) {
-  if (!source || !['light','dark'].includes(source.theme) || !sizes.includes(source.fontSize) ||
-      !Array.isArray(source.savedQueries)) throw new Error('В файле неверные настройки.');
-  const savedQueries = source.savedQueries.map(q => {
-    if (typeof q?.query !== 'string' || !['created','rating','dueDate'].includes(q.sort?.field) ||
-        !['asc','desc'].includes(q.sort?.direction)) throw new Error('В файле неверный формат сохранённых запросов.');
-    return {query:q.query, sort:{field:q.sort.field, direction:q.sort.direction}};
-  });
-  return {theme:source.theme, fontSize:source.fontSize, savedQueries};
+function validSettings(s) {
+  return ['light','dark'].includes(s?.theme) && sizes.includes(s.fontSize) &&
+    (s.columnWidths == null || columns.every(({dataset:{column}}) => Number.isInteger(s.columnWidths[column]) &&
+      s.columnWidths[column] >= columnMin[column] && s.columnWidths[column] <= columnMax)) &&
+    Array.isArray(s.savedQueries) && s.savedQueries.length <= MAX_SAVED_QUERIES &&
+    s.savedQueries.every(q => typeof q?.query === 'string' && ['created','rating','dueDate'].includes(q.sort?.field) &&
+      ['asc','desc'].includes(q.sort.direction));
 }
 function validStamp(value) {
-  return typeof value === 'string' && validDay(value.slice(0,10)) && Number.isFinite(Date.parse(value));
+  return typeof value === 'string' && value[10] === 'T' && validDay(value.slice(0,10)) && Number.isFinite(Date.parse(value));
+}
+function validRecord(record) {
+  const p = record?.parsed;
+  return typeof record?.id === 'string' && record.id.length > 0 && typeof record.text === 'string' &&
+    typeof record.pinned === 'boolean' && typeof record.created === 'string' && typeof record.updated === 'string' &&
+    Array.isArray(p?.types) && Array.isArray(p.tags) && Array.isArray(p.mentions) && Array.isArray(p.words) &&
+    typeof p.done === 'boolean' && (p.done ? typeof p.doneDate === 'string' : p.doneDate === null);
 }
 function importedItems(items, replace) {
   const used = new Set();
   return items.map((record,i) => {
-    if (typeof record?.text !== 'string' || /[\r\n]/.test(record.text) ||
-        !validStamp(record.created) || !validStamp(record.updated) ||
-        (record.parsed?.doneDate != null && !validStamp(record.parsed.doneDate))) {
+    if (!validRecord(record)) throw new Error('Формат записи № ' + (i+1) + ' не поддерживается.');
+    if (/[\r\n]/.test(record.text) || !(validDay(record.created) || validStamp(record.created)) ||
+        !validStamp(record.updated) || (record.parsed.done && !validStamp(record.parsed.doneDate))) {
       throw new Error('Проверьте текст и даты записи № ' + (i+1) + '.');
     }
     let id = record.id;
-    while (typeof id !== 'string' || !id || used.has(id) || (!replace && index.has(id))) id = crypto.randomUUID();
+    while (used.has(id) || (!replace && index.has(id))) id = crypto.randomUUID();
     used.add(id);
-    return {id,text:record.text,parsed:parse(record.text,record.parsed),
+    return {id,text:record.text,parsed:parse(record.text,record.parsed),pinned:record.pinned,
       created:record.created,updated:record.updated};
   });
+}
+function dismissImportError() {
+  importError.hidden = true;
+  $('error-heading').textContent = '';
+  $('error-line').textContent = '';
+  $('error-reason').textContent = '';
+}
+// Префикс разбираем только в TXT. После даты снимаем ровно один
+// разделитель, чтобы сохранить исходные пробелы самой записи.
+function textItems(lines) {
+  const now = new Date().toISOString(), items = [];
+  const stamp = /^(\d{4}-\d\d-\d\d)(?: ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d))?(?:[ \t]|$)/;
+  for (const [i,line] of lines.entries()) {
+    if (!line.trim()) continue;
+    let text = line, created = now;
+    const prefix = stamp.exec(line);
+    if (prefix && validDay(prefix[1])) {
+      created = prefix[2] ? new Date(prefix[1] + 'T' + prefix[2]).toISOString() : prefix[1];
+      text = line.slice(prefix[0].length);
+    }
+    const {parsed,errors} = parse(text,null,true);
+    if (errors.length) {
+      toast('',0);
+      $('error-heading').textContent = 'Ошибка разметки в строке ' + (i+1);
+      $('error-reason').textContent = 'Записи не добавлены — ' + errors.join(' · ');
+      $('error-line').textContent = line;
+      importError.hidden = false;
+      return null;
+    }
+    items.push(newItem(text,parsed,created,now));
+  }
+  return items;
 }
 let fileVersion = 0;
 $('file').addEventListener('change',async e => {
@@ -1731,24 +2192,36 @@ $('file').addEventListener('change',async e => {
   e.target.value = '';
   if (!file) return;
   const n = ++fileVersion;
+  const asText = /\.txt$/i.test(file.name) || (!/\.json$/i.test(file.name) && file.type === 'text/plain');
+  dismissImportError();
   pendingFile = null;
   modes.hidden = true;
   focusInput();
   try {
-    const data = JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+    const raw = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
     if (n !== fileVersion) return;
-    if (data?.version !== 1 || !Array.isArray(data.items)) throw new Error();
-    pendingFile = data;
+    if (asText) {
+      await importFile({lines:raw.split(/\r\n?|\n/)});
+      return;
+    }
+    const data = JSON.parse(raw);
+    if (data?.version !== 1 || !validStamp(data.exportedAt) || !Array.isArray(data.items)) throw new Error();
+    if (!validSettings(data.settings)) {
+      toast('Импорт отменён. Формат настроек коллекции не поддерживается.',5500);
+      return;
+    }
+    const {theme,fontSize,savedQueries,columnWidths} = data.settings;
+    pendingFile = {items:data.items, settings:{theme,fontSize,savedQueries,columnWidths}};
     $('file-label').textContent = file.name + ' · ' + data.items.length;
     modes.hidden = false;
   } catch {
-    toast('Не удалось открыть файл. Выберите JSON коллекции Collist версии 1.');
+    if (n === fileVersion) toast(asText ? 'Не удалось прочитать TXT. Сохраните файл в кодировке UTF-8.' :
+      'Не удалось открыть файл. Выберите JSON коллекции Collist версии 1.');
   }
 });
 $('file').addEventListener('cancel',focusInput);
-async function importFile(replace) {
-  if (!pendingFile || importing) return;
-  const data = pendingFile;
+async function importFile(data,replace = false) {
+  if (!data || importing) return;
   pendingFile = null;
   modes.hidden = true;
   importing = true;
@@ -1757,12 +2230,17 @@ async function importFile(replace) {
   focusInput();
   let validated = false;
   try {
-    if (data.items.length >= 2000) {
+    if ((data.lines ?? data.items).length >= 2000) {
       toast('Импорт записей…',0);
       await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve,0)));
     }
-    const prefs = replace ? preferences(data.settings) : null;
-    const put = importedItems(data.items,replace);
+    const prefs = replace ? data.settings : null;
+    const put = data.lines ? textItems(data.lines) : importedItems(data.items,replace);
+    if (!put) return;
+    if (data.lines && !put.length) {
+      toast('В файле нет записей.');
+      return;
+    }
     validated = true;
     await persist({put,replace,prefs});
     // Учитываем импорт только после успешной записи. Старые id из другой
@@ -1795,10 +2273,12 @@ async function importFile(replace) {
 }
 function toolbarAction(id) {
   switch (id) {
-    case 'export': exportFile(); break;
+    case 'export': exportFile('json'); break;
+    case 'export-txt': exportFile('txt'); break;
     case 'import': $('file').click(); break;
-    case 'replace': importFile(true); break;
-    case 'merge': importFile(false); break;
+    case 'replace': importFile(pendingFile,true); break;
+    case 'merge': importFile(pendingFile); break;
+    case 'dismiss-error': dismissImportError(); break;
     case 'theme':
       settings.theme = settings.theme === 'light' ? 'dark' : 'light';
       applySettings();
@@ -1858,9 +2338,10 @@ document.addEventListener('click',e => {
   if (skipClick) { e.preventDefault(); return; }
   const option = target.closest('[data-option]');
   if (option && popup) { acceptSuggestion(Number(option.dataset.option)); return; }
-  if (target.closest('.editing')) return;
+  if (target.closest('.editing,#preview .email,.grip')) return;
   const row = target.closest('.item'), id = row?.dataset.id;
   const b = target.closest('button');
+  if (!b && importError.contains(target)) return;
   const fromChips = chips.contains(target), fromBar = Boolean(target.closest('header'));
   const moved = e.detail && pointerStart?.row && Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y)>4;
   if (!ready || importing) { focusInput(); return; }
@@ -1879,10 +2360,9 @@ document.addEventListener('click',e => {
   else if (b === saveButton) saveQuery();
   else if (fromChips && b) chipAction(b);
   else if (row && index.has(id)) {
-    if (target.closest('.tick')) toggleDone([id]);
-    else if (b?.dataset.tag) addToken(b.dataset.tag);
-    else if (!target.closest('a')) clickRow(id,e);
-    if (!target.closest('a') && !b?.dataset.tag) return;
+    if (target.closest('.tick')) return toggleDone([id]);
+    if (b?.dataset.token) addToken(b.dataset.token);
+    else if (!target.closest('a')) return clickRow(id,e);
   } else if (viewport.contains(target) && !target.closest('thead')) {
     clearSelection();
     paintVisible();
@@ -1917,6 +2397,12 @@ async function start() {
       toast('Хранилище обновлено. Перезагрузите страницу.',0);
     };
     const items = await readDatabase();
+    if (!validSettings(settings) || !items.every(validRecord)) {
+      db.close();
+      query.readOnly = true;
+      toast('Формат локальной коллекции не поддерживается. Данные не изменены.',0);
+      return;
+    }
     applySettings();
     loadIndex(items);
     ready = true;
