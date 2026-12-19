@@ -4,7 +4,7 @@ Collist, from *collection list*: a collection manager in a single file. Download
 
 Language: **English** · [Русский](README.ru.md)
 
-![Collist — светлая тема](screenshot-en-light.png)
+![Collist — светлая тема](/assets/screenshot-en-light.png)
 ![Collist — тёмная тема](screenshot-en-dark.png)
 
 
