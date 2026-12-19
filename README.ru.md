@@ -4,8 +4,8 @@ Collist, от *collection list*: менеджер коллекций в одно
 
 Язык: [English](README.md) · **Русский**
 
-![Collist — светлая тема](screenshot-ru-light.png)
-![Collist — тёмная тема](screenshot-ru-dark.png)
+![Collist — светлая тема](/assets/screenshot-ru-light.png)
+![Collist — тёмная тема](/assets/screenshot-ru-dark.png)
 
 ## Философия
 
