@@ -4,10 +4,9 @@ Collist, from *collection list*: a collection manager in a single file. Download
 
 Language: **English** · [Русский](README.ru.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshot-en-dark.png">
-  <img alt="Collist — English interface" src="screenshot-en-light.png">
-</picture>
+![Collist — светлая тема](screenshot-en-light.png)
+![Collist — тёмная тема](screenshot-en-dark.png)
+
 
 ## Philosophy
 
