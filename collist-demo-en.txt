@@ -1,0 +1,11 @@
+!task Book train tickets to Berlin for 2027-02-14 #trip #weekend #money due:2026-12-28 @Igor
+!game !co-op !purchased Stardew Valley #cozy #farming #pixel-art #weekend rating:9,5 @Sophia
+!recipe Chicken tikka masala: marinate overnight, do not skip the yogurt step #dinner #spicy #batch-cooking #family #weekend #repeat rating:8,5 @Maria
+!movie Everything Everywhere All at Once #sci-fi #multiverse #oscar #rewatch #family rating:9 @Alex
+!idea Gift ideas for Mom: a tea sampler and a proper thermos, nothing bulky #shopping #money @Anna
+!task Renew gym membership before the New Year price bump #health #money due:2026-12-31
+!series Severance season 2 #mystery #binge rating:9 @Dmitry
+!game Baldur's Gate 3 #rpg #co-op #story #weekend rating:10 @Alex @Sophia
+!trip Plan the Austria itinerary for 2027-03-20: trains, boots and a rainy-day backup #travel #alps @Igor @Maria
+Try the new bakery near the station — Maria swears their cinnamon buns are worth the detour, go before noon @Maria
+!task Grandma's birthday on 2027-01-08 — order flowers in advance this time #family #money due:2027-01-05 @Sophia
