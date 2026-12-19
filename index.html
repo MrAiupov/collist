@@ -66,6 +66,7 @@ header { position:relative; flex:none; color:var(--quiet); font-size:13px; font-
 .export-formats button { display:flex; align-items:center; gap:7px; padding:0 8px; min-height:34px; border-radius:7px; font-size:12px; font-weight:550; letter-spacing:.02em }
 .export-formats::before { content:""; order:1; height:14px; width:1px; background:var(--edge) }
 #export-txt { order:2 }
+#language { font-size:12px; min-width:36px }
 #font { gap:5px; font-size:12px }
 #font svg { width:21px; height:20px }
 #theme svg { width:18px; height:18px }
@@ -148,7 +149,10 @@ td.types,td.title,td.tags { position:relative; height:100%; padding:0; overflow:
 .types .pill:hover { box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 45%,transparent) }
 .name { overflow:hidden; text-overflow:ellipsis; white-space:pre }
 .name:empty { display:none }
-.mention { color:var(--accent); background:var(--tint); border-radius:4px; box-decoration-break:clone; -webkit-box-decoration-break:clone }
+.mention,.text-date { border-radius:4px; line-height:1.2; white-space:nowrap; user-select:text }
+.mention { color:var(--accent); background:var(--tint) }
+.text-date { color:var(--violet); background:var(--lilac) }
+:is(.mention,.text-date):hover { text-decoration:underline; text-underline-offset:2px }
 .email { color:var(--link); text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb,currentColor 42%,transparent); user-select:text }
 .email:is(:hover,:focus-visible) { text-decoration-color:currentColor }
 .completed { flex:none; font-size:.8em; gap:3px; color:var(--accent); font-variant-numeric:tabular-nums }
@@ -182,6 +186,7 @@ td.unfold { z-index:1 }
 :is(.types,.tags).unfold .cell-content { flex-wrap:wrap; align-content:start }
 .unfold .name,.unfold .pill,.unfold .link span { white-space:pre-wrap; overflow-wrap:anywhere; text-overflow:clip }
 .unfold .name { min-width:0; align-self:flex-start }
+.unfold .mention { max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left }
 .unfold .pill { border-radius:12px }
 .title.unfold .cell-content { align-items:flex-start }
 .rating,.date { font-size:.88em; font-variant-numeric:tabular-nums }
@@ -215,6 +220,7 @@ search { display:block }
 #preview { font-size:.91em; margin-inline:3px; color:var(--quiet); white-space:pre }
 #preview>* { flex:none }
 #preview .pill { font-size:.93em; max-width:none }
+#preview .exact { text-decoration:underline dotted; text-underline-offset:3px }
 .token-tag { color:var(--accent); text-decoration:underline dashed; text-underline-offset:4px }
 .token-rating { color:var(--ochre) }
 .token-due { color:var(--violet) }
@@ -321,12 +327,12 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   .tools .file-action { min-width:30px }
   #font svg { width:18px }
 }
-@media (max-width:390px) {
+@media (max-width:425px) {
   .tools .export-formats button { padding:0 3px }
   #font svg { display:none }
   .tools a { margin-left:0 }
 }
-@media (max-width:360px) {
+@media (max-width:386px) {
   :root { --pad:9px }
   #export { gap:3px }
   .brand { gap:4px }
@@ -335,6 +341,18 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   .tools button { min-width:27px }
   .tools a { padding-left:2px }
   #query::placeholder { font-size:14px }
+}
+@media (max-width:365px) {
+  .brand { font-size:16px }
+  .tools button { padding-inline:3px }
+  .tools a { font-size:11px }
+}
+@media (max-width:348px) {
+  .brand svg { display:none }
+  #language { min-width:28px }
+}
+@media (max-width:316px) {
+  .tools { flex-wrap:wrap; justify-content:flex-end }
 }
 @media (max-width:430px) {
   .entry { gap:6px; padding-inline:9px 6px }
@@ -380,38 +398,39 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
       </svg>Collist
     </h1>
     <div class="summary">
-      <span class="found">найдено: <b id="found">0</b> из <b id="total">0</b></span>
-      <span id="stats"><span>выполнено: <b id="done">0</b>,</span> <span>не выполнено: <b id="open-count">0</b>,</span>
-      <span>в архиве: <b id="archived">0</b>,</span> <span>просрочено: <b id="late">0</b></span></span>
+      <span class="found"><span data-i18n="found"></span> <b id="found">0</b> <span data-i18n="of"></span> <b id="total">0</b></span>
+      <span id="stats"><span><span data-i18n="done"></span> <b id="done">0</b>,</span> <span><span data-i18n="active"></span> <b id="open-count">0</b>,</span>
+      <span><span data-i18n="archived"></span> <b id="archived">0</b>,</span> <span><span data-i18n="overdue"></span> <b id="late">0</b></span></span>
     </div>
     <div class="tools">
-      <div class="export-formats" role="group" aria-label="Экспорт всех записей" title="Экспорт">
-        <button id="export" aria-label="Экспорт в JSON" title="Экспорт">
+      <div class="export-formats" role="group" data-label="exportAll" data-hint="export">
+        <button id="export" data-label="json" data-hint="export">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>JSON
         </button>
-        <button id="export-txt" aria-label="Экспорт в TXT" title="Экспорт">TXT</button>
+        <button id="export-txt" data-label="txt" data-hint="export">TXT</button>
       </div>
-      <button id="import" class="file-action" aria-label="Импорт из JSON или TXT" title="Импорт из JSON или текстового файла (TXT)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Импорт</span>
+      <button id="import" class="file-action" data-label="importLabel" data-hint="importHint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span data-i18n="import"></span>
       </button>
-      <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden aria-label="Файл коллекции JSON или TXT">
+      <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden data-label="file">
       <span class="split" aria-hidden="true"></span>
-      <button id="theme" aria-label="Тёмная тема" aria-pressed="false" title="Включить тёмную тему">
+      <button id="theme" data-label="darkTheme" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M20.8 14.3A9.1 9.1 0 0 1 9.7 3.2a9 9 0 1 0 11.1 11.1Z"/></svg>
         <svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
       </button>
-      <button id="font" aria-label="Размер шрифта" title="Размер шрифта">
+      <button id="font">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 18 6.7 5h.7L13 18M3.3 13h7.4M22 18v-5c0-3.7-4.4-3.5-6.2-2m6.2 3.1c-4.1-.7-6.6.1-6.6 2 0 2.7 4.4 2.9 6.6-.1"/></svg>
         <span id="size">16</span>
       </button>
+      <button id="language" type="button" data-label="language" data-hint="language">RU</button>
       <span class="split" aria-hidden="true"></span>
-      <a href="https://github.com/MrAiupov/collist" target="_blank" rel="noopener noreferrer" draggable="false" title="Collist: менеджер коллекций, открытый код на GitHub">GitHub<svg aria-hidden="true"><use href="#i-ext"/></svg></a>
+      <a href="https://github.com/MrAiupov/collist" target="_blank" rel="noopener noreferrer" draggable="false" data-hint="github">GitHub<svg aria-hidden="true"><use href="#i-ext"/></svg></a>
     </div>
   </div>
   <div class="import-modes" id="modes" hidden>
     <span id="file-label"></span>
-    <button id="replace" title="Заменить записи, запросы и настройки данными из файла">Заменить всё</button>
-    <button id="merge" title="Добавить только записи из файла">Объединить</button>
+    <button id="replace" data-hint="replaceHint" data-i18n="replace"></button>
+    <button id="merge" data-hint="mergeHint" data-i18n="merge"></button>
   </div>
   <div id="import-error" hidden>
     <div role="alert">
@@ -419,21 +438,21 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
       <div id="error-reason"></div>
       <pre id="error-line"></pre>
     </div>
-    <button id="dismiss-error" type="button" aria-label="Закрыть сообщение об ошибке" title="Закрыть (Esc)"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <button id="dismiss-error" type="button" data-label="dismiss" data-hint="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
 </header>
 <main id="viewport" aria-labelledby="caption" tabindex="-1" aria-keyshortcuts="Control+C Control+Z">
   <table id="collection" aria-rowcount="1">
-    <caption class="sr" id="caption">Коллекция</caption>
+    <caption class="sr" id="caption" data-i18n="collection"></caption>
     <thead>
       <tr aria-rowindex="1">
-        <th scope="col" class="sort" aria-sort="ascending"><button type="button" commandfor="collection" command="--sort" data-field="created" aria-description="Сортировка"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>Дата<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
-        <th scope="col" class="check-heading" aria-label="Выполнение"><svg aria-hidden="true"><use href="#i-check"/></svg></th>
-        <th scope="col" data-column="types"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Типы</th>
-        <th class="name-heading" scope="col" data-column="name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Название</th>
-        <th scope="col" data-column="tags"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9Z"/><circle cx="8" cy="8" r="1.2"/></svg>Теги</th>
-        <th scope="col" class="sort"><button type="button" commandfor="collection" command="--sort" data-field="rating" aria-description="Сортировка"><svg aria-hidden="true"><use href="#i-star"/></svg>Рейтинг<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
-        <th scope="col" class="sort"><button type="button" commandfor="collection" command="--sort" data-field="dueDate" aria-description="Сортировка"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg>Срок<svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
+        <th scope="col" class="sort" aria-sort="ascending"><button type="button" commandfor="collection" command="--sort" data-field="created"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4m8-4v4"/></svg><span data-i18n="created"></span><svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
+        <th scope="col" class="check-heading" data-label="completed"><svg aria-hidden="true"><use href="#i-check"/></svg></th>
+        <th scope="col" data-column="types"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span data-i18n="types"></span></th>
+        <th class="name-heading" scope="col" data-column="name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="name"></span></th>
+        <th scope="col" data-column="tags"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9Z"/><circle cx="8" cy="8" r="1.2"/></svg><span data-i18n="tags"></span></th>
+        <th scope="col" class="sort"><button type="button" commandfor="collection" command="--sort" data-field="rating"><svg aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="rating"></span><svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
+        <th scope="col" class="sort"><button type="button" commandfor="collection" command="--sort" data-field="dueDate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg><span data-i18n="dueDate"></span><svg class="arr" aria-hidden="true"><use href="#i-down"/></svg></button></th>
       </tr>
     </thead>
     <tbody id="rows"></tbody>
@@ -444,52 +463,52 @@ dialog h1 { margin:0; font-size:16px; font-weight:600 }
   <div id="toast" role="status"></div>
   <search>
     <div class="query-panel">
-      <div id="chips" role="group" aria-label="Сохранённые запросы"></div>
+      <div id="chips" role="group" data-label="saved"></div>
       <div id="preview" hidden></div>
       <span id="selection-note" role="status" hidden></span>
     </div>
     <form class="entry" id="entry">
-      <label for="query"><span class="sr">Искать или добавить</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.4"/><path d="m16 16 5 5"/></svg></label>
-      <input id="query" name="query" type="text" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" placeholder="искать или добавить" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="enter">
-      <div class="selection-actions" id="selection-actions" role="group" aria-label="Действия с выделенными записями" hidden>
-        <button id="delete-selected" type="button" value="delete" aria-label="Удалить" title="Удалить сразу. Для отмены нажмите Ctrl+Z">
+      <label for="query"><span class="sr" data-i18n="input"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.4"/><path d="m16 16 5 5"/></svg></label>
+      <input id="query" name="query" type="text" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="enter">
+      <div class="selection-actions" id="selection-actions" role="group" data-label="selection" hidden>
+        <button id="delete-selected" type="button" value="delete" data-label="delete" data-hint="deleteHint">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m-10 0 1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/></svg>
-          <span>Удалить</span>
+          <span data-i18n="delete"></span>
         </button>
-        <button id="archive-selected" type="button" value="archive" aria-label="В архив" title="Перенести выделенные записи в архив">
+        <button id="archive-selected" type="button" value="archive" data-label="archive" data-hint="archiveHint">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-9 5h4"/></svg>
-          <span>В архив</span>
+          <span data-i18n="archive"></span>
         </button>
-        <button id="pin-selected" type="button" value="pin" aria-label="Закрепить" title="Закрепить">
-          <svg aria-hidden="true"><use href="#i-pin"/></svg><span>Закрепить</span>
+        <button id="pin-selected" type="button" value="pin" data-label="pin" data-hint="pin">
+          <svg aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="pin"></span>
         </button>
-        <button id="unpin-selected" type="button" value="unpin" aria-label="Открепить" title="Открепить">
-          <svg aria-hidden="true"><use href="#i-unpin"/></svg><span>Открепить</span>
+        <button id="unpin-selected" type="button" value="unpin" data-label="unpin" data-hint="unpin">
+          <svg aria-hidden="true"><use href="#i-unpin"/></svg><span data-i18n="unpin"></span>
         </button>
-        <button id="cancel-selection" type="button" value="clear" aria-label="Отмена" title="Снять выделение (Esc)">
-          <svg aria-hidden="true"><use href="#i-x"/></svg><span>Отмена</span>
+        <button id="cancel-selection" type="button" value="clear" data-label="cancel" data-hint="clear">
+          <svg aria-hidden="true"><use href="#i-x"/></svg><span data-i18n="cancel"></span>
         </button>
       </div>
-      <span class="save-slot" title="Сохранить запрос (Ctrl+S)">
-        <button id="save-query" type="button" aria-label="Сохранить запрос" aria-keyshortcuts="Control+S">
+      <span class="save-slot">
+        <button id="save-query" type="button" data-label="saveSearch" aria-keyshortcuts="Control+S">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
         </button>
       </span>
-      <button id="enter" type="submit" title="Добавить запись" aria-label="Добавить запись"><span>Enter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v8a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/></svg></button>
+      <button id="enter" type="submit"><span>Enter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v8a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/></svg></button>
     </form>
   </search>
   <div id="announce" class="sr" role="status"></div>
 </footer>
-<ul id="suggestions" role="listbox" aria-label="Автодополнение" popover="manual" hidden></ul>
+<ul id="suggestions" role="listbox" data-label="suggestions" popover="manual" hidden></ul>
 <dialog id="remove" aria-labelledby="question">
   <form method="dialog">
-    <h1 id="question">Выбрана 1 запись</h1>
+    <h1 id="question"></h1>
     <div class="actions">
-      <button value="archive">В архив</button>
-      <button value="pin">Закрепить</button>
-      <button value="unpin">Открепить</button>
-      <button value="delete">Удалить навсегда</button>
-      <button value="cancel">Отмена</button>
+      <button value="archive" data-i18n="archive"></button>
+      <button value="pin" data-i18n="pin"></button>
+      <button value="unpin" data-i18n="unpin"></button>
+      <button value="delete" data-i18n="forever"></button>
+      <button value="cancel" data-i18n="cancel"></button>
     </div>
   </form>
 </dialog>
@@ -506,11 +525,165 @@ const selectionActions = $('selection-actions');
 const dialog = $('remove'), lasso = $('lasso'), modes = $('modes');
 const importError = $('import-error');
 const sizes = [14,16,18], defaultSort = () => ({field:'created', direction:'asc'});
-let settings = {theme:'light', fontSize:16, savedQueries:[], columnWidths:null}, sort = defaultSort();
+const defaultSettings = () => ({theme:'light', fontSize:16, savedQueries:[], columnWidths:null});
+let settings = defaultSettings(), sort = defaultSort();
+// Клик ищет распознанное упоминание или дату целиком. Ввод с клавиатуры
+// сохраняет поиск по подстроке, в том числе по фрагментам адресов и сроков.
+let exactTokens = new Set();
 let db, ready = false, importing = false, pendingFile = null;
 let cursor = null, anchor = null, selected = new Set(), editor = null, popup = null, drag = null;
 let step = 48, gap = 4, paddingTop = 0, toastTimer, announceTimer;
 let today = localDay();
+
+// Язык хранится в браузере отдельно от настроек, которые входят в JSON.
+let language = 'ru';
+const messages = {
+  appTitle: ["Collist — менеджер коллекций", "Collist — collection manager"],
+  found: ["найдено:", "found:"],
+  of: ["из", "of"],
+  done: ["выполнено:", "completed:"],
+  active: ["не выполнено:", "open:"],
+  archived: ["в архиве:", "archived:"],
+  overdue: ["просрочено:", "overdue:"],
+  exportAll: ["Экспорт всех записей", "Export all entries"],
+  export: ["Экспорт", "Export"],
+  json: ["Экспорт в JSON", "Export as JSON"],
+  txt: ["Экспорт в TXT", "Export as TXT"],
+  import: ["Импорт", "Import"],
+  importLabel: ["Импорт из JSON или TXT", "Import from JSON or TXT"],
+  importHint: ["Импорт из JSON или текстового файла (TXT)", "Import from a JSON or plain text (TXT) file"],
+  file: ["Файл коллекции JSON или TXT", "Collection file in JSON or TXT format"],
+  darkTheme: ["Тёмная тема", "Dark theme"],
+  themeDark: ["Включить тёмную тему", "Switch to dark theme"],
+  themeLight: ["Включить светлую тему", "Switch to light theme"],
+  font: ["Размер шрифта {0} пкс. Переключить на {1} пкс", "Font size {0} px. Switch to {1} px"],
+  language: ["Язык интерфейса. Переключить на английский", "Interface language. Switch to Russian"],
+  github: ["Исходный код Collist на GitHub", "Collist source code on GitHub"],
+  replace: ["Заменить всё", "Replace all"],
+  replaceHint: ["Заменить записи, запросы и настройки данными из файла", "Replace entries, saved searches and settings with those in the file"],
+  merge: ["Объединить", "Merge"],
+  mergeHint: ["Добавить только записи из файла", "Add only the entries from the file"],
+  dismiss: ["Закрыть сообщение об ошибке", "Dismiss error message"],
+  close: ["Закрыть (Esc)", "Close (Esc)"],
+  collection: ["Коллекция", "Collection"],
+  created: ["Дата", "Date"],
+  completed: ["Выполнение", "Completion"],
+  types: ["Типы", "Types"],
+  name: ["Название", "Title"],
+  tags: ["Теги", "Tags"],
+  rating: ["Рейтинг", "Rating"],
+  dueDate: ["Срок", "Due"],
+  sort: ["Сортировка", "Sort"],
+  asc: ["{0} по возрастанию", "{0}, ascending"],
+  desc: ["{0} по убыванию", "{0}, descending"],
+  width: ["Ширина столбца «{0}»", "Width of the “{0}” column"],
+  pixels: ["{0} пкс", "{0} px"],
+  resize: ["Перетащите границу или нажимайте ← и →. Двойной щелчок вернёт исходную ширину столбцов.", "Drag or use ← and → to resize. Double-click to reset column widths."],
+  saved: ["Сохранённые запросы", "Saved searches"],
+  input: ["Искать или добавить", "Search or add an entry"],
+  placeholder: ["искать или добавить", "search or add an entry"],
+  search: ["искать", "search"],
+  selection: ["Действия с выделенными записями", "Actions for selected entries"],
+  delete: ["Удалить", "Delete"],
+  deleteHint: ["Удалить сразу. Для отмены нажмите Ctrl+Z", "Delete immediately. Press Ctrl+Z to undo"],
+  archive: ["В архив", "Archive"],
+  archiveHint: ["Перенести выделенные записи в архив", "Archive selected entries"],
+  pin: ["Закрепить", "Pin"],
+  unpin: ["Открепить", "Unpin"],
+  cancel: ["Отмена", "Cancel"],
+  clear: ["Снять выделение (Esc)", "Clear selection (Esc)"],
+  forever: ["Удалить навсегда", "Delete permanently"],
+  oneSelected: ["Выбрана {0} запись", "{0} entry selected"],
+  fewSelected: ["Выбрано {0} записи", "{0} entries selected"],
+  manySelected: ["Выбрано {0} записей", "{0} entries selected"],
+  hidden: ["Выделено {0}, скрыто {1}", "{0} selected, {1} hidden"],
+  addedPin: ["Закреплено {0}", "Pinned {0}"],
+  removedPin: ["Откреплено {0}", "Unpinned {0}"],
+  saveSearch: ["Сохранить запрос", "Save search"],
+  searchLimit: ["Достигнут лимит в {0} запросов. Удалите один, чтобы сохранить новый.", "You have {0} saved searches. Remove one to save another."],
+  removeSearch: ["Удалить сохранённый запрос «{0}»", "Remove saved search “{0}”"],
+  savedSearch: ["Запрос сохранён.", "Search saved."],
+  removedSearch: ["Запрос удалён.", "Search removed."],
+  add: ["Добавить запись", "Add entry"],
+  edit: ["Редактировать запись", "Edit entry"],
+  editText: ["Текст записи", "Entry text"],
+  suggestions: ["Автодополнение", "Suggestions"],
+  insert: ["Вставить вариант", "Insert suggestion"],
+  find: ["Искать {0}", "Search for {0}"],
+  findMention: ["Искать упоминание {0}", "Search for mention {0}"],
+  findDate: ["Искать дату {0}", "Search for date {0}"],
+  exact: ["Точное совпадение в названии", "Exact match in the title"],
+  matches: ["Найдено {0} из {1}", "Found {0} of {1}"],
+  pinned: ["Закреплено", "Pinned"],
+  mark: ["Отметить выполненной", "Mark complete"],
+  unmark: ["Снять отметку о выполнении", "Mark incomplete"],
+  finished: ["Выполнено {0}", "Completed on {0}"],
+  open: ["Открыть {0}", "Open {0}"],
+  undo: ["Последнее действие отменено.", "Last action undone."],
+  copied: ["Выделенные строки скопированы.", "Selected entries copied."],
+  copyFailed: ["Не удалось скопировать строки. Проверьте доступ к буферу обмена.", "Could not copy entries. Check clipboard permissions."],
+  badRating: ["неверный рейтинг", "invalid rating"],
+  badDate: ["невалидная дата", "invalid date"],
+  badUrl: ["неверная ссылка", "invalid URL"],
+  extraUrl: ["вторая ссылка", "more than one URL"],
+  lineError: ["Ошибка разметки в строке {0}", "Markup error on line {0}"],
+  noneAdded: ["Записи не добавлены — {0}", "No entries added — {0}"],
+  badSettings: ["Импорт отменён. Формат настроек коллекции не поддерживается.", "Import canceled. Unsupported collection settings."],
+  badRecord: ["Импорт отменён. Формат записи № {0} не поддерживается.", "Import canceled. Entry {0} has an unsupported format."],
+  badFields: ["Импорт отменён. Проверьте текст и даты записи № {0}.", "Import canceled. Check the text and dates in entry {0}."],
+  badTxt: ["Не удалось прочитать TXT. Сохраните файл в кодировке UTF-8.", "Could not read the TXT file. Save it as UTF-8."],
+  badJson: ["Не удалось открыть файл. Выберите JSON коллекции Collist версии 1.", "Could not open the file. Choose a Collist version 1 JSON file."],
+  importing: ["Импорт записей…", "Importing entries…"],
+  emptyFile: ["В файле нет записей.", "The file contains no entries."],
+  imported: ["Импортировано записей: {0}", "Entries imported: {0}"],
+  saveImportFailed: ["Не удалось сохранить импорт. Проверьте свободное место в браузере.", "Could not save imported entries. Check available browser storage."],
+  dbBlocked: ["Закройте другие вкладки Collist, чтобы открыть хранилище.", "Close other Collist tabs to open browser storage."],
+  saveFailed: ["Не удалось сохранить изменения в браузере. Экспортируйте коллекцию перед закрытием.", "Could not save changes in the browser. Export your collection before closing this tab."],
+  dbChanged: ["Хранилище обновлено. Перезагрузите страницу.", "Storage has been updated. Reload the page."],
+  dbUnsupported: ["Формат локальной коллекции не поддерживается. Данные не изменены.", "Unsupported local collection format. Your data is unchanged."],
+  dbFailed: ["Браузер не открыл IndexedDB. Разрешите локальное хранение данных и перезагрузите страницу.", "Could not open IndexedDB. Allow local storage in your browser and reload the page."]
+};
+function t(key,...args) {
+  const pattern = messages[key][language === 'en' ? 1 : 0];
+  return args.length ? pattern.replace(/\{(\d+)\}/g,(_,i) => args[i]) : pattern;
+}
+function selectionTitle(n) {
+  const plural = new Intl.PluralRules(language).select(n);
+  return t(plural === 'one' ? 'oneSelected' : plural === 'few' ? 'fewSelected' : 'manySelected',n);
+}
+function localize() {
+  root.lang = language;
+  document.title = t('appTitle');
+  $('language').textContent = language.toUpperCase();
+  for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+  for (const node of document.querySelectorAll('[data-label]')) node.setAttribute('aria-label',t(node.dataset.label));
+  for (const node of document.querySelectorAll('[data-hint]')) node.title = t(node.dataset.hint);
+  for (const b of head.querySelectorAll('button')) b.setAttribute('aria-description',t('sort'));
+  for (const th of columns) {
+    const handle = th.querySelector('.grip');
+    handle.setAttribute('aria-label',t('width',t(th.dataset.column)));
+    handle.setAttribute('aria-valuetext',t('pixels',th.offsetWidth));
+    handle.title = t('resize');
+  }
+  clearTimeout(announceTimer);
+  $('announce').textContent = '';
+  $('question').textContent = selectionTitle(toRemove.length || 1);
+  if (editor) editor.input.setAttribute('aria-label',t('editText'));
+  if (currentToast) renderToast();
+  if (markupIssue) showMarkupIssue();
+  applySettings();
+  showPreview();
+  // Перерисовываем только видимые строки. Текст, выделение и редактор
+  // остаются на месте, включая изменения, ещё не сохранённые по Enter.
+  if (!ready) return;
+  for (const [id,v] of visible) {
+    if (v.editing) continue;
+    v.node.remove();
+    visible.delete(id);
+  }
+  measure();
+  render();
+}
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -535,6 +708,13 @@ function button(cls, label, title) {
   }
   return b;
 }
+function searchButton(cls,label,token = label) {
+  const b = button(cls,label);
+  b.dataset.token = token;
+  const hint = cls === 'mention' ? 'findMention' : cls === 'text-date' ? 'findDate' : 'find';
+  b.setAttribute('aria-description',t(hint,token));
+  return b;
+}
 function focusInput() {
   if (dialog.open) return;
   const target = editor ? editor.input : query;
@@ -545,10 +725,15 @@ function focusList() {
   closePopup();
   if (document.activeElement !== viewport) viewport.focus({preventScroll:true});
 }
-function toast(message, duration = 3100) {
+let currentToast = null;
+function renderToast() {
+  $('toast').textContent = currentToast ? t(currentToast.key,...currentToast.args) : '';
+}
+function toast(key,duration = 3100,...args) {
   clearTimeout(toastTimer);
-  $('toast').textContent = message;
-  if (duration) toastTimer = setTimeout(() => { $('toast').textContent = ''; },duration);
+  currentToast = key ? {key,args} : null;
+  renderToast();
+  if (duration && key) toastTimer = setTimeout(() => toast('',0),duration);
 }
 function announce(text) {
   clearTimeout(announceTimer);
@@ -580,35 +765,45 @@ function makeTime(value, label = displayDate(value)) {
 }
 const lower = s => s.toLowerCase();
 const decimal = s => Number(s.replace(',','.'));
-const scorePattern = /^рейтинг:(\d+(?:,\d+)?)$/i;
-const limitPattern = /^рейтинг:(>=|<=)(\d+(?:,\d+)?)$/i;
-const donePattern = /^выполнено:(да|нет)$/i;
+const ratingPrefix = /^(?:рейтинг|rating):/u;
+const duePrefix = /^(?:срок|due):/u;
+const scorePattern = /^(?:рейтинг|rating):(\d+(?:[.,]\d+)?)$/u;
+const limitPattern = /^(?:рейтинг|rating):(>=|<=)(\d+(?:[.,]\d+)?)$/u;
+const donePattern = /^(?:выполнено|done):(да|нет|yes|no)$/u;
 const wordTag = /^#[^#\s]+$/u, wordType = /^![^!\s]+$/u;
-const emailPattern = /(?<![\p{L}\p{N}._+@-])[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+\p{L}+(?![\p{L}\p{N}_@-])/gu;
+const emailPattern = /(?<![\p{L}\p{N}._+@-])[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+\p{L}+(?![\p{L}\p{N}_@-])/u;
+// Для даты в тексте проверяем диапазоны месяца и дня. Срок проверяется по календарю.
+const textDatePattern = /(?<![\p{L}\p{N}-])\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\p{L}\p{N}-])/u;
+const mentionPattern = /^@[a-zA-Zа-яА-ЯёЁ0-9]+/u;
+const inlinePattern = new RegExp([
+  '(?<email>' + emailPattern.source + ')',
+  '(?<mention>' + mentionPattern.source + ')',
+  '(?<date>' + textDatePattern.source + ')'
+].join('|'),'gu');
+function isInlineToken(value) {
+  return typeof value === 'string' && (value.startsWith('@')
+    ? mentionPattern.exec(value)?.[0] === value
+    : value.length === 10 && textDatePattern.test(value));
+}
 
-// Сначала отделяем адреса. Упоминание может начинаться только с первого
-// символа слова, а запятые, скобки и прочий текст остаются на своих местах.
-function contacts(raw,atBoundary) {
-  const marks = [];
-  for (const match of raw.matchAll(emailPattern)) {
-    marks.push({kind:'email',start:match.index,value:match[0]});
-  }
-  const mention = atBoundary && raw.match(/^@[a-zA-Zа-яА-ЯёЁ0-9]+/u);
-  if (mention && (!marks.length || marks[0].start >= mention[0].length)) {
-    marks.unshift({kind:'mention',start:0,value:mention[0]});
-  }
-  if (!marks.length) return null;
+// Адрес целиком имеет приоритет над его фрагментами. Сохраняем знаки
+// препинания и обычный текст между совпадениями в исходном порядке.
+function inlineParts(raw,atBoundary) {
   const parts = [];
   let start = 0;
-  for (const mark of marks) {
-    if (start < mark.start) parts.push(raw.slice(start,mark.start));
-    parts.push(mark);
-    start = mark.start + mark.value.length;
+  for (const match of raw.matchAll(inlinePattern)) {
+    const {email,mention} = match.groups;
+    if (mention && !atBoundary) continue;
+    if (start < match.index) parts.push(raw.slice(start,match.index));
+    const kind = email ? 'email' : mention ? 'mention' : 'text-date';
+    parts.push({kind,value:match[0]});
+    start = match.index + match[0].length;
   }
+  if (!parts.length) return null;
   if (start < raw.length) parts.push(raw.slice(start));
   return parts;
 }
-function renderText(node,parts) {
+function renderText(node,parts,inPreview = false) {
   let text = '';
   for (const part of parts) {
     if (typeof part === 'string') { text += part; continue; }
@@ -618,14 +813,53 @@ function renderText(node,parts) {
       link.href = 'mailto:' + part.value;
       link.draggable = false;
       node.append(link);
-    } else node.append(el('span','mention',part.value));
+    } else {
+      const b = searchButton(part.kind,part.value);
+      if (inPreview && !editor && exactTokens.has(lower(part.value))) {
+        b.classList.add('exact');
+        b.setAttribute('aria-description',t('exact'));
+      }
+      node.append(b);
+    }
   }
   if (text) node.append(text);
 }
 
+// Синонимы есть только у служебных слов. Значения !типов, #тегов
+// и @упоминаний проходят через обычный поиск без перевода.
+const searchFields = [
+  {names:['тип','type'], prefix:'!', present:row => row.types.length > 0},
+  {names:['тег','tag'], prefix:'#', present:row => row.tags.length > 0},
+  {names:['рейтинг','rating'], present:row => row.rating != null},
+  {names:['срок','due'], present:row => row.dueDate != null}
+];
+const fieldNames = new Map(searchFields.flatMap(field => field.names.map(name => [name,field])));
+function fieldFilter(key) {
+  const colon = key.indexOf(':');
+  const field = fieldNames.get(colon < 0 ? key : key.slice(0,colon));
+  if (!field) return null;
+  const suffix = colon < 0 ? '' : key.slice(colon);
+  const bare = !suffix || suffix === ':';
+  const variants = field.names.map(name => name + (suffix || ':'));
+  if (field.prefix && !bare) variants.push(field.prefix + suffix.slice(1));
+  if (ratingPrefix.test(key) && /[.,]/.test(suffix)) {
+    const other = suffix.replace(/[.,]/,c => c === ',' ? '.' : ',');
+    for (const name of field.names) variants.push(name + other);
+  }
+  // Сохраняем обычный поиск самого слова. Для второго языка сверяем
+  // только начало токена, чтобы «рейтинг» не находил, например, #rating.
+  return row => {
+    if ((bare && field.present(row)) || row.search.includes(key)) return true;
+    for (const word of row.item.parsed.words) {
+      for (const variant of variants) if (word.startsWith(variant)) return true;
+    }
+    return false;
+  };
+}
+
 // Операторы интерпретируются только на стороне запроса.
 function readQuery(text) {
-  const words = [];
+  const words = [], fields = [];
   let min = null, max = null, done = null;
   for (const token of text.match(/\S+/gu) || []) {
     const key = lower(token), limit = key.match(limitPattern), flag = key.match(donePattern);
@@ -634,11 +868,15 @@ function readQuery(text) {
       if (limit[1] === '>=') min = min == null ? n : Math.max(min,n);
       else max = max == null ? n : Math.min(max,n);
     } else if (flag) {
-      const value = flag[1] === 'да';
+      const value = flag[1] === 'да' || flag[1] === 'yes';
       done = done === null || done === value ? value : 'none';
-    } else words.push(key);
+    } else {
+      const field = fieldFilter(key);
+      if (field) fields.push(field);
+      else words.push(key);
+    }
   }
-  return {words, min, max, done};
+  return {words, fields, min, max, done};
 }
 
 // Поле text не нормализуется. Для записи в базу не нужны детали отрисовки.
@@ -656,16 +894,16 @@ function parse(text, state = null, details = false) {
     } else if (wordTag.test(raw)) {
       kind = 'tag';
       parsed.tags.push(raw.slice(1));
-    } else if (key.startsWith('рейтинг:') && !limitPattern.test(key)) {
+    } else if (ratingPrefix.test(key) && !limitPattern.test(key)) {
       const score = key.match(scorePattern);
-      if (!score || !Number.isFinite(decimal(score[1]))) error = 'неверный рейтинг';
+      if (!score || !Number.isFinite(decimal(score[1]))) error = 'badRating';
       else if (parsed.rating == null) {
         kind = 'rating';
         parsed.rating = decimal(score[1]);
       }
-    } else if (key.startsWith('срок:')) {
-      const day = key.slice(5);
-      if (!validDay(day)) error = 'невалидная дата';
+    } else if (duePrefix.test(key)) {
+      const day = key.slice(key.indexOf(':')+1);
+      if (!validDay(day)) error = 'badDate';
       else if (!parsed.dueDate) {
         kind = 'due';
         parsed.dueDate = day;
@@ -673,16 +911,17 @@ function parse(text, state = null, details = false) {
     } else if (/^https?:\/\//i.test(raw)) {
       try {
         const url = new URL(raw);
-        if (!url.hostname || !['http:','https:'].includes(url.protocol)) error = 'неверная ссылка';
-        else if (parsed.url) error = 'вторая ссылка';
+        if (!url.hostname || !['http:','https:'].includes(url.protocol)) error = 'badUrl';
+        else if (parsed.url) error = 'extraUrl';
         else {
           kind = 'url';
           parsed.url = raw;
         }
-      } catch { error = 'неверная ссылка'; }
+      } catch { error = 'badUrl'; }
     }
     parsed.words.push(key);
-    const inline = !kind && raw.includes('@') ? contacts(raw,index === 0 || text[index-1] === ' ') : null;
+    const inline = !kind && (raw.includes('@') || (details && raw.length >= 10 && raw.includes('-')))
+      ? inlineParts(raw,index === 0 || text[index-1] === ' ') : null;
     if (inline?.[0]?.kind === 'mention') parsed.mentions.push(inline[0].value.slice(1));
     if (!details) continue;
     if (!kind) {
@@ -694,13 +933,15 @@ function parse(text, state = null, details = false) {
     }
     if (error) {
       kind = 'error';
-      error += ': ' + raw;
-      errors.push(error);
+      errors.push({error,raw});
     }
     parts.push({space:text.slice(previousEnd,index), raw, kind, error, inline});
     previousEnd = index + raw.length;
   }
   return details ? {parsed, parts, title, errors} : parsed;
+}
+function formatProblem({error,raw}) {
+  return t(error) + ': ' + raw;
 }
 function typeClass(value) {
   let hash = 0;
@@ -718,11 +959,13 @@ function showPreview() {
       if (space) fragment.append(el('span','',space));
       const cls = kind === 'type' ? typeClass(raw.slice(1)) : kind ? 'token-' + kind : '';
       const node = el('span',cls);
-      if (inline) renderText(node,inline);
+      if (inline) renderText(node,inline,true);
       else node.textContent = raw;
-      if (error) node.title = error;
+      if (error) node.title = formatProblem({error,raw});
       fragment.append(node);
     }
+    const tail = input.value.slice(input.value.trimEnd().length);
+    if (tail) fragment.append(el('span','',tail));
   }
   preview.replaceChildren(fragment);
   preview.scrollLeft = input.selectionStart === input.value.length ? preview.scrollWidth : input.scrollLeft;
@@ -731,7 +974,7 @@ function showPreview() {
 function updateEnter() {
   selectionActions.hidden = !selected.size || Boolean(editor);
   if (!selectionActions.hidden) updatePinButtons(selectionActions,selected);
-  query.placeholder = selectionActions.hidden ? 'искать или добавить' : 'искать';
+  query.placeholder = selectionActions.hidden ? t('placeholder') : t('search');
   // Фильтр сохраняет выделение. Перед действием показываем, сколько строк он скрыл.
   const note = $('selection-note');
   let hidden = 0;
@@ -739,8 +982,8 @@ function updateEnter() {
     for (const id of selected) if (position(id) < 0) hidden++;
   }
   note.hidden = !hidden;
-  if (hidden) note.textContent = 'Выделено ' + selected.size + ', скрыто ' + hidden;
-  const action = popup ? 'Вставить вариант' : cursor ? 'Редактировать запись' : 'Добавить запись';
+  if (hidden) note.textContent = t('hidden',selected.size,hidden);
+  const action = popup ? t('insert') : cursor ? t('edit') : t('add');
   $('enter').title = action;
   $('enter').setAttribute('aria-label',action);
   $('entry').classList.toggle('ready',Boolean(cursor || query.value.trim()));
@@ -755,7 +998,7 @@ function openDatabase() {
       storage.createObjectStore('records',{keyPath:'id'});
       storage.createObjectStore('settings');
     };
-    request.onblocked = () => toast('Закройте другие вкладки Collist, чтобы открыть хранилище.',0);
+    request.onblocked = () => toast('dbBlocked',0);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
   });
@@ -764,8 +1007,11 @@ function readDatabase() {
   return new Promise((resolve,reject) => {
     const tx = db.transaction(['records','settings'],'readonly');
     const all = tx.objectStore('records').getAll();
-    const options = Object.keys(settings).map(key => [key,tx.objectStore('settings').get(key)]);
+    const prefs = tx.objectStore('settings');
+    const locale = prefs.get('language');
+    const options = Object.keys(settings).map(key => [key,prefs.get(key)]);
     tx.oncomplete = () => {
+      language = locale.result === 'en' ? 'en' : 'ru';
       for (const [k,req] of options) if (req.result !== undefined) settings[k] = req.result;
       resolve(all.result);
     };
@@ -789,8 +1035,8 @@ function persist({put = [], remove = [], replace = false, prefs = null}) {
         for (const item of put) store.put(item);
       }
       if (prefs) {
+        // При полной замене обновляются все настройки коллекции. Локальный язык сохраняется.
         const store = tx.objectStore('settings');
-        if (replace) store.clear();
         for (const [key,value] of Object.entries(prefs)) store.put(value,key);
       }
       // Начать фиксацию сразу, даже если страницу тут же перезагрузят.
@@ -804,14 +1050,21 @@ function persist({put = [], remove = [], replace = false, prefs = null}) {
 function save(change) {
   persist(change).catch(error => {
     console.error(error);
-    toast('Не удалось сохранить изменения в браузере. Экспортируйте коллекцию перед закрытием.',0);
+    toast('saveFailed',0);
   });
 }
 
 // Цифры в таблице равной ширины. Для каждой формы числа достаточно одного
 // невидимого образца в сетке заголовка, даже если его строка вне экрана.
 const samples = {created:new Map(),rating:new Map(),dueDate:new Map()};
-const ratingLabel = rating => String(rating).replace('.',',');
+// Цифры и десятичный разделитель берём из исходного токена, без смены локали.
+function ratingLabel(parsed) {
+  for (const word of parsed.words) {
+    if (!ratingPrefix.test(word)) continue;
+    const raw = word.slice(word.indexOf(':')+1);
+    if (scorePattern.test(word) && decimal(raw) === parsed.rating) return raw;
+  }
+}
 function countSample(pool,value,delta) {
   const count = (pool.get(value) || 0) + delta;
   if (count) pool.set(value,count);
@@ -821,7 +1074,7 @@ function countSamples(item,delta) {
   const {rating,dueDate} = item.parsed;
   countSample(samples.created,item.created.length === 10 ? '0000-00-00' : '0000-00-00 00:00:00',delta);
   if (dueDate) countSample(samples.dueDate,'0000-00-00',delta);
-  if (rating != null) countSample(samples.rating,ratingLabel(rating).replace(/\d/g,'0'),delta);
+  if (rating != null) countSample(samples.rating,ratingLabel(item.parsed).replace(/\d/g,'0'),delta);
 }
 function updateSamples() {
   const classes = {created:'date created',rating:'rating',dueDate:'date due late'};
@@ -852,7 +1105,7 @@ const columnObserver = new ResizeObserver(() => {
   for (const th of columns) {
     const handle = th.querySelector('.grip');
     handle.setAttribute('aria-valuenow',th.offsetWidth);
-    handle.setAttribute('aria-valuetext',th.offsetWidth + ' пкс');
+    handle.setAttribute('aria-valuetext',t('pixels',th.offsetWidth));
   }
 });
 function setColumnWidths(widths) {
@@ -880,10 +1133,8 @@ for (const th of columns) {
   handle.tabIndex = 0;
   handle.setAttribute('role','separator');
   handle.setAttribute('aria-orientation','vertical');
-  handle.setAttribute('aria-label','Ширина столбца «' + th.textContent + '»');
   handle.setAttribute('aria-valuemin',columnMin[key]);
   handle.setAttribute('aria-valuemax',columnMax);
-  handle.title = 'Перетащите границу или нажимайте ← и →. Двойной щелчок вернёт исходную ширину столбцов.';
   th.append(handle);
   handle.addEventListener('pointerdown',e => {
     if (!ready || importing || resizing || !e.isPrimary || e.button !== 0) return;
@@ -966,6 +1217,13 @@ function release(pool, value) {
     cacheDirty = true;
   }
 }
+// Даты нужны только в поисковом индексе. Тот же разбор, что и при
+// отрисовке, исключает скрытые сроки, ссылки и части адресов почты.
+function titleDates(item) {
+  if (!item.text.includes('-') || !textDatePattern.test(item.text)) return null;
+  const {title} = parse(item.text,item.parsed,true);
+  return title.filter(part => part.kind === 'text-date').map(part => part.value);
+}
 function attach(item) {
   if (!itemOrder.has(item)) itemOrder.set(item,sequence++);
   countSamples(item,1);
@@ -979,7 +1237,7 @@ function attach(item) {
   const created = Date.parse(item.created.length === 10 ? item.created + 'T00:00:00' : item.created);
   const row = {id:item.id, item, tags, created, types:p.types.map(t => acquire(typePool,t)),
     mentions:p.mentions.map(m => acquire(mentionPool,m)),
-    search:p.words.join(' '), bucket,
+    search:p.words.join(' '), textDates:titleDates(item), bucket,
     dueDate:p.dueDate, rating:p.rating, pos:-1, seen:0};
   index.set(item.id,row);
   counts[bucket]++;
@@ -1046,7 +1304,13 @@ function position(id) {
   return row && row.seen === version ? row.pos : -1;
 }
 function filterRows() {
-  const {words,min,max,done} = readQuery(query.value);
+  const {words,fields,min,max,done} = readQuery(query.value);
+  const mentions = [], dates = [];
+  for (const token of exactTokens) {
+    if (!words.includes(token)) exactTokens.delete(token);
+    else if (token.startsWith('@')) mentions.push(mentionPool.get(token.slice(1)));
+    else dates.push(token);
+  }
   const matched = [];
   version++;
   outer: for (let i=0; i<sorted.length; i++) {
@@ -1055,6 +1319,9 @@ function filterRows() {
     if (min !== null && (row.rating == null || row.rating < min)) continue;
     if (max !== null && (row.rating == null || row.rating > max)) continue;
     for (let j=0; j<words.length; j++) if (!row.search.includes(words[j])) continue outer;
+    for (let j=0; j<fields.length; j++) if (!fields[j](row)) continue outer;
+    for (let j=0; j<mentions.length; j++) if (!row.mentions.includes(mentions[j])) continue outer;
+    for (let j=0; j<dates.length; j++) if (!row.textDates?.includes(dates[j])) continue outer;
     row.pos = matched.length;
     row.seen = version;
     matched.push(row.id);
@@ -1082,8 +1349,7 @@ function setSort(field) {
   closePopup();
   applySort({field,direction:sort.field === field && sort.direction === 'asc' ? 'desc' : 'asc'});
   refresh({follow:cursor});
-  const label = head.querySelector('[aria-sort]').textContent;
-  announce(label + (sort.direction === 'asc' ? ' по возрастанию' : ' по убыванию'));
+  announce(t(sort.direction,t(field)));
   focusList();
 }
 table.addEventListener('command',event => {
@@ -1147,7 +1413,7 @@ function undoRecords() {
     applyRecords(step.restore,step.discard,{follow:step.restore[0]?.id});
   }
   focusList();
-  announce('Последнее действие отменено.');
+  announce(t('undo'));
 }
 function checkDate() {
   const day = localDay();
@@ -1171,10 +1437,10 @@ function applySettings() {
   root.style.setProperty('--step',step + 'px');
   $('size').textContent = settings.fontSize;
   const next = sizes[(sizes.indexOf(settings.fontSize)+1)%sizes.length];
-  $('font').title = 'Размер шрифта ' + settings.fontSize + ' пкс. Переключить на ' + next + ' пкс';
+  $('font').title = t('font',settings.fontSize,next);
   $('font').setAttribute('aria-label',$('font').title);
   $('theme').setAttribute('aria-pressed',String(settings.theme === 'dark'));
-  $('theme').title = settings.theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему';
+  $('theme').title = settings.theme === 'light' ? t('themeDark') : t('themeLight');
 }
 
 // Высота обычной строки постоянна. Единственная переменная высота — у редактора.
@@ -1221,19 +1487,13 @@ function refresh({follow = null, bottom = false, center = false, keepPosition = 
   if (follow) reveal(follow,center ? 'center' : 'nearest');
   render();
 }
-function searchPill(cls,label,token = label) {
-  const b = button(cls,label);
-  b.dataset.token = token;
-  b.setAttribute('aria-description','Добавить в поиск ' + token);
-  return b;
-}
 function rowNode(row) {
   const {item,bucket} = row, p = item.parsed;
   const detail = parse(item.text,p,true);
   const tr = el('tr','item' + (bucket < 2 ? ' archive' : p.done ? ' done' : ''));
   if (item.pinned) {
     tr.classList.add('pinned');
-    tr.setAttribute('aria-description','Закреплено');
+    tr.setAttribute('aria-description',t('pinned'));
   }
   tr.dataset.id = row.id;
   tr.title = item.text;
@@ -1243,10 +1503,10 @@ function rowNode(row) {
     return td;
   };
   cell('date created').append(makeTime(item.created,creationLabel(item.created)));
-  const tick = button('',null,p.done ? 'Снять отметку о выполнении' : 'Отметить выполненной');
+  const tick = button('',null,p.done ? t('unmark') : t('mark'));
   tick.setAttribute('role','checkbox');
   tick.setAttribute('aria-checked',String(p.done));
-  tick.setAttribute('aria-label',(p.done ? 'Снять отметку о выполнении. ' : 'Отметить выполненной. ') + item.text);
+  tick.setAttribute('aria-label',tick.title + '. ' + item.text);
   const box = el('span','box');
   if (p.done) box.append(icon('check'));
   tick.append(box);
@@ -1258,20 +1518,20 @@ function rowNode(row) {
     return body;
   };
   const types = contents('types');
-  for (const type of p.types) types.append(searchPill(typeClass(type),type,'!' + type));
+  for (const type of p.types) types.append(searchButton(typeClass(type),type,'!' + type));
   const title = contents('title'), name = el('span','name');
   renderText(name,detail.title);
   title.append(name);
   if (detail.errors.length) {
     const dot = el('span','problem');
     dot.setAttribute('role','img');
-    dot.title = detail.errors.join('\n');
+    dot.title = detail.errors.map(formatProblem).join('\n');
     dot.setAttribute('aria-label',dot.title);
     title.append(dot);
   }
   if (p.done) {
     const done = el('span','completed');
-    done.title = 'Выполнено ' + displayDate(p.doneDate);
+    done.title = t('finished',displayDate(p.doneDate));
     done.append(icon('check'),makeTime(p.doneDate));
     title.append(done);
   }
@@ -1279,7 +1539,7 @@ function rowNode(row) {
     const link = el('a','link');
     link.href = p.url;
     link.title = p.url;
-    link.setAttribute('aria-label','Открыть ' + p.url);
+    link.setAttribute('aria-label',t('open',p.url));
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.draggable = false;
@@ -1289,9 +1549,9 @@ function rowNode(row) {
   }
   const tags = contents('tags');
   const labels = bucket < 2 ? p.tags.toSorted((a,b) => Number(lower(b)==='архив')-Number(lower(a)==='архив')) : p.tags;
-  for (const tag of labels) tags.append(searchPill('pill tag','#' + tag));
+  for (const tag of labels) tags.append(searchButton('pill tag','#' + tag));
   const rating = cell('rating');
-  if (p.rating != null) rating.append(icon('star'),ratingLabel(p.rating));
+  if (p.rating != null) rating.append(icon('star'),ratingLabel(p));
   const due = cell('date due' + (bucket === 4 ? ' late' : ''));
   if (p.dueDate) due.append(makeTime(p.dueDate,p.dueDate));
   return tr;
@@ -1381,7 +1641,7 @@ function expandCell(cell) {
                      : Math.max(left,Math.min(rect.left,right - rect.width));
   const space = types ? edge-left : right-edge;
   const link = cell.querySelector('a.link')?.getBoundingClientRect();
-  const hasEmail = Boolean(panel.querySelector('.email'));
+  const interactive = pills || Boolean(panel.querySelector('.email,[data-token]'));
   const content = panel.querySelector('.pill,.name:not(:empty),.link');
   const inset = Math.max(0,(rect.height - (content?.getBoundingClientRect().height || 0))/2);
   Object.assign(panel.style,{
@@ -1395,7 +1655,7 @@ function expandCell(cell) {
   // У нижней границы сдвигаем только слой, сохраняя всю таблицу на месте.
   const y = Math.max(top,Math.min(rect.top,bottom - panel.getBoundingClientRect().height));
   panel.style.top = y + 'px';
-  unfolded = {cell,panel,rect,link,hasEmail,pills};
+  unfolded = {cell,panel,rect,link,interactive};
 }
 rows.addEventListener('pointerover',e => {
   if (e.pointerType === 'touch' || e.buttons || e.target.closest('a.link')) return;
@@ -1407,8 +1667,8 @@ rows.addEventListener('pointerout',e => {
 });
 rows.addEventListener('pointermove',e => {
   if (!unfolded || e.buttons || e.pointerType === 'touch') return;
-  // В раскрытом слое можно нажать на любой тип, тег или адрес почты.
-  if ((unfolded.pills || unfolded.hasEmail) && unfolded.panel.contains(e.target)) return;
+  // Даём дойти до ссылок и кнопок за пределами исходной ячейки.
+  if (unfolded.interactive && unfolded.panel.contains(e.target)) return;
   const inside = r => r && e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
   if (inside(unfolded.rect) && !inside(unfolded.link)) return;
   // Раскрытый слой мог перекрыть соседнюю ячейку под указателем.
@@ -1431,20 +1691,19 @@ new ResizeObserver(() => {
 }).observe(viewport);
 
 // Только запросы, которые пользователь сохранил кнопкой «+» или Ctrl+S.
-const limitMessage = 'Достигнут лимит в ' + MAX_SAVED_QUERIES + ' запросов. Удалите один, чтобы сохранить новый.';
 function renderChips() {
   const limitReached = settings.savedQueries.length >= MAX_SAVED_QUERIES;
-  const hint = limitReached ? limitMessage : 'Сохранить запрос (Ctrl+S)';
+  const hint = limitReached ? t('searchLimit',MAX_SAVED_QUERIES) : t('saveSearch') + ' (Ctrl+S)';
   saveButton.disabled = limitReached;
   saveButton.parentElement.title = hint;
   saveButton.setAttribute('aria-description',hint);
-  if (!limitReached && $('toast').textContent === limitMessage) toast('',0);
+  if (!limitReached && currentToast?.key === 'searchLimit') toast('',0);
   const saved = settings.savedQueries.map(({query:text},i) => {
     const chip = el('span','chip saved');
     const apply = button('','',text);
     apply.dataset.apply = i;
     apply.append(icon('save'),el('span','caption',text));
-    const remove = button('x','','Удалить сохранённый запрос «' + text + '»');
+    const remove = button('x','',t('removeSearch',text));
     remove.dataset.forget = i;
     remove.append(icon('x'));
     chip.append(apply,remove);
@@ -1456,38 +1715,55 @@ function saveQuery() {
   closePopup();
   if (!query.value.trim()) return;
   if (settings.savedQueries.length >= MAX_SAVED_QUERIES) {
-    toast(limitMessage);
+    toast('searchLimit',3100,MAX_SAVED_QUERIES);
     return;
   }
-  const previous = settings.savedQueries.find(q => q.query === query.value);
-  if (previous) previous.sort = {...sort};
-  else settings.savedQueries.push({query:query.value, sort:{...sort}});
+  const entry = {query:query.value, sort:{...sort}};
+  if (exactTokens.size) entry.exact = [...exactTokens];
+  const at = settings.savedQueries.findIndex(q => q.query === query.value);
+  if (at >= 0) settings.savedQueries[at] = entry;
+  else settings.savedQueries.push(entry);
   save({prefs:{savedQueries:settings.savedQueries}});
   renderChips();
-  toast('Запрос сохранён.',1500);
+  toast('savedSearch',1500);
 }
-function setQuery(text) {
+function setQuery(text,exact) {
   closePopup();
+  exactTokens = new Set(exact);
   query.value = text;
   query.setSelectionRange(text.length,text.length);
   queryChanged(false);
   focusInput();
 }
 function addToken(token) {
-  if (readQuery(query.value).words.includes(lower(token))) return;
-  setQuery(query.value + (query.value && !/\s$/u.test(query.value) ? ' ' : '') + token);
+  const key = lower(token);
+  const present = readQuery(query.value).words.includes(key);
+  const exact = isInlineToken(key);
+  if (present && (!exact || exactTokens.has(key))) return;
+  if (exact) exactTokens.add(key);
+  const space = query.value && !/\s$/u.test(query.value) ? ' ' : '';
+  setQuery(present ? query.value : query.value + space + token,exactTokens);
+}
+function searchPreview(token) {
+  // В предпросмотре искомое слово уже есть. Выбираем его отдельно,
+  // сохраняя возможность вернуть набранный текст штатной отменой поля.
+  exactTokens = new Set([lower(token)]);
+  focusInput();
+  query.select();
+  if (query.value !== token && document.execCommand('insertText',false,token)) closePopup();
+  else setQuery(token,exactTokens);
 }
 function chipAction(b) {
   const data = b.dataset;
   if (data.apply != null) {
     const entry = settings.savedQueries[Number(data.apply)];
     applySort(entry.sort);
-    setQuery(entry.query);
+    setQuery(entry.query,entry.exact);
   } else if (data.forget != null) {
     settings.savedQueries.splice(Number(data.forget),1);
     save({prefs:{savedQueries:settings.savedQueries}});
     renderChips();
-    announce('Запрос удалён.');
+    announce(t('removedSearch'));
   }
 }
 
@@ -1598,7 +1874,7 @@ function queryChanged(complete) {
   const atBottom = viewport.scrollTop + available >= contentHeight - 3;
   refresh({follow:cursor, bottom:!cursor && atBottom, keepPosition:!atBottom});
   if (complete) suggest(query);
-  announce('Найдено ' + ids.length + ' из ' + index.size);
+  announce(t('matches',ids.length,index.size));
 }
 query.addEventListener('input',e => queryChanged(!e.isComposing));
 
@@ -1647,7 +1923,7 @@ function startEdit(id) {
   input.autocapitalize = 'off';
   input.spellcheck = false;
   input.setAttribute('autocorrect','off');
-  input.setAttribute('aria-label','Текст записи');
+  input.setAttribute('aria-label',t('editText'));
   input.setAttribute('aria-autocomplete','list');
   input.setAttribute('aria-controls','suggestions');
   input.setAttribute('aria-expanded','false');
@@ -1734,7 +2010,7 @@ function moveCursor(delta,shift) {
   reveal(cursor);
   render();
   updateEnter();
-  announce((i+1) + ' из ' + ids.length + '. ' + index.get(cursor).item.text);
+  announce((i+1) + ' ' + t('of') + ' ' + ids.length + '. ' + index.get(cursor).item.text);
 }
 function clickRow(id,event) {
   if (position(id)<0) return;
@@ -1792,9 +2068,9 @@ document.addEventListener('copy',e => {
 async function copyRows() {
   try {
     await navigator.clipboard.writeText(selectedText());
-    announce('Выделенные строки скопированы.');
+    announce(t('copied'));
   } catch {
-    toast('Не удалось скопировать строки. Проверьте доступ к буферу обмена.');
+    toast('copyFailed');
   }
 }
 function toggleDone(list) {
@@ -1825,7 +2101,7 @@ function setPinned(list,pinned) {
   }
   if (!put.length) return;
   changeRecords(put,[],{follow:cursor || put[0].id});
-  announce((pinned ? 'Закреплено ' : 'Откреплено ') + put.length);
+  announce(t(pinned ? 'addedPin' : 'removedPin',put.length));
 }
 let toRemove = [];
 function openRemoval(list) {
@@ -1833,10 +2109,7 @@ function openRemoval(list) {
   closePopup();
   toRemove = list;
   updatePinButtons(dialog,list);
-  const n = list.length;
-  const plural = n%100 >= 11 && n%100 <= 14 ? 'записей' : n%10 === 1 ? 'запись' :
-    (n%10 >= 2 && n%10 <= 4 ? 'записи' : 'записей');
-  $('question').textContent = (plural === 'запись' ? 'Выбрана ' : 'Выбрано ') + n + ' ' + plural;
+  $('question').textContent = selectionTitle(list.length);
   dialog.style.bottom = Math.max(12,innerHeight - $('entry').getBoundingClientRect().top + 9) + 'px';
   dialog.showModal();
   dialog.querySelector('[value=archive]').focus();
@@ -2127,6 +2400,7 @@ function validSettings(s) {
       s.columnWidths[column] >= columnMin[column] && s.columnWidths[column] <= columnMax)) &&
     Array.isArray(s.savedQueries) && s.savedQueries.length <= MAX_SAVED_QUERIES &&
     s.savedQueries.every(q => typeof q?.query === 'string' && ['created','rating','dueDate'].includes(q.sort?.field) &&
+      (q.exact === undefined || (Array.isArray(q.exact) && q.exact.every(isInlineToken))) &&
       ['asc','desc'].includes(q.sort.direction));
 }
 function validStamp(value) {
@@ -2139,13 +2413,20 @@ function validRecord(record) {
     Array.isArray(p?.types) && Array.isArray(p.tags) && Array.isArray(p.mentions) && Array.isArray(p.words) &&
     typeof p.done === 'boolean' && (p.done ? typeof p.doneDate === 'string' : p.doneDate === null);
 }
+class ImportError extends Error {
+  constructor(key,number) {
+    super(t(key,number));
+    this.key = key;
+    this.number = number;
+  }
+}
 function importedItems(items, replace) {
   const used = new Set();
   return items.map((record,i) => {
-    if (!validRecord(record)) throw new Error('Формат записи № ' + (i+1) + ' не поддерживается.');
+    if (!validRecord(record)) throw new ImportError('badRecord',i+1);
     if (/[\r\n]/.test(record.text) || !(validDay(record.created) || validStamp(record.created)) ||
         !validStamp(record.updated) || (record.parsed.done && !validStamp(record.parsed.doneDate))) {
-      throw new Error('Проверьте текст и даты записи № ' + (i+1) + '.');
+      throw new ImportError('badFields',i+1);
     }
     let id = record.id;
     while (used.has(id) || (!replace && index.has(id))) id = crypto.randomUUID();
@@ -2154,7 +2435,16 @@ function importedItems(items, replace) {
       created:record.created,updated:record.updated};
   });
 }
+let markupIssue = null;
+function showMarkupIssue() {
+  const {number,line,errors} = markupIssue;
+  $('error-heading').textContent = t('lineError',number);
+  $('error-reason').textContent = t('noneAdded',errors.map(formatProblem).join(' · '));
+  $('error-line').textContent = line;
+  importError.hidden = false;
+}
 function dismissImportError() {
+  markupIssue = null;
   importError.hidden = true;
   $('error-heading').textContent = '';
   $('error-line').textContent = '';
@@ -2176,10 +2466,8 @@ function textItems(lines) {
     const {parsed,errors} = parse(text,null,true);
     if (errors.length) {
       toast('',0);
-      $('error-heading').textContent = 'Ошибка разметки в строке ' + (i+1);
-      $('error-reason').textContent = 'Записи не добавлены — ' + errors.join(' · ');
-      $('error-line').textContent = line;
-      importError.hidden = false;
+      markupIssue = {number:i+1,line,errors};
+      showMarkupIssue();
       return null;
     }
     items.push(newItem(text,parsed,created,now));
@@ -2207,7 +2495,7 @@ $('file').addEventListener('change',async e => {
     const data = JSON.parse(raw);
     if (data?.version !== 1 || !validStamp(data.exportedAt) || !Array.isArray(data.items)) throw new Error();
     if (!validSettings(data.settings)) {
-      toast('Импорт отменён. Формат настроек коллекции не поддерживается.',5500);
+      toast('badSettings',5500);
       return;
     }
     const {theme,fontSize,savedQueries,columnWidths} = data.settings;
@@ -2215,8 +2503,7 @@ $('file').addEventListener('change',async e => {
     $('file-label').textContent = file.name + ' · ' + data.items.length;
     modes.hidden = false;
   } catch {
-    if (n === fileVersion) toast(asText ? 'Не удалось прочитать TXT. Сохраните файл в кодировке UTF-8.' :
-      'Не удалось открыть файл. Выберите JSON коллекции Collist версии 1.');
+    if (n === fileVersion) toast(asText ? 'badTxt' : 'badJson');
   }
 });
 $('file').addEventListener('cancel',focusInput);
@@ -2231,14 +2518,14 @@ async function importFile(data,replace = false) {
   let validated = false;
   try {
     if ((data.lines ?? data.items).length >= 2000) {
-      toast('Импорт записей…',0);
+      toast('importing',0);
       await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve,0)));
     }
     const prefs = replace ? data.settings : null;
     const put = data.lines ? textItems(data.lines) : importedItems(data.items,replace);
     if (!put) return;
     if (data.lines && !put.length) {
-      toast('В файле нет записей.');
+      toast('emptyFile');
       return;
     }
     validated = true;
@@ -2257,11 +2544,11 @@ async function importFile(data,replace = false) {
     query.value = '';
     loadIndex(put,replace);
     refresh({bottom:true});
-    toast('Импортировано записей: ' + put.length);
+    toast('imported',3100,put.length);
   } catch (error) {
     if (validated) console.error(error);
-    toast(validated ? 'Не удалось сохранить импорт. Проверьте свободное место в браузере.' :
-      'Импорт отменён. ' + error.message,5500);
+    if (error instanceof ImportError) toast(error.key,5500,error.number);
+    else toast(validated ? 'saveImportFailed' : data.lines ? 'badTxt' : 'badJson',5500);
     focusInput();
     return;
   } finally {
@@ -2305,7 +2592,7 @@ function toolbarAction(id) {
 // по исходному id, даже если сортировка уже изменила положение строк.
 document.addEventListener('pointerdown',e => {
   pointerStart = {x:e.clientX,y:e.clientY,row:e.target.closest('.item')?.dataset.id};
-  if (dialog.open || e.target.closest('#suggestions,#enter,.tools a')) return;
+  if (dialog.open || e.target.closest('#suggestions,#enter,#language,.tools a')) return;
   if (popup) closePopup();
 },true);
 document.addEventListener('mousedown',e => {
@@ -2342,9 +2629,15 @@ document.addEventListener('click',e => {
   const row = target.closest('.item'), id = row?.dataset.id;
   const b = target.closest('button');
   if (!b && importError.contains(target)) return;
-  const fromChips = chips.contains(target), fromBar = Boolean(target.closest('header'));
+  const fromChips = chips.contains(target), fromPreview = preview.contains(target), fromBar = Boolean(target.closest('header'));
   const moved = e.detail && pointerStart?.row && Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y)>4;
   if (!ready || importing) { focusInput(); return; }
+  if (b === $('language')) {
+    language = language === 'ru' ? 'en' : 'ru';
+    localize();
+    save({prefs:{language}});
+    return;
+  }
   if (editor) finishEdit(true);
   if (moved) {
     e.preventDefault();
@@ -2359,6 +2652,7 @@ document.addEventListener('click',e => {
   if (fromBar && b) toolbarAction(b.id);
   else if (b === saveButton) saveQuery();
   else if (fromChips && b) chipAction(b);
+  else if (fromPreview && b?.dataset.token) searchPreview(b.dataset.token);
   else if (row && index.has(id)) {
     if (target.closest('.tick')) return toggleDone([id]);
     if (b?.dataset.token) addToken(b.dataset.token);
@@ -2394,16 +2688,20 @@ async function start() {
     db.onversionchange = () => {
       db.close();
       ready = false;
-      toast('Хранилище обновлено. Перезагрузите страницу.',0);
+      toast('dbChanged',0);
     };
     const items = await readDatabase();
     if (!validSettings(settings) || !items.every(validRecord)) {
+      settings = defaultSettings();
+      localize();
       db.close();
       query.readOnly = true;
-      toast('Формат локальной коллекции не поддерживается. Данные не изменены.',0);
+      toast('dbUnsupported',0);
       return;
     }
-    applySettings();
+    // Состояние выполнения хранится отдельно от разбора текста.
+    for (const item of items) item.parsed = parse(item.text,item.parsed);
+    localize();
     loadIndex(items);
     ready = true;
     refresh({bottom:true});
@@ -2411,9 +2709,10 @@ async function start() {
     focusInput();
   } catch (error) {
     console.error(error);
-    toast('Браузер не открыл IndexedDB. Разрешите локальное хранение данных и перезагрузите страницу.',0);
+    toast('dbFailed',0);
   }
 }
+localize();
 start();
 })();
 </script>
