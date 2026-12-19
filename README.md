@@ -4,6 +4,8 @@ Collist, from *collection list*: a collection manager in a single file. Download
 
 Language: **English** · [Русский](README.ru.md)
 
+![Collist — English interface](screenshot-en.png)
+
 ## Philosophy
 
 A collection takes years to build and must survive a computer change, a service shutdown and a change of taste. That is why there are no accounts, servers or databases here: one HTML file, your entries live in your browser, and the "Export" button saves everything to JSON or TXT that read fine without Collist. The simpler the format, the longer it lives.
