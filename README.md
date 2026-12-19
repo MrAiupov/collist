@@ -1,87 +1,91 @@
 # Collist
 
-Collist, от *collection list*: менеджер коллекций в одном файле. Скачайте [`index.html`](index.html) и откройте в браузере. Работает офлайн, без установки и регистрации.
+Collist, from *collection list*: a collection manager in a single file. Download [`index.html`](index.html) and open it in a browser. Works offline, with no installation and no sign-up.
 
-## Философия
+Language: **English** · [Русский](README.ru.md)
 
-Коллекция собирается годами и должна пережить смену компьютера, закрытие сервиса и смену моды. Поэтому здесь нет аккаунтов, серверов и баз данных: один HTML файл, записи живут в вашем браузере, а «Экспорт» сохраняет всё в JSON или TXT, который читается без Collist. Чем проще формат, тем дольше он живёт.
+## Philosophy
 
-Collist следует философии [file over app](https://stephango.com/file-over-app) Стефа Анго (Steph Ango, один из разработчиков Obsidian): программы эфемерны, файлы остаются. Приложение когда-нибудь устареет, а ваши записи, если они в простом читаемом формате, нет.
+A collection takes years to build and should survive a computer change, a service shutdown and shifts of fashion. That is why there are no accounts, servers or databases here: one HTML file, records live in your browser, and “Export” saves everything to JSON that reads fine without Collist. The simpler the format, the longer it lives.
 
-## Формат
+Collist follows the [file over app](https://stephango.com/file-over-app) philosophy by Steph Ango (one of Obsidian's developers): apps are ephemeral, files remain. The app will someday become obsolete; your records, if they are in a simple readable format, will not.
 
-Одна запись это одна строка, достаточно названия. `!тип` ставится в начале, `#теги` где угодно, `срок:` и `рейтинг:` опциональны.
+## Format
 
-    !фильм Прибытие #фантастика рейтинг:9
-    !сериал Твин Пикс #смотрю
-    !аниме Ковбой Бибоп #посмотреть
-    !книга Дюна #фантастика рейтинг:9,5
-    !закладка Википедия https://ru.wikipedia.org
-    !финансы Билет в кино 500 ₽ #расходы
-    !задача Вернуть книгу в библиотеку срок:2027-01-15 @Алексей
+One record is one line; a title is enough. `!type` goes at the start, `#tags` anywhere, `due:` and `rating:` are optional.
 
-Типов у записи может быть несколько: напишите подряд `!книга !фильм`, и запись попадёт в оба.
+    !movie Arrival #sci-fi rating:9
+    !series Twin Peaks #watching
+    !anime Cowboy Bebop #to-watch
+    !book Dune #sci-fi rating:9,5
+    !bookmark Wikipedia https://en.wikipedia.org
+    !finance Movie ticket 500 ₽ #expenses
+    !task Return the library book due:2027-01-15 @Alex
 
-Упоминания: `@Алексей` слегка выделяется в тексте и ищется поиском как обычное слово. Упоминанием считается собачка, перед которой пробел или начало строки, поэтому `mail@yandex.ru` остаётся почтой. Почтовые адреса кликабельны: клик открывает почтовый клиент. При вводе после `@` Collist подсказывает имена уже существующих упоминаний: выберите стрелками и вставьте по Enter.
+A record can have several types at once: write `!book !movie` in a row, and the record lands in both.
 
-Так ведутся фильмы, сериалы, аниме, книги, музыка, закладки, траты, задачи и любые другие списки: одна база вместо десяти приложений.
+Mentions: `@Alex` is slightly highlighted in the text and found by search as a plain word. A mention is an @ preceded by a space or the start of the line, so `mail@yandex.ru` stays an email. Mentions are clickable, like tags and types: a click puts @Alex into the search box and shows every record with this mention. Email addresses are clickable too: a click opens your mail client. While typing after `@`, Collist suggests names of already existing mentions: pick with the arrows, insert with Enter.
 
-## Столбцы и строки
+Movies, series, anime, books, music, pictures, bookmarks, expenses, tasks and any other lists are kept this way: one base instead of ten apps.
 
-Слева направо: Дата, Чекбокс, Название, Теги, Рейтинг, Срок. Дата показывает, когда запись создана, и приглушена, чтобы не отвлекать от содержимого.
+## Columns and rows
 
-Типы стоят вплотную перед названием, а названия всех строк начинаются на одной вертикали, даже если у записи типов нет.
+Left to right: Date, Checkbox, Title, Tags, Rating, Due. Date shows when the record was created and is dimmed so it does not distract from the content.
 
-Теги выстраиваются в одну строку справа налево: первый тег у правого края, не поместившиеся обрезаются слева. Наведите мышь на теги или название, и поверх строки раскроется слой с полным содержимым: все теги и всё название целиком.
+Types sit right before the title, and the titles of all rows start on the same vertical line, even when a record has no types.
 
-Ширину столбцов Название и Теги можно менять перетаскиванием границы между заголовками, выбранная ширина запоминается. Столбцы Дата, Чекбокс, Рейтинг и Срок остаются минимальной ширины.
+Tags line up in one row right to left: the first tag at the right edge, those that do not fit are cut off on the left. Hover the mouse over the tags or the title, and a layer opens above the row with the full content: all tags and the whole title.
 
-Закреплённая запись стоит внизу списка, у поисковой строки, при любой сортировке.
+The width of the Title and Tags columns can be changed by dragging the border between the headers; the chosen width is remembered. The Date, Checkbox, Rating and Due columns stay at minimal width.
 
-## Поиск и порядок
+A pinned record sits at the bottom of the list, next to the search box, under any sorting.
 
-Пока вы печатаете, Collist ищет по словам, тегам, типам и упоминаниям. Запрос `#фантастика рейтинг:>=9` найдёт «Прибытие» и «Дюну», `срок:<2027` покажет всё просроченное, `@Алексей` соберёт записи с этим упоминанием.
+## Search and order
 
-По умолчанию записи стоят по дате создания: новые внизу, у поисковой строки. Сортировка по сроку или рейтингу ставит записи со значением внизу, а записи без значения держит выше; направление сортировки меняет порядок только среди тех, у кого значение есть.
+As you type, Collist searches across words, tags, types and mentions. The query `#sci-fi rating:>=9` finds “Arrival” and “Dune”, `due:<2027` shows everything overdue, `@Alex` gathers records with this mention.
 
-Выделенную строку `Ctrl+C` копирует целиком: дата создания и текст записи.
+By default, records are ordered by creation date: the newest at the bottom, by the search box. Sorting by due date or rating puts records with a value at the bottom and keeps records without a value above; the sort direction changes the order only among the records that have a value.
 
-Кнопкой `+` над поиском запрос можно сохранить, например `#смотрю`, вместе с сортировкой: выбрав сохранённый запрос, вы вернётесь и к поиску, и к его сортировке. Всего до 5 сохранённых запросов, убрать ненужный можно крестиком на нём.
+A selected line is copied whole with `Ctrl+C`: the creation date and the record text.
 
-## Задачи и архив
+With the `+` button above the search, a query can be saved, for example `#watching`, together with its sorting: picking a saved query brings back both the search and its sorting. Up to 5 saved queries; remove an unneeded one with the cross on it.
 
-Выполненную задачу отметьте галочкой, запись запомнит дату выполнения. Выделите записи и нажмите `Del`: откроется окно, где кнопки выбираются стрелками влево и вправо и подтверждаются Enter, например «В архив». Вернуть запись можно, убрав `#архив`. Двойной клик открывает запись для правки.
+## Tasks and archive
 
-## Данные
+Mark a done task with the checkbox; the record remembers the completion date. Select records and press `Del`: a dialog opens where the buttons are chosen with the left and right arrows and confirmed with Enter, for example “Archive”. Bring a record back by removing `#archive`. A double click opens the record for editing.
 
-Всё хранится в вашем браузере, поэтому делайте резервные копии. «Экспорт» работает в двух форматах: JSON и TXT.
+## Data
 
-JSON — полная копия коллекции: все записи со всеми свойствами, включая даты, закрепление и галочки выполнения. «Импорт» восстанавливает всё целиком или добавляет только записи.
+Everything is stored in your browser, so make backup copies. “Export” works in two formats: JSON and TXT.
 
-TXT — то, что читается человеком как есть, и удобный путь для массового ввода: напишите записи руками в обычном txt файле, по одной на строку, соблюдая разметку, и импортируйте. Collist проверит каждую строку по тем же правилам, что и ручной ввод: если хотя бы в одной ошибка разметки, импорт отклонится целиком с указанием номера строки, так что мусор в коллекцию не попадёт. Дата создания в начале строки распознаётся и в текст записи не попадает. Экспорт в txt выводит записи ровно так, как их копирует `Ctrl+C`.
+JSON — a full copy of the collection: all records with all their properties, including dates, pinning and completion checkmarks. “Import” restores everything as a whole or adds records only.
 
-### Разметка txt: элементы строки
+TXT — what a human reads as is, and a convenient path for bulk entry: type records by hand in a plain txt file, one per line, keep to the markup, and import. Collist checks every line by the same rules as manual entry: if even one line has a markup error, the import is rejected entirely with the line number shown, so no junk gets into the collection. A creation date at the start of a line is recognized and does not get into the record text. TXT export outputs records exactly the way `Ctrl+C` copies them.
 
-    2026-12-19 15:30:07 !фильм Прибытие #фантастика рейтинг:9 срок:2027-01-15 @Алексей
+The markup understands both languages regardless of the interface language: `!книга` and `!book`, `#тег` and `#tag`, `рейтинг:9` and `rating:9`, `срок:2027-01-15` and `due:2027-01-15` all work.
 
-Слева направо, хотя обязательна только середина:
+### TXT markup: parts of a line
 
-- **Дата и время создания** — в начале строки, `ГГГГ-ММ-ДД ЧЧ:ММ:СС` или просто `ГГГГ-ММ-ДД`. Необязательно: без неё датой создания станет момент импорта. Дата, как и у вставки по `Ctrl+V`, отделяется от остального пробелом.
-- **Типы** — `!тип` в начале записи, один или несколько подряд: `!книга !фильм`. Пустого типа не бывает: `!` это просто восклицательный знак.
-- **Название** — обязательная часть, всё, что после типов.
-- **Теги** — `#тег` в любом месте строки, сколько угодно. Пустой тег `#` это просто знак решётки.
-- **Рейтинг** — `рейтинг:число`, дробная часть обязательно через запятую: `рейтинг:9`, `рейтинг:9,5`. Не число — `рейтинг:хорошее` — ОШИБКА!
-- **Срок** — `срок:ГГГГ-ММ-ДД`, например `срок:2027-01-15`. Не дата — `срок:завтра` — ОШИБКА!
-- **Упоминание** — `@имя`: собачка, перед которой пробел или начало строки, после неё буквы, цифры, минимум один символ.
+    2026-12-19 15:30:07 !movie Arrival #sci-fi rating:9 due:2027-01-15 @Alex
 
-Пустые строки пропускаются. Пара тонкостей, чтобы не удивляться: `mail@yandex.ru` в тексте это почта, а не упоминание, и ошибкой не считается; строка, случайно начинающаяся с валидной даты, будет понята как дата создания — начните такую запись с типа или слова, если это не то, что вы хотели.
+Left to right, though only the middle is required:
 
-Пример файла целиком:
+- **Creation date and time** — at the start of the line, `YYYY-MM-DD HH:MM:SS` or just `YYYY-MM-DD`. Optional: without it, the import moment becomes the creation date. As with `Ctrl+V` paste, the date is separated from the rest by a space.
+- **Types** — `!type` at the start of a record, one or several in a row: `!book !movie`. There is no empty type: `!` with no word after it is an error.
+- **Title** — the required part, everything after the types.
+- **Tags** — `#tag` anywhere in the line, as many as you like. An empty tag, `#` with no word, is an error.
+- **Rating** — `rating:number`, the decimal part after a comma: `rating:9`, `rating:9,5`. Not a number — `rating:good` — is an error.
+- **Due** — `due:YYYY-MM-DD`, for example `due:2027-01-15`. Not a date — `due:tomorrow` — is an error.
+- **Mention** — `@name`: an @ preceded by a space or the start of the line, after it letters or digits, at least one symbol.
 
-    2026-12-19 15:30:07 !фильм Прибытие #фантастика рейтинг:9
-    !книга Мастер и Маргарита #прочитано рейтинг:10
-    2026-12-01 !задача Позвонить @Алексею срок:2027-01-05
-    !закладка Википедия https://ru.wikipedia.org
-    !финансы Билет в кино 500 ₽ #расходы
+Blank lines are skipped. A couple of subtleties, so that nothing surprises you: `mail@yandex.ru` in the text is an email, not a mention, and not an error; a line that accidentally starts with a valid date will be read as a creation date — start such a record with a type or a word if that is not what you meant.
 
-[MIT](LICENSE) · Спасибо GPT Astra · [t.me/MrAiupov](https://t.me/MrAiupov)
+A full file example:
+
+    2026-12-19 15:30:07 !movie Arrival #sci-fi rating:9
+    !book The Master and Margarita #read rating:10
+    2026-12-01 !task Call @Alex due:2027-01-05
+    !bookmark Wikipedia https://en.wikipedia.org
+    !finance Movie ticket 500 ₽ #expenses
+
+[MIT](LICENSE) · Thanks GPT Astra · [t.me/MrAiupov](https://t.me/MrAiupov)
