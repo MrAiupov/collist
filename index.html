@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru" data-theme="light">
+<html data-launch lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ef2IxvTc9b9bI2vbh7BHk+BJGbjvzkXaJVwrp1rcDac=' 'sha256-+g54TAXxuDf5mv7J6qaN83EHNN9ApzrIWBq/dNhSiGc='; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; object-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ef2IxvTc9b9bI2vbh7BHk+BJGbjvzkXaJVwrp1rcDac=' 'sha256-/bQ3ajux0HOhPQqUilEj0tcLN7k1Frn9GBN9suvNBBk='; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; object-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
@@ -416,10 +416,8 @@ html[data-locked] body > :not(#screen-lock) { visibility:hidden !important }
 .ink-error {color:var(--danger);text-decoration:underline dotted;text-underline-offset:.15em}
 .edit-cell .ink::after {display:none}
 #add-attachment {margin-block:-3px}
-#query-attach,#query-staged {flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:31px;height:31px;gap:4px;padding-inline:5px;border-radius:7px;color:var(--quiet)}
-#query-attach:hover,#query-staged {background:var(--tint);color:var(--accent)}
-#query-staged svg+svg {width:13px;height:13px}
-#query-staged:hover {background:var(--rose);color:var(--danger)}
+#query-attach {flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:31px;height:31px;gap:4px;padding-inline:5px;border-radius:7px;color:var(--quiet)}
+#query-attach:hover {background:var(--tint);color:var(--accent)}
 #chips .save-slot {margin:0;position:sticky;right:0;border-radius:8px;background:var(--canvas);z-index:1}
 #chips #save-query {height:30px}
 #chips .chip {max-width:min(360px,calc(100% - 44px))}
@@ -431,7 +429,7 @@ html[data-locked] body > :not(#screen-lock) { visibility:hidden !important }
   .writing #edit,.writing #query {color:CanvasText}
 }
 @media (max-width:510px) {
-  #query-attach,#query-staged {padding-inline:3px;min-width:26px}
+  #query-attach {padding-inline:3px;min-width:26px}
   .entry:has(.selection-actions:not([hidden])) {gap:3px;padding-inline:6px}
 }
 
@@ -539,9 +537,14 @@ body[data-section] #sorts {padding-right:0;border-right:0}
 #help-body {margin:0;font-size:14px}
 #help-body dt {margin:14px 0 4px;color:var(--quiet)}
 #help-body dd {margin:0;white-space:pre-wrap;font-size:14px;color:var(--accent);font-weight:500}
-#palette {display:flex;align-items:center;justify-content:space-between;padding:8px 11px 6px}
-#settings-menu #palette button {display:block;width:23px;min-width:0;height:23px;min-height:0;border-radius:50%;padding:0;background:var(--color);border:3px solid var(--raised)}
-#palette button:is([aria-pressed=true],:hover) {outline:1.5px solid var(--color)}
+.color-picker {display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 11px 6px}
+.color-picker button,.space-icons,.space-glyph {--tone:var(--tone-day,var(--accent))}
+[data-theme=dark] :is(.color-picker button,.space-icons,.space-glyph) {--tone:var(--tone-night,var(--accent))}
+:is(#settings-menu,#spaces) .color-picker button {display:block;width:23px;min-width:0;height:23px;min-height:0;border-radius:50%;padding:0;background:var(--tone);border:3px solid var(--raised)}
+.color-picker button:is([aria-pressed=true],:hover,:focus-visible) {outline:1.5px solid var(--tone)}
+.color-picker button:focus-visible {outline-offset:3px}
+.icon-color-field {display:flex;flex-direction:column;gap:3px}
+#space-colors {padding:5px 4px;max-width:100%}
 #settings-menu .menu-line {display:flex;justify-content:space-between;padding:8px 12px 0;color:var(--quiet);font-size:12px}
 #erase-scope {width:100%;background:var(--raised);border:1px solid var(--outline);border-radius:7px;color:var(--text);padding:8px;font:inherit}
 @media (max-width:780px) {
@@ -701,7 +704,6 @@ body:not([data-section]) footer {padding-bottom:calc(20px + env(safe-area-inset-
 .item.archive .name .pill {background:var(--chip)}
 .item.archive .name .box {background:transparent;color:var(--text);border-color:var(--archived)}
 .item.archive.pinned::before {background:var(--archived)}
-.item.archive .attachment {color:var(--quiet)}
 .item.archive .name .archive-badge {
   font-size:.75em;color:var(--quiet);border:1px solid var(--outline);padding:.05em .48em;
   border-radius:5px;line-height:1.3;vertical-align:.06em;white-space:nowrap;letter-spacing:.01em
@@ -743,6 +745,114 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
   padding-inline-end:clamp(4px,calc(100% - var(--task-width,100%) + 8px),13px)
 }
 .item:not(.editing) :is(.attachment,.meta) {align-self:center}
+
+/* Space picker, per-space controls and file editor */
+html[data-launch] body > :not(#spaces,#vault-gate) {visibility:hidden!important}
+html[data-launch] #spaces::backdrop {background:var(--band)}
+#spaces {width:min(434px,calc(100vw - 24px));padding:23px 25px 24px}
+#spaces .panel-head {margin:0 0 20px}
+.launch-brand,#current-space,.identity,.space-row,.space-icons {display:flex;align-items:center;gap:8px;min-width:0}
+.launch-brand {font-size:19px;font-weight:690;letter-spacing:-.65px}
+.launch-brand svg {height:29px;width:29px;stroke:none;flex:none}
+#space-lang,#spaces-close {margin-left:auto;color:var(--quiet);padding:4px 8px;min-height:30px}
+#space-lang {font-size:12px;border:1px solid var(--edge)}
+#space-heading {font-size:18px;margin:0 0 14px;letter-spacing:-.3px}
+#spaces .note {font-size:13px;line-height:1.55}
+#spaces .major {min-height:39px}
+#space-message,#text-error,#part-error {margin-top:12px;line-height:1.45;font-size:13px}
+#space-message:not(.danger) {color:var(--quiet)}
+#space-step .folder-name strong,.identity strong,#current-space span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#space-step>.identity strong {white-space:normal;overflow-wrap:anywhere}
+#current-space {font-size:13px;font-weight:500;max-width:clamp(74px,12vw,180px);letter-spacing:normal;color:var(--quiet);border-radius:8px;padding:5px 7px}
+#current-space:hover {background:var(--chip);color:var(--accent)}
+#current-space svg,.identity svg,.space-icons svg {width:19px;height:19px;flex:none;stroke-width:1.65}
+.identity {flex:1}
+.identity strong {font-weight:550;font-size:14px}
+.space-row {border-bottom:1px solid var(--line);min-height:44px;gap:3px}
+.space-row:last-child {border-bottom:0}
+.space-row.current {color:var(--accent)}
+.space-glyph {color:var(--tone)}
+.space-row small,#part-count {font-size:12px;color:var(--quiet);white-space:nowrap}
+.space-row button {padding:5px 7px;min-width:30px;flex:none}
+.space-row .space-open,.space-row .part-preview {flex:1;min-width:0;justify-content:flex-start;gap:9px}
+.space-row .forget {font-size:12px;color:var(--quiet);padding:6px;max-width:40%}
+.space-row .forget:hover:not(:disabled) {color:var(--danger);background:var(--rose)}
+.space-row .shift {font-size:18px;color:var(--quiet)}
+.space-row .shift:disabled {opacity:.25}
+.space-icons {flex-wrap:wrap;gap:4px}
+.space-icons button {flex:1;min-width:29px;padding:4px;min-height:32px;color:var(--quiet)}
+#spaces .space-icons button[aria-pressed=true] {background:color-mix(in srgb,var(--tone) 10%,var(--raised));box-shadow:inset 0 0 0 1px var(--tone);color:var(--tone)}
+.checkline {font-size:14px;align-items:flex-start}
+.checkline input {flex:none}
+.delete-warning {display:grid;gap:8px;background:var(--rose);color:var(--danger);padding:12px;border-radius:8px;font-size:13px}
+#spaces .danger:hover {color:var(--danger);background:var(--rose)}
+#lock-picker {color:var(--quiet);font-size:14px;padding-block:6px}
+#lock-title {overflow-wrap:anywhere}
+.name button.attachment {display:inline-block;width:auto;height:auto;white-space:nowrap;opacity:1;letter-spacing:.01em;
+ font-size:.8em;font-weight:550;line-height:1.35;padding:0 5px 1px;border-radius:5px;background:var(--chip);color:var(--accent);vertical-align:.05em;margin:0}
+.name button.attachment:hover {color:var(--accent);background:var(--tint);text-decoration:none}
+#clear-search,#query-attach,#add-attachment {flex:none;min-width:26px;width:auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:3px;height:30px;border-radius:6px;color:var(--quiet);font-size:13px}
+#clear-search svg {width:16px;height:16px}
+#clear-search:hover,#query-attach.filled {color:var(--accent);background:var(--tint)}
+#parts {max-height:42dvh;overflow:auto;margin-block:12px}
+#parts:empty,#part-error:empty {display:none}
+#file-manager .pair:last-child,#draft-note {margin-top:14px}
+#file-manager #new-text {max-width:70px;font-weight:600}
+.part-preview strong {border-radius:5px;min-width:40px;padding:3px 6px;background:var(--chip);overflow:hidden;text-overflow:ellipsis}
+.part-preview span {font-weight:400;font-size:12px;color:var(--quiet)}
+/* Both TXT windows share their frame, editor and resize handles. */
+:is(#new-note,#viewer).txt-dialog {
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;border-radius:15px;
+  width:min(640px,95vw);height:calc(min(380px,50dvh) + 140px);
+  max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+  min-width:min(300px,100vw - 24px);min-height:min(230px,100dvh - 24px);
+  padding:18px clamp(13px,3vw,22px);overflow:auto;
+}
+:is(#new-note,#viewer).txt-dialog::backdrop {background:rgb(10 22 28 / .28)}
+.txt-dialog :is(#note-form,.viewer-body) {display:flex;flex-direction:column;align-items:stretch;gap:14px;height:100%;min-width:0;padding:0}
+.txt-dialog .pair {flex:none;align-items:center}
+.txt-dialog .pair:first-child {min-height:38px}
+.txt-dialog .pair:last-child {min-height:36px}
+.txt-dialog #media {display:flex;align-items:stretch;width:100%;max-width:none;flex:1;min-height:68px;padding:0;margin:0}
+.txt-dialog #view-info {line-height:1.4}
+.txt-dialog #view-download {padding:8px 11px;background:transparent;color:var(--quiet);box-shadow:none}
+.txt-dialog #view-download:hover {color:var(--accent);background:var(--hover)}
+#viewer.txt-dialog .pair:last-child {justify-content:space-between}
+#viewer.txt-dialog #text-error {margin:0}
+.txt-dialog :is(.text-pad,#media pre) {
+  flex:1;width:100%;min-width:0;min-height:68px;max-height:none;resize:none;overflow:auto;
+  margin:0;padding:13px;font:inherit;font-size:16px;line-height:1.55;text-align:start;
+  color:var(--text);background:var(--canvas);border-radius:8px;border:1px solid var(--outline);
+  white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;
+}
+.txt-dialog .text-pad:focus {border-color:var(--ring);outline:3px solid var(--focus-halo)}
+.txt-edge {display:none}
+.txt-dialog .txt-edge {display:block;position:absolute;touch-action:none;user-select:none}
+.txt-edge[data-edge=n],.txt-edge[data-edge=s] {left:12px;right:12px;height:8px;cursor:ns-resize}
+.txt-edge[data-edge=w],.txt-edge[data-edge=e] {top:12px;bottom:12px;width:8px;cursor:ew-resize}
+.txt-edge[data-edge=nw],.txt-edge[data-edge=se] {width:15px;height:15px;cursor:nwse-resize}
+.txt-edge[data-edge=ne],.txt-edge[data-edge=sw] {width:15px;height:15px;cursor:nesw-resize}
+.txt-edge[data-edge^=n] {top:0}
+.txt-edge[data-edge^=s] {bottom:0}
+.txt-edge[data-edge$=w] {left:0}
+.txt-edge[data-edge$=e] {right:0}
+.txt-edge[data-edge=se]::after {content:"";position:absolute;inset:0 6px 6px 0;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--outline) 3px 4px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+#viewer #text-error {color:var(--danger)}
+#viewer .pair:last-child {justify-content:flex-end}
+@media(max-width:1450px) {#current-space {max-width:108px}}
+@media(max-width:780px) {
+  #current-space {max-width:86px;padding-inline:3px}
+  .entry {gap:4px}
+}
+@media(max-width:600px) {
+  #current-space span {display:none}
+  #spaces {padding:17px}
+  .space-icons button {min-width:37px}
+}
+@media(max-width:480px) {
+  .entry:has(#selection-actions:not([hidden])) {flex-wrap:wrap;height:auto;row-gap:5px;padding-block:5px 8px}
+  .entry #selection-actions {order:-1;flex:0 0 100%;justify-content:space-evenly;padding:0;border:0;border-bottom:1px solid var(--edge)}
+}
 
 </style>
 </head>
@@ -792,6 +902,7 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
           <circle cx="14" cy="18" r="3.85" fill="#52a397"/>
         </svg>Collist
       </button>
+    <button id="current-space" type="button" data-label="switchSpace" data-hint="switchSpace"></button>
     </h1>
     <div class="summary" id="statistics">
       <span class="found"><span data-i18n="found"></span> <b id="found">0</b> <span data-i18n="of"></span> <b id="total">0</b></span>
@@ -817,7 +928,7 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
         <button id="settings-btn" popovertarget="settings-menu" aria-haspopup="true" data-label="settings" data-hint="settings"><svg aria-hidden="true"><use href="#i-gear"/></svg><span class="alert-dot" id="conflict-alert" hidden aria-hidden="true"></span></button>
       </div>
       <input type="file" id="file" accept=".json,.txt,.zip,.age,application/json,text/plain,application/zip,application/octet-stream" hidden data-label="file">
-      <input type="file" id="attachment-input" hidden data-label="attach">
+      <input type="file" id="attachment-input" hidden multiple data-label="attach">
     </div>
   </div>
   <div id="settings-menu" class="fly" popover="auto">
@@ -847,16 +958,17 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
       <button id="setup-pin"><svg><use href="#i-lock"/></svg><span data-i18n="pinSetup"></span></button>
       <button type="button" data-shortcut="lock"><svg aria-hidden="true"><use href="#i-pin"/></svg></button>
     </div>
+    <button id="setup-spaces"><svg><use href="#i-folder"/></svg><span data-i18n="spaces"></span></button>
     <button id="setup-vault"><svg><use href="#i-shield"/></svg><span data-i18n="localDB"></span><small id="vault-status"></small></button>
     <hr>
     <button id="theme" aria-pressed="false"><svg><use href="#i-moon"/></svg><span data-i18n="darkTheme"></span><i class="toggle"></i></button>
     <button id="font"><svg><use href="#i-font"/></svg><span data-i18n="fontLabel"></span><small id="size">16</small></button>
     <button id="language"><svg><use href="#i-globe"/></svg><span data-i18n="languageLabel"></span><small id="current-language"></small></button>
     <div class="menu-line"><span data-i18n="accentLabel"></span></div>
-    <div id="palette" role="group" data-label="accentLabel"></div>
+    <div id="palette" class="color-picker" role="group" data-label="accentLabel"></div>
     <hr>
     <a class="donation" href="https://messenger.sbrf.ru/sl/paW4Lya33dla5x35m" target="_blank" rel="noopener noreferrer"><svg><use href="#i-heart"/></svg><span data-i18n="donate"></span></a>
-    <a href="https://github.com/MrAiupov/collist" target="_blank" rel="noopener noreferrer"><svg><use href="#i-ext"/></svg>GitHub<small>Collist 0.9.5</small></a>
+    <a href="https://github.com/MrAiupov/collist" target="_blank" rel="noopener noreferrer"><svg><use href="#i-ext"/></svg>GitHub<small>Collist 0.9.7</small></a>
   </div>
 
   <div class="import-modes" id="modes" hidden>
@@ -900,9 +1012,6 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
       <div class="writing"><div class="ink" id="query-ink" aria-hidden="true"></div>
         <input id="query" name="query" type="text" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="enter">
       </div>
-      <button type="button" class="help-button" data-hint="searchHelp" data-label="searchHelp">?</button>
-      <button type="button" id="query-attach" data-hint="attach" data-label="attach" hidden><svg aria-hidden="true"><use href="#i-clip"/></svg></button>
-      <button type="button" id="query-staged" data-hint="removeDraft" data-label="removeDraft" hidden><svg aria-hidden="true"><use href="#i-clip"/></svg><svg aria-hidden="true"><use href="#i-x"/></svg></button>
       <div class="selection-actions" id="selection-actions" role="group" data-label="selection" hidden>
         <button id="delete-selected" type="button" value="delete" data-label="delete" data-hint="deleteHint">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m-10 0 1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/></svg>
@@ -926,6 +1035,9 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
           <svg aria-hidden="true"><use href="#i-x"/></svg><span data-i18n="cancel"></span>
         </button>
       </div>
+      <button type="button" id="clear-search" data-hint="clearSearch" data-label="clearSearch" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <button type="button" class="help-button" data-hint="searchHelp" data-label="searchHelp">?</button>
+      <button type="button" id="query-attach" data-hint="attach" data-label="attach"><svg aria-hidden="true"><use href="#i-clip"/></svg><span></span></button>
       <button id="enter" type="submit"><span>Enter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v8a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/></svg></button>
     </form>
   </search>
@@ -970,7 +1082,6 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
       <div class="note" id="last-sync" role="status"></div>
       <div class="pair">
         <button id="run-sync" class="major" data-i18n="syncNow"></button>
-        <button id="disconnect" class="subtle" data-i18n="pauseSync"></button>
       </div>
       <div class="schedule">
         <label class="inline"><span data-i18n="autoSync"></span><select id="auto-interval"><option value="0" data-i18n="syncEvery0"></option><option value="15" data-i18n="syncEvery15"></option><option value="30" data-i18n="syncEvery30"></option><option value="60" data-i18n="syncEvery60"></option><option value="1440" data-i18n="syncEvery1440"></option></select></label>
@@ -978,22 +1089,9 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
         <p data-i18n="autoHelp" class="note"></p>
       </div>
     </div>
-    <div id="pick-folder">
-      <p class="note" id="folder-help"></p>
-      <button id="choose" class="outline"><svg aria-hidden="true"><use href="#i-folder"/></svg><span id="choose-text"></span></button>
-    </div>
-    <form id="link-form" hidden>
-      <div class="folder-name"><svg aria-hidden="true"><use href="#i-folder"/></svg><strong id="chosen"></strong></div>
-      <p class="note" id="link-explain"></p>
-      <label id="sync-secret"><span data-i18n="password"></span><input id="sync-password" type="password" autocomplete="off"></label>
-      <div class="pair">
-        <button type="button" class="subtle" id="pick-cancel" data-i18n="cancel"></button>
-        <button class="major" id="connect" data-i18n="connect"></button>
-      </div>
-    </form>
   </section>
   <form id="pin-pane" hidden>
-    <p class="note" data-i18n="pinNotice"></p>
+    <p class="note" data-i18n="localPinNote"></p>
     <label id="old-pin-wrap"><span data-i18n="currentPin"></span><input id="old-pin" type="password" autocomplete="off"></label>
     <label><span id="pin-label"></span><input type="password" id="new-pin" autocomplete="new-password" spellcheck="false"></label>
     <label id="pin-again"><span data-i18n="repeatPin"></span><input id="pin-confirm" type="password" autocomplete="new-password"></label>
@@ -1023,20 +1121,6 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
     <button id="vault-apply" class="major"></button>
     <div class="pair"><progress id="vault-progress" hidden></progress><span id="vault-count"></span></div>
   </form>
-  <button id="erase-local" class="danger" hidden data-i18n="eraseLocal"></button>
-  <form id="erase-form" hidden>
-    <label><span data-i18n="eraseScope"></span>
-      <select id="erase-scope">
-        <option value="browser" data-i18n="eraseBrowser"></option>
-        <option value="folder" data-i18n="eraseFolder"></option>
-        <option value="both" data-i18n="eraseBoth"></option>
-      </select>
-    </label>
-    <p class="note" data-i18n="eraseWarn"></p>
-    <label id="erase-auth"><span data-i18n="vaultPassword"></span><input id="erase-password" type="password" autocomplete="off"></label>
-    <label class="inline"><input id="erase-yes" type="checkbox"><span data-i18n="eraseYes"></span></label>
-    <button id="erase-final" class="outline danger" disabled data-i18n="eraseLocal"></button>
-  </form>
   <div id="panel-message" role="alert" hidden></div>
 </dialog>
 <dialog id="screen-lock" aria-labelledby="lock-title" closedby="none">
@@ -1048,6 +1132,7 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
     <div id="unlock-hint"></div>
     <button class="major" id="unlock" data-i18n="unlock"></button>
     <div id="unlock-message" role="alert"></div>
+    <button type="button" id="lock-picker" data-i18n="switchSpace"></button>
   </form>
 </dialog>
 <dialog id="vault-gate" class="panel" closedby="none" aria-labelledby="gate-title">
@@ -1056,12 +1141,37 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
     <label><span data-i18n="vaultPassword"></span><input type="password" autocomplete="off" id="gate-secret" required></label>
     <button class="major" id="gate-submit" data-i18n="unlock"></button>
     <div class="danger" role="alert" id="gate-error"></div>
+    <button type="button" id="gate-cancel" data-i18n="stepBack"></button>
+  </form>
+</dialog>
+<dialog id="spaces" class="panel" aria-labelledby="space-heading">
+  <div class="panel-head"><div class="launch-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#brand-mark"/></svg>Collist</div>
+    <button id="space-lang" data-hint="language"></button><button id="spaces-close" data-hint="close" data-label="close"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <h1 id="space-heading"></h1>
+  <form id="space-step" autocomplete="off"></form>
+  <div id="space-message" class="danger" role="alert" hidden></div>
+</dialog>
+<dialog id="file-manager" class="panel" aria-labelledby="manager-title">
+  <div class="panel-head"><h1 id="manager-title" data-i18n="attach"></h1><span id="part-count"></span></div>
+  <div class="pair"><button class="outline" id="pick-parts" data-i18n="pickParts"></button><button class="outline" id="new-text" data-hint="addTxt">txt</button></div>
+  <div id="parts"></div>
+  <p class="note" id="draft-note" data-i18n="draftNote"></p>
+  <div id="part-error" role="alert" class="danger"></div>
+  <div class="pair"><button id="cancel-parts" data-i18n="cancel"></button><button id="apply-parts" class="major" data-i18n="saveParts"></button></div>
+</dialog>
+<dialog class="panel txt-dialog" id="new-note" aria-labelledby="note-title">
+  <form id="note-form">
+    <div class="pair"><h1 id="note-title" data-i18n="addTxt"></h1><span class="note" data-i18n="txtNote"></span></div>
+    <textarea id="note-input" class="text-pad" data-label="editTxt" spellcheck="false" autofocus></textarea>
+    <div class="danger" id="note-error" role="alert" hidden></div>
+    <div class="pair"><button type="button" id="cancel-text" data-i18n="cancel"></button><button class="major" id="add-text" data-i18n="addPart"></button></div>
   </form>
 </dialog>
 <div id="attachment-menu" popover="manual" class="fly">
   <div class="fly-header"><div id="object-info"></div><button type="button" class="window-close" id="attachment-close" data-label="close" data-hint="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <button id="object-download"><svg><use href="#i-download"/></svg><span data-i18n="download"></span></button>
-  <button id="object-replace"><svg><use href="#i-sync"/></svg><span data-i18n="replaceObject"></span></button>
+  <button id="object-replace"><svg><use href="#i-sync"/></svg><span data-i18n="manage"></span></button>
   <button id="object-remove" class="danger"><svg><use href="#i-trash"/></svg><span data-i18n="removeObject"></span></button>
 </div>
 <dialog id="viewer" aria-labelledby="view-info">
@@ -1074,7 +1184,8 @@ dialog .dialog-heading .window-close,dialog .panel-head .window-close {margin-ri
       <button type="button" class="window-close" id="view-close" data-label="close" data-hint="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div id="media"></div>
-    <button class="major" id="view-download" data-i18n="download"></button>
+    <div id="text-error" role="alert" hidden></div>
+    <div class="pair"><button class="major" id="view-download" data-i18n="download"></button><button class="major" id="save-text" data-i18n="saveChanges" hidden></button></div>
   </div>
 </dialog>
 <aside id="mini-player" data-size="s" hidden data-label="miniPlayer">
@@ -1326,6 +1437,9 @@ const root = document.documentElement;
 const viewport = $('viewport'), rows = $('rows'), head = $('sorts');
 const query = $('query'), chips = $('chips'), suggestions = $('suggestions');
 const saveButton = $('save-query'), MAX_SAVED_QUERIES = 10;
+const MAX_FILES=10, MAX_SPACES=10;
+const SPACE_FORMAT='Collist/4';
+let activeSpace=null,tabs=null;
 const selectionActions = $('selection-actions');
 const dialog = $('remove'), lasso = $('lasso'), modes = $('modes');
 const importError = $('import-error');
@@ -1349,6 +1463,63 @@ let today = localDay();
 // Язык хранится в браузере отдельно от настроек, которые входят в JSON.
 let language = 'ru';
 const messages = {
+  spaces: ["Пространства", "Spaces"],
+  switchSpace: ["Сменить пространство", "Switch space"],
+  newSpace: ["Создать пространство", "Create space"],
+  addSpace: ["Добавить пространство", "Add space"],
+  spaceIntro: ["Выберите пустую папку для нового пространства или откройте папку с данными Collist.", "Choose an empty folder for a new space or open a folder with Collist data."],
+  folderUnsupported: ["Для работы с папками откройте этот HTML в Chrome или Edge на компьютере.", "Open this HTML in desktop Chrome or Edge to use folders."],
+  badFolder: ["Папка не распознана, повреждена или несовместима. Выберите пустую папку или папку Collist 0.9.7.", "Unrecognized, damaged or incompatible folder. Choose an empty folder or a Collist 0.9.7 folder."],
+  folderInvalid: ["Папка повреждена, несовместима или принадлежит другому пространству.", "The folder is damaged, incompatible or belongs to a different space."],
+  duplicateSpace: ["Это пространство уже есть в списке.", "This space is already on the list."],
+  spaceLimit: ["Подключено максимум пространств ({0}).", "You have reached the limit of {0} spaces."],
+  spaceName: ["Название пространства", "Space name"],
+  spaceIcon: ["Значок", "Icon"],
+  spaceColor: ["Цвет значка", "Icon color"],
+  spaceOrder: ["Порядок в списке", "List order"],
+  connectSpace: ["Подключить пространство", "Connect space"],
+  protectSpace: ["Шифровать данные с помощью age", "Encrypt data with age"],
+  protectNote: ["Сохраните пароль в надёжном месте. Без него восстановить данные не получится.", "Keep your password safe. You’ll need it to recover your data."],
+  localPinNote: ["PIN-код действует только в этом браузере. Для защиты данных в папке включите шифрование.", "The PIN applies only to this browser. Turn on encryption to protect the folder."],
+  saveChanges: ["Сохранить", "Save"],
+  stepBack: ["Назад", "Back"],
+  enterSpace: ["Открыть", "Open"],
+  spaceForget: ["Убрать из списка", "Remove from list"],
+  forgetNote: ["Из этого браузера исчезнут только ссылка на папку и локальный PIN-код. Данные и настройки сохранятся. Папку можно подключить снова.", "Only the folder link and the local PIN will be removed from this browser. Your data and settings will stay intact. You can reconnect the folder later."],
+  modifySpace: ["Название и значок", "Name and icon"],
+  deleteSpace: ["Удалить пространство", "Delete space"],
+  deleteFolder: ["Также удалить все данные пространства и его папку на этом устройстве", "Also delete all space data and its folder on this device"],
+  deleteWarn: ["Папка, файлы и локальные данные будут удалены безвозвратно. Collist не сможет их восстановить.", "The folder, files and local data will be permanently deleted. Collist cannot recover them."],
+  deleteCloud: ["Если папка синхронизируется, облачный сервис может удалить данные и в облаке, и на других устройствах.", "If the folder is synced, the cloud service may also delete the data in the cloud and on other devices."],
+  deleteParent: ["Для удаления выберите родительскую папку, в которой находится «{0}».", "To delete the folder, choose the parent folder containing “{0}”."],
+  deleteFailed: ["Не удалось удалить папку. Проверьте права доступа и содержимое папки.", "Could not delete the folder. Check its contents and your access permissions."],
+  dirAccess: ["Разрешите доступ к папке для синхронизации.", "Allow folder access to sync."],
+  spaceMoved: ["Пространство недоступно. Проверьте папку и права доступа.", "Space unavailable. Check the folder and your access permissions."],
+  manualNote: ["Изменения сохраняются в браузере. Чтобы записать их в папку, запускайте синхронизацию вручную.", "Changes are saved in this browser. Run sync manually to write them to the folder."],
+  autoHelp: ["При включённой автосинхронизации Collist проверяет папку при входе и затем с заданным интервалом.", "With auto-sync enabled, Collist checks the folder on entry and then at the selected interval."],
+  rankUp: ["Выше", "Move up"],
+  rankDown: ["Ниже", "Move down"],
+  clearSearch: ["Очистить поиск", "Clear search"],
+  manage: ["Управление файлами", "Manage files"],
+  attach: ["Добавить файл", "Add file"],
+  addTxt: ["Добавить текст", "Add text"],
+  editTxt: ["Текст файла", "File contents"],
+  addPart: ["Добавить", "Add"],
+  pickParts: ["Выбрать файлы", "Choose files"],
+  fileLimit: ["К записи можно добавить до {0} разных файлов.", "Each entry can have up to {0} different files."],
+  dupFile: ["Такой файл уже есть у этой записи.", "This file is already attached to this entry."],
+  draftNote: ["Файлы сохранятся вместе с записью по Enter.", "Press Enter in the entry to save it with its files."],
+  txtNote: ["Обычный текст · UTF-8", "Plain text · UTF-8"],
+  spaceIcons: ["Папка,Дом,Работа,Книга,Звезда,Кот,Собака,Мужчина,Женщина,Мальчик,Девочка", "Folder,Home,Work,Book,Star,Cat,Dog,Man,Woman,Boy,Girl"],
+  saveParts: ["Готово", "Done"],
+  noTitle: ["Введите название пространства.", "Enter a space name."],
+  loginAccess: ["Для входа нужен доступ к папке. Проверьте разрешения браузера.", "Folder access is needed to sign in. Check browser permissions."],
+  nameChanged: ["Название и значок сохранены.", "Space name and icon saved."],
+  againFolder: ["Выбрать папку", "Choose folder"],
+  ageMode: ["Шифрование", "Encryption"],
+  currentLabel: ["Текущее пространство", "Current space"],
+  pinStep: ["Введите PIN-код", "Enter your PIN"],
+  loginTitle: ["Выберите пространство", "Choose a space"],
   home: ["На главную · сбросить поиск и сортировку", "Home · clear search and reset sorting"],
   unarchive: ["Из архива", "Unarchive"],
   unarchiveHint: ["Вернуть выделенные архивные записи в общий список", "Return selected archived entries to the main list"],
@@ -1373,7 +1544,6 @@ const messages = {
   confirmRemoval: ["Принять удаление", "Accept deletion"],
   reviewExplain: ["Можно вернуть сразу несколько версий. Каждая станет отдельной строкой. Отклонённые версии сохранятся в истории.", "You can restore multiple versions as separate entries. Discarded versions stay in history."],
   autoSync: ["Автосинхронизация", "Auto-sync"],
-  autoHelp: ["Работает при открытом и разблокированном Collist, если в коллекции или папке есть изменения.", "Runs while Collist is open and unlocked, only when the collection or folder changes."],
   autoNotify: ["Показывать сообщение об успехе", "Show a message after successful auto-sync"],
   syncEvery0: ["Выкл.", "Off"],
   syncEvery15: ["Раз в 15 минут", "Every 15 minutes"],
@@ -1383,21 +1553,13 @@ const messages = {
   searchHelp: ["Как искать", "Search tips"],
   completedOn: ["Выполнено:", "Completed:"],
   accentLabel: ["Цвет акцента", "Accent colour"],
-  eraseScope: ["Где удалить данные", "Where to delete data"],
-  eraseBrowser: ["Только в этом браузере", "Only in this browser"],
-  eraseFolder: ["Только в папке синхронизации", "Only in the sync folder"],
-  eraseBoth: ["В браузере и в папке синхронизации", "In this browser and the sync folder"],
-  erasedFolder: ["Данные Collist удалены из папки. Локальная коллекция сохранена.", "Collist data removed from the folder. The local collection has been kept."],
-  joinSecure: ["Введите пароль этой папки. Он также включит шифрование коллекции в браузере.", "Enter this folder’s password. It will also enable encryption for the local collection."],
   modeMismatch: ["Режим защиты папки изменился. Установите такой же режим в разделе «Данные и шифрование» или выберите другую папку.", "Folder protection differs. Match it in Data and encryption or choose another folder."],
   orphanFile: ["В папке есть вложения, не указанные в снимке. Дождитесь обновления папки и проверьте её содержимое.", "There are unlisted attachments. Allow the folder to finish syncing and check its contents."],
   unsafeFile: ["Файл отклонён. Тип не поддерживается или содержимое не соответствует формату.", "File rejected. Unsupported type or content does not match the format."],
   recovery: ["Предыдущая операция прервалась. Разрешите доступ к папке для восстановления исходной версии.", "An operation was interrupted. Grant folder access to restore the previous version."],
   recoverReload: ["Не удалось завершить откат. Верните доступ к папке и перезагрузите страницу для восстановления.", "Rollback is incomplete. Restore folder access and reload this page to recover."],
   backToList: ["К коллекции", "Back to collection"],
-  removeDraft: ["Убрать выбранный файл из черновика", "Remove file from draft"],
   needText: ["Записи с файлом нужен текст. Исходная запись сохранена.", "Entries with a file need text. The original entry was kept."],
-  staged: ["Файл выбран. Нажмите Enter, чтобы добавить запись.", "File attached. Press Enter to add this entry."],
   conflictsFound: ["Конфликтов — {0}", "Conflicts · {0}"],
   selectHistory: ["Выбрать все найденные строки", "Select all matching rows"],
   selectVersion: ["Выбрать эту версию", "Select this version"],
@@ -1422,15 +1584,7 @@ const messages = {
   vaultEnabled: ["Данные зашифрованы.", "Data encrypted."],
   vaultDisabled: ["Шифрование отключено.", "Encryption disabled."],
   moving: ["Перенос записей и файлов…", "Converting entries and files…"],
-  eraseLocal: ["Удалить данные", "Delete data"],
-  eraseWarn: ["Данные Collist в выбранном месте будут уничтожены. Восстановить их будет нельзя.", "All Collist data in the selected location will be permanently deleted. You cannot restore it."],
-  eraseYes: ["Я понимаю, что отменить это действие нельзя.", "I understand that this cannot be undone."],
-  pinNotice: ["ПИН-код скрывает экран только на этом устройстве. Пароль шифрования задаётся отдельно.", "The PIN hides this screen on this device only. Set a separate encryption password."],
   syncDone: ["Синхронизация завершена.", "Sync complete."],
-  folderSecure: ["Браузер и папка защищены одним паролем age.", "The browser and folder share one age password."],
-  folderPlain: ["Записи, история и вложения будут доступны всем, у кого есть доступ к папке.", "Anyone with folder access can read your entries, history and attachments."],
-  newFolderHelp: ["Выберите пустую папку или папку с collist.zip. Кнопка синхронизации передаёт изменения вручную. Вложения читаются при открытии или скачивании.", "Choose an empty folder or one containing collist.zip. Press Sync to exchange changes. Attachments are read when opened or downloaded."],
-  switchHelp: ["Смена папки оставляет прежнюю копию на месте. Режим шифрования задаётся в разделе «Данные и шифрование».", "Switching folders leaves the previous copy in place. Change encryption in Data and encryption."],
   localChanges: ["Локальные изменения готовы к отправке.", "Local changes are ready to sync."],
   changedRemote: ["Файл изменился во время синхронизации. Повторите попытку.", "The file changed during sync. Try again."],
   cleanupFailed: ["Обмен завершён. Не удалось убрать старое вложение из папки. Проверьте права на удаление.", "Sync completed. An expired attachment could not be removed from the folder. Check delete permissions."],
@@ -1449,9 +1603,7 @@ const messages = {
   emptyHistory: ["Здесь появятся последние 100 действий.", "Your last 100 actions will appear here."],
   emptyConflicts: ["Конфликтов нет.", "No conflicts."],
   noResults: ["Ничего не найдено.", "No results."],
-  attach: ["Прикрепить файл", "Attach a file"],
   download: ["Скачать", "Download"],
-  replaceObject: ["Заменить на другой", "Replace file"],
   removeObject: ["Убрать файл из строчки", "Remove attachment"],
   kind_audio: ["Аудио", "Audio"],
   kind_video: ["Видео", "Video"],
@@ -1488,21 +1640,13 @@ const messages = {
   processing: ["Обработка файла…", "Processing file…"],
   connect: ["Подключить", "Connect"],
   chooseFolder: ["Выбрать папку", "Choose folder"],
-  switchFolder: ["Сменить папку", "Change folder"],
-  folderUnsupported: ["Браузер не поддерживает доступ к папке. Откройте Collist в Chrome или Edge на компьютере. Экспорт и импорт файлов доступны здесь.", "Folder access is unavailable in this browser. Use desktop Chrome or Edge. You can still export and import files here."],
   syncNow: ["Синхронизировать", "Sync now"],
-  pauseSync: ["Отключить", "Disconnect"],
   syncDisabled: ["Синхронизация отключена. Файлы в папке сохранены.", "Sync is off. Folder files have been kept."],
-  resumeSync: ["Подключить снова", "Reconnect"],
   lastSynced: ["Папка проверена {0}", "Folder checked {0}"],
   syncing: ["Синхронизация…", "Syncing…"],
   syncProtected: ["Шифрование age", "Encrypted with age"],
   syncPlain: ["Без шифрования", "Unencrypted"],
-  folderJoin: ["Записи и сохранённые запросы из этой папки будут объединены с локальными. Изменения передаются в обе стороны.", "Entries and saved searches in this folder will merge with local data. Changes sync both ways."],
-  folderExists: ["Выберите пустую папку или папку с настройками Collist.", "Choose an empty folder or an existing Collist folder."],
-  dirAccess: ["Разрешите чтение и запись в папке.", "Allow read and write access to the folder."],
   dirError: ["Не удалось прочитать или записать файлы. Проверьте папку, разрешения и свободное место.", "Could not read or write files. Check folder access and free space."],
-  folderInvalid: ["Папка изменилась или файлы повреждены. Проверьте настройки и дождитесь загрузки всех файлов облаком.", "Folder changed or damaged files detected. Check the folder and wait for your drive to finish downloading."],
   setupPin: ["Настроить ПИН-код", "Set up a PIN"],
   lockNow: ["Заблокировать Collist", "Lock Collist"],
   currentPin: ["Текущий ПИН-код", "Current PIN"],
@@ -1687,12 +1831,12 @@ function searchButton(cls,label,token = label) {
   return b;
 }
 function focusInput() {
-  if (review || $('help').open || viewer.open || $('vault-gate').open || panel.open || screenLock.open || dialog.open) return;
+  if (review || $('help').open || viewer.open || otherModal() || panel.open || screenLock.open || dialog.open) return;
   const target = editor ? editor.input : query;
   if (document.activeElement !== target) target.focus({preventScroll:true});
 }
 function focusList() {
-  if (review || $('help').open || viewer.open || $('vault-gate').open || panel.open || screenLock.open || editor || dialog.open || importing) return;
+  if (review || $('help').open || viewer.open || otherModal() || panel.open || screenLock.open || editor || dialog.open || importing) return;
   closePopup();
   if (document.activeElement !== viewport) viewport.focus({preventScroll:true});
 }
@@ -1837,10 +1981,9 @@ function operator(key) {
   const match = key.match(/^(?:файл|file):(.+)$/u);
   if (match) {
     const value = match[1], kind = mediaKinds.get(value);
-    if (['есть','yes'].includes(value)) return row => !!row.item.file;
-    if (['нет','no'].includes(value)) return row => !row.item.file;
-    if (kind) return row => !!row.item.file && category(row.item.file) === kind;
-    return row => row.item.file?.ext === value;
+    if (['есть','yes'].includes(value)) return row => row.item.files.length>0;
+    if (['нет','no'].includes(value)) return row => !row.item.files.length;
+    return row => row.item.files.some(f=>kind ? category(f)===kind : f.ext===value);
   }
   if (key === '!*') return row => row.item.parsed.checkable;
   const flag = key.match(donePattern);
@@ -2089,30 +2232,30 @@ function transaction(names,write) {
 }
 function openDatabase() {
   return new Promise((resolve,reject)=>{
-    const req = indexedDB.open('Collist',4);
+    const req = indexedDB.open(spaceDB(activeSpace.id),1);
     req.onupgradeneeded = () => {
       const storage = req.result;
       for (const name of stores) if (!storage.objectStoreNames.contains(name))
         storage.createObjectStore(name,name==='records'?{keyPath:'id'}:undefined);
-      for (const name of Array.from(storage.objectStoreNames)) if (!stores.includes(name)) storage.deleteObjectStore(name);
-      const prefs = req.transaction.objectStore('settings');
-      for(const key of ['columnWidths','folder','folderLink','folderHandle','hasChanges']) prefs.delete(key);
     };
     req.onblocked = ()=>toast('dbBlocked',0);
     req.onerror = ()=>reject(req.error);
-    req.onsuccess = ()=>resolve(req.result);
+    req.onsuccess = ()=>{
+      req.result.onversionchange=()=>req.result.close();
+      resolve(req.result);
+    };
   });
 }
 function compact(item) {
   const {id,text,pinned,created,updated} = item;
-  return {id,text,pinned,created,updated,doneDate:item.parsed.doneDate,file:item.file||null};
+  return {id,text,pinned,created,updated,doneDate:item.parsed.doneDate,files:item.files};
 }
 function expand(r) {
   if (!r || typeof r.id!=='string' || !r.id || typeof r.text!=='string' || /[\r\n]/.test(r.text) ||
       typeof r.pinned!=='boolean' || typeof r.created!=='string' || !(validStamp(r.created)||validDay(r.created)) ||
-      !validStamp(r.updated) || !(r.doneDate===null || validStamp(r.doneDate)) || (r.file && !validFile(r.file))) fail('folderInvalid');
+      !validStamp(r.updated) || !(r.doneDate===null || validStamp(r.doneDate)) || !validFiles(r.files)) fail('folderInvalid');
   return {id:r.id,text:r.text,pinned:r.pinned,created:r.created,updated:r.updated,
-    parsed:parse(r.text,{done:r.doneDate!==null,doneDate:r.doneDate}),file:r.file||null};
+    parsed:parse(r.text,{done:r.doneDate!==null,doneDate:r.doneDate}),files:r.files};
 }
 const pauseFrame = () => new Promise(done=>setTimeout(done,0));
 const protect = async (value,worker=vault) => worker ? worker.run('encrypt',encode(JSON.stringify(value))) : value;
@@ -2133,7 +2276,7 @@ function makeGroups(items) {
 }
 function refsOf(items) {
   const map = new Map();
-  for (const item of items) if (item.file) map.set(item.id,item.file);
+  for (const item of items) if (item.files.length) map.set(item.id,item.files);
   return map;
 }
 function actionRows(put,remove,replace) {
@@ -2154,17 +2297,17 @@ function historyEntry(rows) {
 function referred(refs,actions,groups) {
   const found = new Map();
   const add = f => { if (f) found.set(f.id,f); };
-  for (const f of refs.values()) add(f);
+  for (const list of refs.values()) list.forEach(add);
   for (const a of actions) {
     let list = activityFiles.get(a);
     if (!list) {
       list = [];
-      for (const row of a.rows) if (row.item.file) list.push(row.item.file);
+      for (const row of a.rows) list.push(...row.item.files);
       activityFiles.set(a,list);
     }
     for (const f of list) add(f);
   }
-  for (const c of groups) for (const v of c.versions) add(v?.file);
+  for (const c of groups) for (const v of c.versions) v?.files.forEach(add);
   return found;
 }
 const activityFiles = new WeakMap();
@@ -2215,25 +2358,26 @@ function home() {
   focusInput();
 }
 
-async function readDatabase() {
+async function readDatabase(loginKey) {
   revision=await get('settings','revision');
-  const pairs = await Promise.all(['language','theme','accent','fontSize','pinInfo','wrapped','folder','hasChanges','ui'].map(k=>get('settings',k)));
-  language = pairs[0]==='en'?'en':'ru';
+  const pairs = await Promise.all(['language','theme','accent','fontSize','wrapped','folder','hasChanges','ui'].map(k=>get('settings',k)));
+  language = pairs[0] || language;
   settings.theme = pairs[1]??'light';
   settings.accent = Object.hasOwn(colors,pairs[2])?pairs[2]:'teal';
   settings.fontSize = pairs[3]??16;
-  pinInfo=null;
-  wrapped = pairs[5];
+  pinInfo=activeSpace.pin;
+  wrapped = pairs[4];
   link=null;
-  dirty = !!pairs[7];
-  readUI(pairs[8]);
+  dirty = !!pairs[6];
+  readUI(pairs[7]);
   localize();
   const interrupted=await get('recovery','header');
-  if(interrupted)await recoverChanges(interrupted);
-  if(wrapped)await unlockVault();
-  link=await revealData(pairs[6])||null;
-  if(link&&link.secure!==!!vault)fail('modeMismatch');
-  pinInfo=await readPin(pairs[4]);
+  if(interrupted)await recoverChanges({...interrupted,dir:activeSpace.dir});
+  if(!sameKey(wrapped,loginKey))fail('modeMismatch');
+  link=await revealData(pairs[5])||null;
+  if(!link||link.id!==activeSpace.id||link.secure!==!!vault)fail('modeMismatch');
+  link.dir=activeSpace.dir;
+  link.name=link.dir.name;
   const items = [];
   if (vault) {
     const groups = await all('sealed');
@@ -2261,7 +2405,7 @@ function queueWrite(task) {
   pending = result.catch(()=>{});
   return result;
 }
-function persist({put=[],remove=[],replace=false,prefs=null,files=new Map(),history,groups,base,folder,action,remote=false}) {
+function persist({put=[],remove=[],replace=false,rebuild=false,prefs=null,files=new Map(),history,groups,base,folder,action,remote=false}) {
   const rows = history ? [] : action || actionRows(put,remove,replace);
   const entry = rows.length ? historyEntry(rows) : null;
   const options = prefs ? structuredClone(prefs) : {};
@@ -2283,7 +2427,7 @@ function persist({put=[],remove=[],replace=false,prefs=null,files=new Map(),hist
     const refs = replace ? refsOf(put) : new Map(liveRefs);
     if (!replace) {
       for (const k of remove) refs.delete(k);
-      for (const row of put) if (row.file) refs.set(row.id,row.file); else refs.delete(row.id);
+      for (const row of put) if (row.files.length) refs.set(row.id,row.files); else refs.delete(row.id);
     }
     const include = referred(refs,actions,groups??conflicts);
     const drop = Array.from(cached).filter(id=>!include.has(id));
@@ -2305,9 +2449,12 @@ function persist({put=[],remove=[],replace=false,prefs=null,files=new Map(),hist
       }
       for (const [k,v] of updates) encrypted.push([k,await protect(Array.from(v.values(),compact))]);
     }
-    if(Object.hasOwn(options,'pinInfo')) options.pinInfo=await storePin(options.pinInfo,vault);
     const savedFolder=await folderSettings(folder);
     await transaction(stores,getStore=>{
+      if(rebuild){
+        if(!remote||!replace||!folder||!history)fail('folderInvalid');
+        for(const name of ['records','sealed','private','activity','objects'])getStore(name).clear();
+      }
       const records = getStore(vault?'sealed':'records');
       if (replace) records.clear();
       if (vault) for (const [k,v] of encrypted) records.put(v,k);
@@ -2327,7 +2474,6 @@ function persist({put=[],remove=[],replace=false,prefs=null,files=new Map(),hist
       if (remote || (link && changed)) getStore('settings').put(!remote,'hasChanges');
       if (folder) {
         getStore('settings').put(savedFolder,'folder');
-        if (folder.dir && folder.dir !== link?.dir) getStore('settings').put(folder.dir,'folderHandle');
       }
     });
     if (replace) shards.clear();
@@ -2337,7 +2483,7 @@ function persist({put=[],remove=[],replace=false,prefs=null,files=new Map(),hist
     if (drop.length) {
       const removed = new Set(drop);
       for (let i=undoStack.length-1;i>=0;i--)
-        if (undoStack[i].restore.some(x=>removed.has(x.file?.id))) undoStack.splice(i,1);
+        if (undoStack[i].restore.some(x=>x.files.some(f=>removed.has(f.id)))) undoStack.splice(i,1);
     }
     timeline = actions;
     historyTime = Math.max(historyTime,Date.parse(actions[0]?.at)||0);
@@ -2578,7 +2724,7 @@ function changeRecords(put = [], remove = [], options = {}) {
   focusList();
 }
 function applyRecords(put,remove,options,fromFolder = false) {
-  if (!fromFolder) save({put,remove});
+  if (!fromFolder) save({put,remove,files:options.files});
   const small = put.length + remove.length < 8;
   function forget(id) {
     const row = index.get(id);
@@ -2632,17 +2778,25 @@ function checkDate() {
   updateStats();
   refresh({follow:cursor});
 }
+function setTone(node,key){
+  const [day,night]=colors[key];
+  node.style.setProperty('--tone-day',day);
+  node.style.setProperty('--tone-night',night);
+}
+function renderPalette(host,selected){
+  host.replaceChildren(...Object.entries(colors).map(([id,[,,ru,en]])=>{
+    const b=button('',null,language==='ru'?ru:en);
+    b.dataset.accent=id;
+    b.setAttribute('aria-pressed',String(id===selected));
+    setTone(b,id);
+    return b;
+  }));
+}
 function applySettings() {
   const [day,night]=colors[settings.accent];
   root.style.setProperty('--day',day);
   root.style.setProperty('--night',night);
-  $('palette').replaceChildren(...Object.entries(colors).map(([id,[light,dark,ru,en]])=>{
-    const b=button('',null,language==='ru'?ru:en);
-    b.dataset.accent=id;
-    b.setAttribute('aria-pressed',String(id===settings.accent));
-    b.style.setProperty('--color',settings.theme==='dark'?dark:light);
-    return b;
-  }));
+  renderPalette($('palette'),settings.accent);
   renderChips();
   root.dataset.theme = settings.theme;
   updateBrand();
@@ -2804,7 +2958,7 @@ function rowNode({item,bucket}) {
     name.append(searchButton('archive-badge',t('archiveMark'),'#'+marker));
   }
   node.append(name);
-  if (item.file) node.append(attachmentIcon(item));
+  for(const f of item.files) name.append(' ',attachmentLabel(item,f));
   return node;
 }
 function reveal(id, align = 'nearest') {
@@ -3163,15 +3317,15 @@ function startEdit(id) {
   writing.append(ink,input);
   cell.append(writing);
   trackInk(input,ink);
-  if (!item.file) {
+  {
     const add=button('',null,t('attach'));
     add.id='add-attachment';
     add.append(icon('clip'));
-    add.onclick=e=>{e.stopPropagation();attachTo(id,true)};
+    add.onclick=e=>{e.stopPropagation();manageFiles(id)};
     cell.append(add);
   }
   node.append(cell);
-  editor = {id,node,input,height:0};
+  editor = {id,node,input,height:0,parts:item.files.map(f=>({f}))};
   input.addEventListener('input',e => editChanged(!e.isComposing));
   input.addEventListener('keydown',e => {
     if (importing || e.isComposing || popupKey(e)) return;
@@ -3197,15 +3351,16 @@ function startEdit(id) {
 function finishEdit(commit) {
   if (!editor || (commit && !tabEditable())) return;
   closePopup();
-  const {id,input} = editor, item = index.get(id).item;
+  const {id,input,parts} = editor, item = index.get(id).item;
   editor = null;
   selected.clear();
   anchor = null;
   cursor = id;
   const text = input.value;
-  if(commit&&item.file&&!text.trim()){commit=false;toast('needText');}
-  if (commit && text !== item.text) {
-    changeRecords([{...item,text,parsed:parse(text,item.parsed),updated:new Date().toISOString()}],[],{follow:id});
+  const files=parts.map(p=>p.f);
+  if(commit&&files.length&&!text.trim()){commit=false;toast('needText');}
+  if (commit && (text!==item.text||!equal(files,item.files))) {
+    changeRecords([{...item,text,files,parsed:parse(text,item.parsed),updated:new Date().toISOString()}],[],{follow:id,files:partBlobs(parts)});
   } else {
     drawInputs();
     measure();
@@ -3221,7 +3376,7 @@ function clearSelection() {
   selected.clear();
 }
 function newItem(text,parsed = parse(text),created = new Date().toISOString(),updated = created) {
-  return {id:crypto.randomUUID(),text,parsed,pinned:false,created,updated};
+  return {id:crypto.randomUUID(),text,parsed,files:[],pinned:false,created,updated};
 }
 function createItem() {
   if (!tabEditable()) return;
@@ -3456,7 +3611,7 @@ function enter() {
   else createItem();
 }
 document.addEventListener('keydown',e => {
-  if (review || e.target.closest?.('#mini-player') || $('help').open || viewer.open || $('vault-gate').open || panel.open || screenLock.open || dialog.open || e.defaultPrevented) return;
+  if (review || e.target.closest?.('#mini-player') || $('help').open || viewer.open || otherModal() || panel.open || screenLock.open || dialog.open || e.defaultPrevented) return;
   const inList = e.target === viewport || e.target === document.body;
   if (e.isComposing) {
     if (inList && !editor) focusInput();
@@ -3640,14 +3795,14 @@ function collectionBlob(format) {
   if (asText) {
     source = sorted;
   } else {
-    const header = JSON.stringify({version:1,exportedAt:new Date().toISOString(),settings});
+    const header = JSON.stringify({version:2,exportedAt:new Date().toISOString(),settings});
     chunks.push(header.slice(0,-1),',"items":[');
     source = index.values();
   }
   let buffer = '', count = 0;
   for (const {item} of source) {
     if (count) buffer += separator;
-    buffer += asText ? recordLine(item) : JSON.stringify({...item,file:undefined});
+    buffer += asText ? recordLine(item) : JSON.stringify({...item,files:undefined});
     if (++count % 1000 === 0) {
       chunks.push(buffer);
       buffer = '';
@@ -3704,7 +3859,7 @@ function importedItems(items, replace) {
     while (used.has(id) || (!replace && index.has(id))) id = crypto.randomUUID();
     used.add(id);
     return {id,text:record.text,parsed:parse(record.text,record.parsed),pinned:record.pinned,
-      created:record.created,updated:record.updated};
+      created:record.created,updated:record.updated,files:[]};
   });
 }
 let markupIssue = null;
@@ -3803,15 +3958,14 @@ async function packExport(format,files) {
   const dataName='collist.'+format;
   const data=new Uint8Array(await blob.arrayBuffer());
   const members={[dataName]:data};
-  const manifest={format:'Collist ZIP 1',data:dataName,hash:await digest(blob),attachments:[]};
+  const manifest={format:'Collist ZIP 2',data:dataName,hash:await digest(blob),attachments:[]};
   const paths=new Map();
   let row=0;
   for(const {item} of format==='txt'?sorted:index.values()){
-    const f=item.file;
-    if(f){
+    for(const f of item.files){
       let path=paths.get(f.digest);
       if(!path) {
-        path='attachments/'+autoName(f,'-'+String(row+1).padStart(4,'0'));
+        path='attachments/'+autoName(f,'-'+String(paths.size+1).padStart(4,'0'));
         members[path]=new Uint8Array(await (await getBlob(f)).arrayBuffer());
         paths.set(f.digest,path);
       }
@@ -3834,13 +3988,13 @@ async function unpackArchive(bytes) {
       return true;
     }});
     const manifest=JSON.parse(decode(files['manifest.json']));
-    if(manifest.format!=='Collist ZIP 1'||!['collist.json','collist.txt'].includes(manifest.data)||
+    if(manifest.format!=='Collist ZIP 2'||!['collist.json','collist.txt'].includes(manifest.data)||
       !Array.isArray(manifest.attachments))invalid();
     const data=files[manifest.data];
     if(!data||await digest(new Blob([data]))!==manifest.hash)invalid();
     const objects=new Map(),assign=new Map(),paths=new Map(),use=fileCatalog();
     for(const {row,path,meta} of manifest.attachments) {
-      if(!Number.isSafeInteger(row)||row<0||assign.has(row)||!validFile(meta)||
+      if(!Number.isSafeInteger(row)||row<0||!validFile(meta)||
          typeof path!=='string'||!path.startsWith('attachments/')||!seen.has(path))invalid();
       const f=use(meta);
       const entry=paths.get(path);
@@ -3861,7 +4015,10 @@ async function unpackArchive(bytes) {
         paths.set(path,{raw,digest:f.digest,kinds:new Set([f.ext+'/'+f.type])});
         objects.set(f.id,raw);
       }
-      assign.set(row,f);
+      const list=assign.get(row)||[];
+      list.push(f);
+      if(!validFiles(list))invalid();
+      assign.set(row,list);
     }
     if(paths.size+2!==seen.size)invalid();
     return {bytes:data,format:manifest.data.split('.')[1],objects,assign};
@@ -3921,7 +4078,7 @@ async function readImport(name,bytes,n) {
       return;
     }
     const data=JSON.parse(raw);
-    if(data?.version!==1||!validStamp(data.exportedAt)||!Array.isArray(data.items))fail('badJson');
+    if(data?.version!==2||!validStamp(data.exportedAt)||!Array.isArray(data.items))fail('badJson');
     if(!validSettings(data.settings))fail('badSettings');
     const {theme,fontSize,savedQueries,accent}=data.settings;
     pendingFile={...info,items:data.items,settings:{theme,fontSize,savedQueries,accent}};
@@ -3955,7 +4112,7 @@ async function importFile(data,replace = false) {
     validated = true;
     if(data.assign) for(const [row,file] of data.assign) {
       if(!put[row]?.text.trim())throw new ImportError('badArchive');
-      put[row].file=file;
+      put[row].files=file;
     }
     await persist({put,replace,prefs,files:data.objects});
     // Учитываем импорт только после успешной записи. Старые id из другой
@@ -4035,7 +4192,7 @@ document.addEventListener('pointerdown',e => {
   if (popup) closePopup();
 },true);
 document.addEventListener('mousedown',e => {
-  if (review || e.target.closest?.('#mini-player') || $('help').open || viewer.open || $('vault-gate').open || panel.open || screenLock.open || dialog.open || e.button !== 0 || e.target.closest('input,textarea')) return;
+  if (review || e.target.closest?.('#mini-player') || $('help').open || viewer.open || otherModal() || panel.open || screenLock.open || dialog.open || e.button !== 0 || e.target.closest('input,textarea')) return;
   if (e.target.closest('button,a,#suggestions,label') ||
       (e.target.closest('.item') && (e.shiftKey || e.ctrlKey || e.metaKey || e.detail > 1))) e.preventDefault();
 });
@@ -4060,7 +4217,7 @@ function restoreAfterTextSelection() {
 }
 document.addEventListener('click',e => {
   const target = e.target;
-  if ((review && !target.closest('header')) || resolving || $('help').open || viewer.open || $('vault-gate').open || panel.open || screenLock.open || dialog.open || target.closest('dialog') || target === $('file')) return;
+  if ((review && !target.closest('header')) || resolving || $('help').open || viewer.open || otherModal() || panel.open || screenLock.open || dialog.open || target.closest('dialog') || target === $('file')) return;
   if (skipClick) { e.preventDefault(); return; }
   const option = target.closest('[data-option]');
   if (option && popup) { acceptSuggestion(Number(option.dataset.option)); return; }
@@ -4115,49 +4272,692 @@ document.addEventListener('visibilitychange',() => {
   if (!document.hidden) checkDate();
 });
 setInterval(checkDate,30000);
-async function start() {
-  query.readOnly = true;
-  viewport.setAttribute('aria-busy','true');
-  focusInput();
-  try {
-    db = await openDatabase();
-    db.onversionchange = () => {
-      db.close();
-      ready = false;
-      toast('dbChanged',0);
+// The registry holds only device-specific entry points into independent stores.
+// Every mutation reads the latest list inside one read/write transaction.
+const spaceDB=id=>'Collist.space.'+id;
+let registryDB, spaceBusy=false, backStep=null, spaceAction=null;
+const chooser=$('spaces'),stepForm=$('space-step');
+function otherModal(){
+  return chooser.open||$("vault-gate").open||$('file-manager').open||$('new-note').open;
+}
+async function registry(mutate){
+  if(!registryDB){
+    const req=indexedDB.open('Collist.spaces',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('registry');
+    registryDB=await requestValue(req);
+  }
+  return new Promise((resolve,reject)=>{
+    const tx=registryDB.transaction('registry',mutate?'readwrite':'readonly');
+    const store=tx.objectStore('registry'),req=store.get('list');
+    let list;
+    req.onsuccess=()=>{
+      list=req.result||[];
+      if(mutate)try{ mutate(list);store.put(list,'list'); }
+      catch(e){tx.abort();reject(e);}
     };
-    const items = await readDatabase();
-    if (!validSettings(settings) || !items.every(validRecord)) {
-      settings = defaultSettings();
-      localize();
-      db.close();
-      query.readOnly = true;
-      toast('dbUnsupported',0);
-      return;
-    }
-    // Состояние выполнения хранится отдельно от разбора текста.
-    for (const item of items) item.parsed = parse(item.text,item.parsed);
-    localize();
-    loadIndex(items);
-    ready = true;
-    query.readOnly = false;
-    viewport.removeAttribute('aria-busy');
-    refresh({bottom:true});
-    if (pinInfo) lockScreen(false);
-    if (link) restoreDirectory(link);
-    if (!pinInfo && query.value) suggest(query);
-    focusInput();
-  } catch (error) {
-    console.error(error);
-    toast(error.key||'dbFailed',0);
+    tx.onabort=()=>reject(tx.error||new OperationError('dbFailed'));
+    tx.oncomplete=()=>resolve(list);
+  });
+}
+function roomFor(list,id) {
+  if(list.some(x=>x.id===id))fail('duplicateSpace');
+  if(list.length>=MAX_SPACES)fail('spaceLimit');
+}
+async function updateSpace(changes){
+  const id=activeSpace.id;
+  await registry(list=>{
+    const current=list.find(x=>x.id===id);
+    if(!current)fail('spaceMoved');
+    Object.assign(current,changes);
+  });
+  Object.assign(activeSpace,changes);
+  spaceBadge();
+}
+function sendRemoval(id){
+  if(typeof BroadcastChannel!=='function')return;
+  const channel=new BroadcastChannel(spaceDB(id));
+  channel.postMessage('reload');
+  channel.close();
+}
+async function unlinkSpace(id){
+  await registry(list=>{
+    const i=list.findIndex(s=>s.id===id);
+    if(i<0)fail('spaceMoved');
+    list.splice(i,1);
+  });
+  tabs?.close();
+  sendRemoval(id);
+}
+function rememberLanguage(){
+  try{localStorage.setItem('collist.launch.language',language)}catch{}
+}
+const glyphs={
+  folder:'M3 19V5h7l2 3h9v11z M3 10h18',
+  home:'M2 11l10-8 10 8M5 10v11h5v-7h4v7h5V10',
+  work:'M3 7h18v13H3z M9 7V4h6v3M3 12q9 3 18 0M12 12v3',
+  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+  cat:'M4 10V3l5 4q3-1 6 0l5-4v7c4 14-20 14-16 0M8 12v1m8-1v1m-5 2h2l-1 1z',
+  dog:'M6 13q0 8 6 8t6-8M7 6l-2 8q-5-1-2-6l3-4q6 2 12 0l3 4q3 5-2 6l-2-8M9 10v1m6-1v1m-4 3h2l-1 1z',
+  man:'M4 21q0-5 6-5l2 3 2-3q6 0 6 5M7 8Q6 2 12 2t5 6q0 6-5 6T7 8M7 7l4-2 6 2',
+  woman:'M4 21c0-7 16-7 16 0M9 16H4q2-3 2-7 0-7 6-7t6 7q0 4 2 7h-5M8 8q4 0 5-3l3 3q0 6-4 6T8 8',
+  boy:'M4 13c-3 0-3-4 0-4 2-9 14-9 16 0 3 0 3 4 0 4-2 10-14 10-16 0M9 11v.6m6-.6v.6m-5 3q2 2 4 0M6 7l5-3-1 3 6-2',
+  girl:'M5 12q0-8 7-8t7 8q0 8-7 8t-7-8M6 8Q3 3 1 10l4 2m13-4q3-5 5 2l-4 2M9 12v.5m6-.5v.5m-5 3q2 2 4 0M6 9q5 0 7-4l5 4'
+};
+function glyph(key){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  path.setAttribute('d',glyphs[key]);
+  svg.append(path);
+  return svg;
+}
+function spaceProfile({title,icon,iconColor}){
+  return {title,icon,iconColor};
+}
+function spaceGlyph(s){
+  const svg=glyph(s.icon);
+  if(s.iconColor)setTone(svg,s.iconColor);
+  svg.classList.add('space-glyph');
+  return svg;
+}
+function validProfile(s){
+  return typeof s.title==='string' && s.title.trim().length && s.title.length<=80 &&
+    typeof s.icon==='string' && Object.hasOwn(glyphs,s.icon) &&
+    (s.iconColor===undefined||typeof s.iconColor==='string'&&Object.hasOwn(colors,s.iconColor));
+}
+function spaceBadge(){
+  const b=$('current-space');
+  b.replaceChildren(spaceGlyph(activeSpace),el('span','',activeSpace.title));
+  b.title=activeSpace.title+' · '+t('switchSpace');
+  $('lock-title').textContent=activeSpace.title;
+}
+function identity(s){
+  const line=el('div','identity');
+  line.append(spaceGlyph(s),el('strong','',s.title));
+  return line;
+}
+function spaceMessage(key,pending=false) {
+  const box=$('space-message');
+  box.hidden=!key;
+  box.classList.toggle('danger',!pending);
+  box.textContent=key?t(key,MAX_SPACES):'';
+}
+async function spaceTask(task){
+  if(spaceBusy)return;
+  spaceBusy=true;
+  stepForm.inert=true;
+  spaceMessage('processing',true);
+  try{
+    await task();
+    spaceMessage('');
+  }catch(e){
+    if(e.name==='AbortError')spaceMessage('');
+    else spaceMessage(e.key||'spaceMoved');
+  }finally{
+    spaceBusy=false;
+    stepForm.inert=false;
+    stepForm.querySelectorAll('input[type=password]').forEach(x=>x.value='');
+    if(chooser.open)stepForm.querySelector('[autofocus]')?.focus();
   }
 }
-// Separate local settings. Neither the PIN verifier nor the folder handle
-// is part of the collection settings used by the JSON exporter.
+function stepPage(title,back=null){
+  backStep=back;
+  spaceAction=null;
+  stepForm.replaceChildren();
+  $('space-heading').textContent=t(title);
+  $('spaces-close').hidden=!ready;
+  $('space-lang').hidden=ready||!!back;
+  $('space-lang').textContent=language==='ru'?'EN':'RU';
+  spaceMessage('');
+  if(!chooser.open)chooser.showModal();
+  chooser.scrollTop=0;
+}
+function spaceButton(id,label,call,cls=''){
+  const b=button(cls,t(label));
+  b.id=id;
+  b.onclick=()=>spaceTask(call);
+  return b;
+}
+function finishStep(label,action,danger=false){
+  const pair=el('div','pair');
+  const submit=button(danger?'danger':'major',t(label));
+  submit.id='space-submit';
+  submit.type='submit';
+  pair.append(spaceButton('space-back',ready?'cancel':'stepBack',backStep),submit);
+  stepForm.append(pair);
+  spaceAction=action;
+}
+function field(key,id,type='password',focus=false){
+  const label=el('label'),input=el('input');
+  input.id=id;
+  input.type=type;
+  input.autocomplete='off';
+  input.autofocus=focus;
+  label.append(el('span','',t(key)),input);
+  stepForm.append(label);
+  return input;
+}
+function checkField(key,id){
+  const label=el('label','inline checkline'),box=el('input');
+  box.type='checkbox';
+  box.id=id;
+  label.append(box,el('span','',t(key)));
+  stepForm.append(label);
+  return box;
+}
+function profileFields(s){
+  const input=field('spaceName','space-title','text',true);
+  input.maxLength=80;
+  input.value=s.title.slice(0,80);
+  const choices=el('div','space-icons');
+  choices.setAttribute('role','group');
+  choices.setAttribute('aria-label',t('spaceIcon'));
+  const names=t('spaceIcons').split(',');
+  let selected=s.icon,iconColor=s.iconColor||settings.accent;
+  setTone(choices,iconColor);
+  Object.keys(glyphs).forEach((key,i)=>{
+    const b=button('',null,names[i]);
+    b.append(glyph(key));
+    b.dataset.icon=key;
+    b.setAttribute('aria-pressed',String(selected===key));
+    b.onclick=()=>{
+      selected=key;
+      for(const x of choices.children)x.setAttribute('aria-pressed',String(x===b));
+    };
+    choices.append(b);
+  });
+  const tones=el('div','color-picker');
+  tones.id='space-colors';
+  tones.setAttribute('role','group');
+  tones.setAttribute('aria-label',t('spaceColor'));
+  renderPalette(tones,iconColor);
+  tones.onclick=e=>{
+    const b=e.target.closest('button[data-accent]');
+    if(!b)return;
+    iconColor=b.dataset.accent;
+    for(const option of tones.children)option.setAttribute('aria-pressed',String(option===b));
+    setTone(choices,iconColor);
+  };
+  const colorField=el('div','icon-color-field');
+  colorField.append(el('span','note',t('spaceColor')),tones);
+  stepForm.append(choices,colorField);
+  return ()=>{
+    const data={title:input.value.trim(),icon:selected,iconColor};
+    if(!validProfile(data))fail('noTitle');
+    return data;
+  };
+}
+function shiftButtons(host,i,n,move){
+  for(const d of [-1,1]){
+    const b=button('shift',d<0?'↑':'↓',t(d<0?'rankUp':'rankDown'));
+    b.setAttribute('aria-label',b.title);
+    b.disabled=i+d<0||i+d>=n;
+    b.onclick=()=>move(d);
+    host.append(b);
+  }
+}
+async function picker(){
+  db?.close();
+  db=null;
+  settings=defaultSettings();
+  vault?.close();
+  wrapped=vault=activeSpace=pinInfo=link=null;
+  const list=await registry();
+  stepPage(list.length?'loginTitle':'spaces');
+  if(list.length){
+    const rows=el('div','space-list');
+    for(const s of list){
+      const row=el('div','space-row');
+      const b=button('space-open');
+      b.dataset.space=s.id;
+      b.append(identity(s));
+      const info=[s.pin?'PIN':'',s.secure?'age':''].filter(Boolean).join(' · ');
+      if(info)b.append(el('small','',info));
+      b.title=s.dir.name;
+      b.onclick=()=>spaceTask(()=>chooseSpace(s));
+      const forget=button('forget',t('spaceForget'));
+      forget.onclick=()=>spaceTask(()=>forgetStep(s));
+      row.append(b,forget);
+      rows.append(row);
+    }
+    stepForm.append(rows);
+  }
+  const full=list.length>=MAX_SPACES;
+  stepForm.append(el('p','note',!canPick?t('folderUnsupported'):full?t('spaceLimit',MAX_SPACES):t('spaceIntro')));
+  const add=spaceButton('choose','againFolder',chooseFolder,'major');
+  add.prepend(icon('folder'));
+  add.disabled=full||!canPick;
+  stepForm.append(add);
+}
+function forgetStep(s){
+  stepPage('spaceForget',picker);
+  stepForm.append(identity(s),el('p','note',t('forgetNote')));
+  finishStep('spaceForget',async()=>{await unlinkSpace(s.id);await picker()},true);
+}
+async function chooseSpace(s){
+  const current=(await registry()).find(x=>x.id===s.id);
+  if(!current)fail('spaceMoved');
+  if(current.pin){
+    stepPage('enterSpace',picker);
+    stepForm.append(identity(current));
+    const input=field('pinStep','space-pin','password',true);
+    input.inputMode=current.pin.numeric?'numeric':'text';
+    if(current.pin.hint)stepForm.append(el('p','note',t('hintPrefix',current.pin.hint)));
+    finishStep('enterSpace',async()=>{
+      if(!await matchesPin(input.value,current.pin))fail('wrongPin');
+      await localGate(current);
+    });
+  }else await localGate(current);
+}
+async function localGate(s){
+  activeSpace=s;
+  db=await openDatabase();
+  revision=await get('settings','revision');
+  const recovery=await get('recovery','header');
+  if(recovery)await recoverChanges({...recovery,dir:s.dir});
+  const key=await get('settings','wrapped');
+  // Another device may have enabled age since this browser last opened
+  // the space. Inspect the envelope before showing a previously plain cache.
+  let remoteKey;
+  if(!key && s.dir && await s.dir.queryPermission({mode:'read'}).catch(()=>'denied')==='granted'){
+    const file=await fileAt(s.dir,markerName).catch(()=>null);
+    // Our STORE archives start with the first file name at byte 30.
+    if(file && (await file.slice(30,41).text())==='key.txt.age'){
+      remoteKey=unpackSnapshot(new Uint8Array(await file.arrayBuffer())).key;
+    }
+  }
+  if(key||remoteKey){
+    stepPage('enterSpace',picker);
+    stepForm.append(identity(s));
+    const input=field('password','space-password','password',true);
+    finishStep('enterSpace',async()=>{
+      const worker=await openKey(key||remoteKey,input.value);
+      if(!key){
+        try {
+          const found=await inspectSpace(s.dir);
+          if(!found||!sameKey(remoteKey,found.packet.key))fail('changedRemote');
+          await decodeSnapshot(found.packet,worker,s.id);
+          await enterSpace(s,null,null,null,{box:worker,key:remoteKey});
+        }finally{if(worker!==vault)worker.close();}
+      }else await enterSpace(s,worker,key);
+    });
+  }else{
+    if(s.secure)fail('modeMismatch');
+    await enterSpace(s,null,null);
+  }
+}
+async function assertFolder(dir,doc=null,secure=false){
+  let marker=false,store;
+  for await(const [name,entry] of dir.entries()){
+    if(entry.kind==='file'&&['.DS_Store','desktop.ini'].includes(name))continue;
+    if(name===markerName&&entry.kind==='file')marker=true;
+    else if(name==='attachments'&&entry.kind==='directory')store=entry;
+    else fail('badFolder');
+  }
+  if(!marker&&store)fail('badFolder');
+  if(doc){
+    if(!marker)fail('badFolder');
+    const expected=new Set([...snapshotObjects(doc).values()].map(f=>objectName(f,secure)));
+    if(store)for await(const [name,entry] of store.entries()){
+      if(entry.kind==='file'&&['.DS_Store','desktop.ini'].includes(name))continue;
+      if(entry.kind!=='file'||!expected.delete(name))fail('badFolder');
+    }
+    if(expected.size)fail('fileMissing');
+  }
+  return marker;
+}
+async function inspectSpace(dir){
+  if(!await assertFolder(dir))return null;
+  try{
+    const file=await fileAt(dir,markerName);
+    const data=await file.arrayBuffer();
+    return {packet:unpackSnapshot(new Uint8Array(data)),fingerprint:await digest(data),stamp:stamp(file)};
+  }catch{fail('badFolder');}
+}
+async function chooseFolder(dir){
+  dir??=await window.showDirectoryPicker({id:'collist-sync',mode:'readwrite'});
+  await access(dir,true);
+  const list=await registry();
+  roomFor(list);
+  for(const s of list)if(await s.dir.isSameEntry(dir))fail('duplicateSpace');
+  const found=await inspectSpace(dir),fresh=!found;
+  let doc;
+  if(found&&!found.packet.key){
+    doc=await decodeSnapshot(found.packet,null);
+    roomFor(list,doc.id);
+    await assertFolder(dir,doc,false);
+  }
+  stepPage(fresh?'newSpace':'connectSpace',picker);
+  const folder=el('div','folder-name');
+  folder.append(icon('folder'),el('strong','',dir.name));
+  stepForm.append(folder);
+  if(doc)stepForm.append(identity(doc));
+  const profile=fresh?profileFields({title:dir.name,icon:'folder'}):null;
+  const protect=fresh?checkField('protectSpace','space-encrypt'):null;
+  const pass=field('password','space-password','password',!fresh&&!!found.packet.key);
+  const confirm=fresh?field('repeatPassword','space-repeat'):null;
+  const note=el('p','note',t('protectNote'));
+  if(fresh)stepForm.append(note);
+  function showPassword(){
+    const secure=fresh?protect.checked:!!found.packet.key;
+    pass.parentNode.hidden=!secure;
+    if(fresh)note.hidden=confirm.parentNode.hidden=!secure;
+  }
+  if(protect)protect.onchange=showPassword;
+  showPassword();
+  const interval=$('auto-interval').cloneNode(true),label=el('label','inline');
+  interval.id='space-interval';
+  interval.value='15';
+  label.append(el('span','',t('autoSync')),interval);
+  const explanation=el('p','note',t('autoHelp'));
+  interval.onchange=()=>{interval.dataset.chosen='1';explanation.textContent=t(+interval.value?'autoHelp':'manualNote')};
+  stepForm.append(label,explanation);
+  finishStep(fresh?'newSpace':'connect',async()=>{
+    const secure=fresh?protect.checked:!!found.packet.key;
+    const password=secure?readPassword(pass.id,confirm?.id):null;
+    const info=fresh?profile():null;
+    let key=found?.packet.key||null,box=null;
+    try{
+      if(secure){
+        if(fresh){box=ageWorker();key=await box.run('new',null,password);}
+        else box=await openKey(key,password);
+      }
+      const at=new Date().toISOString();
+      const state=fresh?{format:SPACE_FORMAT,id:crypto.randomUUID(),...info,version:crypto.randomUUID(),at,
+        items:[],history:[],conflicts:[],savedQueries:[]} : doc||await decodeSnapshot(found.packet,box);
+      const entry={id:state.id,dir,secure,pin:null,...spaceProfile(state)};
+      const source=await syncLock(dir,async()=>{
+        roomFor(await registry(),entry.id);
+        const current=await inspectSpace(dir);
+        if(fresh){
+          if(current)fail('changedRemote');
+          const payload=await encodeSnapshot(state,box,key);
+          if(await assertFolder(dir))fail('changedRemote');
+          await writeBytes(dir,markerName,payload,true);
+          const created=await inspectSpace(dir);
+          if(created?.fingerprint!==await digest(payload))fail('changedRemote');
+          return created;
+        }
+        if(current?.fingerprint!==found.fingerprint)fail('changedRemote');
+        await assertFolder(dir,state,secure);
+        return current;
+      });
+      await enterSpace(entry,box,key,{state,source,interval:+interval.value,explicit:!!interval.dataset.chosen});
+    }finally{if(box!==vault)box?.close();}
+  });
+}
+
+async function enterSpace(s,box,key,joining=null,adopt=null){
+  activeSpace=s;
+  vault=box;
+  wrapped=key;
+  try{
+    if(joining){
+      db?.close();
+      db=await openDatabase();
+      revision=await get('settings','revision');
+      const {state,source}=joining;
+      let rebuild=false;
+      if(revision!==undefined){
+        const priorKey=await get('settings','wrapped');
+        if(!priorKey&&key){
+          adopt={box,key};
+          vault=wrapped=key=null;
+        }else if(!sameKey(priorKey,key)){
+          // A disconnected device can miss a change of protection. Only
+          // rebuild a clean cache from the already authenticated snapshot.
+          if(await get('settings','hasChanges')||await get('recovery','header'))fail('modeMismatch');
+          rebuild=true;
+        }
+      }
+      if(revision===undefined||rebuild){
+        const prefs=rebuild?{wrapped:key}:{ui:{...ui,interval:joining.interval},language,wrapped:key};
+        const {items,history,conflicts:groups,savedQueries}=state;
+        const folder={id:s.id,dir:s.dir,name:s.dir.name,secure:s.secure,
+          fingerprint:source.fingerprint,stamp:source.stamp,at:new Date().toISOString(),cleanup:[]};
+        await persist({put:items.map(expand),replace:true,rebuild,prefs:{...prefs,savedQueries},
+          base:{items,conflicts:groups,savedQueries},history,groups,folder,remote:true});
+        timeline=[];
+      }
+    }
+    const items=await readDatabase(key);
+    if(!validSettings(settings)||!items.every(x=>validRecord(x)&&validFiles(x.files)))fail('dbUnsupported');
+    for(const item of items)item.parsed=parse(item.text,item.parsed);
+    if(joining){
+      if(joining.explicit&&ui.interval!==joining.interval){
+        ui.interval=joining.interval;
+        await persist({prefs:{ui}});
+      }
+      await registry(list=>{roomFor(list,s.id);list.push(s);});
+    }else{
+      const latest=(await registry()).find(x=>x.id===s.id);
+      if(!latest||!equal(latest.pin,s.pin))fail('otherTab');
+      if(latest.secure!==!!vault)await updateSpace({secure:!!vault});
+    }
+    loadIndex(items);
+    if(adopt){
+      try{await switchMode(adopt.box,adopt.key,false);}
+      catch(e){
+        if(joining)await unlinkSpace(s.id);
+        loadIndex([]);
+        throw e;
+      }
+    }
+    db.onversionchange=()=>{db.close();ready=false;toast('dbChanged',0);};
+    if(typeof BroadcastChannel==='function'){
+      tabs=new BroadcastChannel(spaceDB(s.id));
+      tabs.onmessage=receiveTab;
+    }
+    spaceBadge();
+    localize();
+    closeSpaces();
+    root.removeAttribute('data-launch');
+    ready=true;
+    query.readOnly=false;
+    viewport.removeAttribute('aria-busy');
+    refresh({bottom:true});
+    resetIdle();
+    focusInput();
+    // On first connection the verified snapshot is already the local base.
+    // Reconnecting must never push a pending edit just by choosing a folder.
+    const pull=joining&&!dirty&&joining.source.fingerprint!==link.fingerprint;
+    if(!joining&&ui.interval)await autoSync(++scheduleId,true);
+    else{
+      if(pull){
+        try{await synchronize(link,true);}
+        catch(e){syncToast(e.key||'dirError',true);}
+      }
+      planSync();
+    }
+  }catch(e){
+    if(ready)throw e;
+    vault?.close();
+    vault=wrapped=null;
+    timeline=[];conflicts=[];shards.clear();cached.clear();liveRefs.clear();baseline=link=null;
+    throw e;
+  }
+}
+function closeSpaces(){
+  chooser.close();
+  stepForm.replaceChildren();
+  spaceAction=backStep=null;
+  if(ready)focusInput();
+}
+async function leaveSpace(mode="list"){
+  if(importing||busyPanel||syncRunning||resolving||writeFailure||!ready)return;
+  if(editor)finishEdit(true);
+  await pending;
+  if(writeFailure)return;
+  ready=false;
+  root.setAttribute('data-launch','');
+  clearTimeout(lockTimer);
+  clearTimeout(syncTimer);
+  dismissFiles();
+  tabs?.close();
+  vault?.close();
+  vault=null;
+  db?.close();
+  sessionStorage.setItem('collist.picker',mode);
+  location.reload();
+}
+async function spaceOptions(){
+  if(!ready||screenLock.open||importing||syncRunning)return;
+  const list=await registry();
+  if(screenLock.open)return;
+  stepPage('spaces');
+  stepForm.append(identity(activeSpace));
+  const buttons=el('div','pair');
+  buttons.append(spaceButton('edit-space','modifySpace',()=>editSpace(false),'outline'),
+    spaceButton('switch-space','switchSpace',()=>leaveSpace(),'outline'));
+  stepForm.append(buttons);
+  const title=el('div','pair');
+  title.append(el('strong','note',t('spaceOrder')),el('small','',list.length+' / '+MAX_SPACES));
+  stepForm.append(title);
+  const rows=el('div','space-list');
+  list.forEach((s,i)=>{
+    const row=el('div','space-row');
+    if(s.id===activeSpace.id)row.classList.add('current');
+    row.append(identity(s));
+    shiftButtons(row,i,list.length,d=>spaceTask(async()=>{
+      await registry(entries=>{
+        const at=entries.findIndex(x=>x.id===s.id);
+        if(at>=0&&entries[at+d])entries.splice(at+d,0,entries.splice(at,1)[0]);
+      });
+      await spaceOptions();
+    }));
+    rows.append(row);
+  });
+  const add=spaceButton('add-space','addSpace',async()=>{
+    // Hand the selected directory to a clean page. Neither keys nor record
+    // data are passed through storage when switching workspaces.
+    const dir=await window.showDirectoryPicker({id:'collist-sync',mode:'readwrite'});
+    if(screenLock.open||writeFailure||!chooser.open)return;
+    for(const s of list)if(await s.dir.isSameEntry(dir))fail('duplicateSpace');
+    const token='pending.'+crypto.randomUUID();
+    await requestValue(registryDB.transaction('registry','readwrite').objectStore('registry').put(dir,token));
+    await leaveSpace(token);
+  },'major');
+  add.disabled=list.length>=MAX_SPACES||!canPick;
+  stepForm.append(rows,add,spaceButton('delete-space','deleteSpace',()=>editSpace(true),'danger'));
+}
+function editSpace(remove){
+  stepPage(remove?'deleteSpace':'modifySpace',spaceOptions);
+  let profile,erase;
+  if(remove){
+    stepForm.append(identity(activeSpace));
+    const note=el('p','note',t('forgetNote'));
+    stepForm.append(note);
+    erase=checkField('deleteFolder','delete-folder');
+    const danger=el('div','delete-warning');
+    danger.append(el('strong','',t('deleteWarn')),el('p','',t('deleteCloud')));
+    const prompt=el('p','',t('deleteParent',link.dir.name));
+    prompt.hidden=!!link.dir.remove;
+    prompt.id='parent-prompt';
+    danger.append(prompt);
+    danger.hidden=true;
+    stepForm.append(danger);
+    erase.onchange=()=>{danger.hidden=!erase.checked;note.hidden=erase.checked};
+  }else profile=profileFields(activeSpace);
+  if(vault)field('password','confirm-space-password','password',remove);
+  finishStep(remove?'deleteSpace':'saveChanges',async()=>{
+    if(syncRunning||staleTab||writeFailure)fail('otherTab');
+    const pass=vault?readPassword('confirm-space-password'):null;
+    const {dir,id}=link,hard=remove&&erase.checked;
+    let parent;
+    if(hard&&!$('parent-prompt').hidden){
+      parent=await window.showDirectoryPicker({id:'collist-parent',mode:'readwrite',startIn:dir});
+      const child=await parent.getDirectoryHandle(dir.name);
+      if(!await child.isSameEntry(dir))fail('deleteFailed');
+    }
+    if(vault)await checkPassword(pass);
+    await pending;
+    if(screenLock.open||!chooser.open)fail('otherTab');
+    const info=remove?null:profile();
+    if(hard||!remove){
+      await access(dir,true);
+      await syncLock(dir,async()=>{
+        const source=await inspectSpace(dir);
+        if(!source||!sameKey(source.packet.key,wrapped))fail('modeMismatch');
+        const state=await decodeSnapshot(source.packet,vault,id);
+        await assertFolder(dir,state,!!vault);
+        if(hard){
+          if(parent&&!await (await parent.getDirectoryHandle(dir.name)).isSameEntry(dir))fail('deleteFailed');
+          if(screenLock.open||!chooser.open)fail('otherTab');
+          try{
+            if(parent)await parent.removeEntry(dir.name,{recursive:true});
+            else await dir.remove({recursive:true});
+          }catch{
+            if(!parent)$('parent-prompt').hidden=false;
+            fail('deleteFailed');
+          }
+        }else{
+          const payload=await encodeSnapshot({...state,...info,version:crypto.randomUUID(),at:new Date().toISOString()},vault,wrapped);
+          if((await inspectSpace(dir))?.fingerprint!==source.fingerprint)fail('changedRemote');
+          if(screenLock.open||!chooser.open)fail('otherTab');
+          await writeBytes(dir,markerName,payload,false);
+          await updateSpace(info);
+        }
+      });
+    }
+    if(remove){
+      if(!hard&&screenLock.open)return;
+      await unlinkSpace(id);
+      if(hard){
+        db.close();
+        await requestValue(indexedDB.deleteDatabase(spaceDB(id)));
+      }
+      await leaveSpace();
+    }else{closeSpaces();toast('nameChanged');}
+  },remove);
+}
+$('current-space').onclick=e=>{e.stopPropagation();leaveSpace()};
+$('lock-picker').onclick=()=>leaveSpace();
+$('spaces-close').onclick=()=>{if(!spaceBusy)closeSpaces()};
+$('space-lang').onclick=()=>spaceTask(async()=>{
+  language=language==='ru'?'en':'ru';
+  rememberLanguage();
+  localize();
+  await picker();
+});
+chooser.oncancel=e=>{
+  e.preventDefault();
+  if(!spaceBusy){
+    if(backStep)spaceTask(backStep);
+    else if(ready)closeSpaces();
+  }
+};
+chooser.addEventListener('keydown',e=>e.stopPropagation());
+stepForm.onsubmit=e=>{e.preventDefault();if(spaceAction)spaceTask(spaceAction)};
+async function bootSpaces(){
+  query.readOnly=true;
+  viewport.setAttribute('aria-busy','true');
+  try{
+    language=localStorage.getItem('collist.launch.language')==='en'?'en':'ru';
+    const mode=sessionStorage.getItem('collist.picker');
+    sessionStorage.removeItem('collist.picker');
+    localize();
+    const list=await registry();
+    if(!mode&&list.length===1&&!list[0].pin&&!list[0].secure){
+      try{await chooseSpace(list[0]);return;}
+      catch(e){await picker();spaceMessage(e.key||'spaceMoved');return;}
+    }
+    await picker();
+    if(mode?.startsWith('pending.')){
+      const store=registryDB.transaction('registry','readwrite').objectStore('registry');
+      const req=store.get(mode);
+      store.delete(mode);
+      const dir=await requestValue(req);
+      if(dir)await spaceTask(()=>chooseFolder(dir));
+    }
+  }catch(e){
+    stepPage('spaces');
+    spaceMessage(e.key||'dbFailed');
+  }
+}
 const panel = $('options'), screenLock = $('screen-lock');
 let pinInfo = null, lockTimer, activity = Date.now(), busyPanel = false, incomingFile = null;
 const pinTimes = [5,15,30,60];
-const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('collist-local') : null;
 const encode = s => new TextEncoder().encode(s);
 const decode = b => new TextDecoder('utf-8',{fatal:true}).decode(b);
 class OperationError extends Error {
@@ -4195,7 +4995,6 @@ function resetSecrets() {
 function closeOptions() {
   panel.close();
   incomingFile = null;
-  candidate = null;
   resetSecrets();
   if (!screenLock.open) focusInput();
 }
@@ -4205,10 +5004,9 @@ function showOptions(page,file = null) {
 
   resetSecrets();
   incomingFile = file;
-  candidate = null;
   const transfer = page === 'transfer', isPin = page === 'pin', local=page==='vault';
   $('panel-title').textContent = t(transfer ? file ? 'import' : 'export' : local ? 'localDB' : isPin ? 'pinSetup' : 'syncSetup');
-  $('vault-form').hidden=$('erase-local').hidden=$('erase-form').hidden=true;
+  $('vault-form').hidden=true;
   $('pin-pane').hidden = !isPin;
   $('folder-pane').hidden = isPin || transfer || local;
   $('transfer-pane').hidden = !transfer;
@@ -4232,7 +5030,7 @@ function showOptions(page,file = null) {
   else if (isPin) $(pinInfo ? 'old-pin' : 'new-pin').focus();
   else if(local)$('vault-password').focus();
   else if(transfer)$('export-format').focus();
-  else $(link?.dir?'run-sync':'choose').focus();
+  else $('run-sync').focus();
 }
 $('panel-close').onclick=()=>{if(!busyPanel)closeOptions()};
 panel.oncancel = e => { e.preventDefault(); if (!busyPanel) closeOptions(); };
@@ -4249,17 +5047,6 @@ function pinConfirmField() {
   $('pin-again').hidden = Boolean(pinInfo && !$('new-pin').value);
 }
 $('new-pin').oninput = pinConfirmField;
-// PIN and encryption passwords are independent. The verifier is salted
-// and is itself encrypted when the database is locked with age.
-async function storePin(value,box) {
-  if(!value||!box)return value;
-  return protect({...value,hash:[...value.hash],salt:[...value.salt]},box);
-}
-async function readPin(value){
-  if(!value)return null;
-  const data=await revealData(value);
-  return {...data,hash:new Uint8Array(data.hash),salt:new Uint8Array(data.salt)};
-}
 async function pinVerifier(pin,salt) {
   const key = await crypto.subtle.importKey('raw',encode(pin),'PBKDF2',false,['deriveBits']);
   const bytes = await crypto.subtle.deriveBits({name:'PBKDF2',salt,hash:'SHA-256',iterations:600000},key,256);
@@ -4287,7 +5074,7 @@ function changePin(remove) {
       next = {salt,hash,numeric:pin ? /^\d+$/.test(pin) : current.numeric,minutes:Number($('idle-time').value),hint:$('hint').value.trim().slice(0,50)};
     }
     if (current !== pinInfo || screenLock.open) return;
-    await persist({prefs:{pinInfo:next}});
+    await updateSpace({pin:next});
     pinInfo = next;
     tabs?.postMessage('security');
     updateButtons();
@@ -4316,6 +5103,7 @@ function lockScreen(broadcast = true) {
   root.setAttribute('data-locked','');
   closePopup();
   dismissFiles();
+  if(chooser.open)closeSpaces();
   if($('help').open)$('help').close();
   if(menu.matches(':popover-open'))menu.hidePopover();
 
@@ -4388,12 +5176,12 @@ for (const name of ['focus','pageshow','visibilitychange']) {
 
   });
 }
-if (tabs) tabs.onmessage = async ({data}) => {
+async function receiveTab({data}) {
   if (!db) return;
   if(data==='reload'){location.reload();return;}
   if (data === 'lock' && pinInfo) lockScreen(false);
   if (data === 'security') {
-    pinInfo=await readPin(await get('settings','pinInfo'));
+    pinInfo=(await registry()).find(s=>s.id===activeSpace.id)?.pin;
     if (pinInfo) {
       if (screenLock.open) $('unlock-hint').textContent = pinInfo.hint ? t('hintPrefix',pinInfo.hint) : '';
       else lockScreen(false);
@@ -4414,41 +5202,12 @@ function progress(n,total) {
   meter.value=n;
   $('vault-count').textContent=Math.round(100*n/meter.max)+'%';
 }
-function unlockVault() {
-  const lock=$('vault-gate');
-  lock.oncancel=e=>e.preventDefault();
-  lock.showModal();
-  $('gate-secret').focus();
-  return new Promise(resolve=>{
-    $('vault-login').onsubmit=async e=>{
-      e.preventDefault();
-      if ($('gate-submit').disabled) return;
-      $('gate-error').textContent=t('processing');
-      $('gate-submit').disabled=true;
-      const worker=ageWorker();
-      const pass=$('gate-secret').value;
-      $('gate-secret').value='';
-      try {
-        await worker.run('open',wrapped.slice(),pass);
-        vault=worker;
-        lock.close();
-        resolve();
-      } catch {
-        worker.close();
-        $('gate-error').textContent=t('badPassword');
-        $('gate-secret').focus();
-      } finally { $('gate-submit').disabled=false; }
-    };
-  });
-}
 function vaultView() {
   $('vault-again').hidden=!!vault;
   $('vault-note').textContent=t(vault?'vaultWarn':'vaultHelp');
   $('vault-apply').textContent=t(vault?'disableVault':'enableVault');
   $('vault-progress').hidden=true;
   $('vault-count').textContent='';
-  $('erase-local').hidden=false;
-  $('erase-form').hidden=true;
   $('vault-form').hidden=false;
 }
 // Rebuild the local snapshot only for a change of mode or age identity.
@@ -4481,7 +5240,6 @@ async function switchMode(next,newKey,convertFolder) {
     details.push([key,await protect(value,next)]);
   }
   const folder=link?{...link,secure:!!next}:null;
-  const savedPin=await storePin(pinInfo,next);
   progress(++done,total);
   const commit=async()=>{
     if(staleTab || writeFailure) fail('otherTab');
@@ -4490,7 +5248,6 @@ async function switchMode(next,newKey,convertFolder) {
       for(const name of ['records','sealed','private','activity','objects',journalStore])store(name).clear();
       const prefs=store('settings');
       prefs.delete('savedQueries');
-      if(savedPin)prefs.put(savedPin,'pinInfo');else prefs.delete('pinInfo');
       if(newKey)prefs.put(newKey,'wrapped');else prefs.delete('wrapped');
       if(savedFolder)prefs.put(savedFolder,'folder');
       if(!next)for(const item of items)store('records').put(item);
@@ -4498,7 +5255,7 @@ async function switchMode(next,newKey,convertFolder) {
         for(const [k,v] of values)store(name).put(v,k);
     });
   };
-  if(folder && convertFolder)await rewriteFolder(folder.dir,next,newKey,false,commit,folder);
+  if(folder && convertFolder)await rewriteFolder(folder.dir,next,newKey,commit,folder);
   else await commit();
   vault?.close();
   vault=next;
@@ -4506,6 +5263,7 @@ async function switchMode(next,newKey,convertFolder) {
   wrapped=newKey;
   shards=groups;
   syncError='';
+  await updateSpace({secure:!!vault});
   progress(total,total);
   tabs?.postMessage('reload');
   updateButtons();
@@ -4541,70 +5299,6 @@ $('vault-form').onsubmit=e=>{
       closeOptions();
       toast(vault?'vaultEnabled':'vaultDisabled');
     } finally {if(next!==vault)next?.close();}
-  });
-};
-$('erase-local').onclick=()=>{
-  resetSecrets();
-  $('vault-form').hidden=$('erase-local').hidden=true;
-  $('erase-form').hidden=false;
-  $('erase-scope').value='browser';
-  for(const option of $('erase-scope').options)option.disabled=option.value!=='browser'&&!link;
-  $('erase-auth').hidden=!vault;
-  $('erase-yes').checked=false;
-  $('erase-final').disabled=true;
-  tell('');
-};
-$('erase-yes').onchange=()=>{$('erase-final').disabled=!$('erase-yes').checked};
-$('erase-scope').onchange=()=>{
-  $('erase-yes').checked=false;
-  $('erase-final').disabled=true;
-  resetSecrets();
-};
-$('erase-form').onsubmit=e=>{
-  e.preventDefault();
-  if(!$('erase-yes').checked)return;
-  panelTask('moving',async()=>{
-    const scope=$('erase-scope').value;
-    if(!['browser','folder','both'].includes(scope))fail('folderInvalid');
-    const eraseLocal=scope!=='folder', eraseRemote=scope!=='browser';
-    const pass=vault?readPassword('erase-password'):null;
-    resetSecrets();
-    if(eraseRemote)await access(link?.dir,true);
-    await pending;
-    if(staleTab || writeFailure || syncRunning)fail('otherTab');
-    if(vault)await checkPassword(pass);
-    // Hydrate all local-only references BEFORE removing their only remote copy.
-    if(!eraseLocal)for(const f of referred(liveRefs,timeline,conflicts).values())
-      await getBlob(f,true);
-    const commit=()=>transaction(stores,store=>{
-      if(eraseLocal)for(const name of stores)store(name).clear();
-      else {
-        for(const key of ['folder','folderHandle','hasChanges'])store('settings').delete(key);
-        store('private').delete('base');
-        store(journalStore).clear();
-      }
-    });
-    if(eraseRemote)await rewriteFolder(link.dir,null,null,true,commit);
-    else await commit();
-    tabs?.postMessage('reload');
-    if(eraseLocal){
-      // The destructive transaction is complete. A beforeunload prompt here
-      // would allow returning to obsolete data after the user confirmed deletion.
-      ready=false;
-      query.readOnly=true;
-      setBusy(false);
-      vault?.close();
-      document.body.hidden=true;
-      location.reload();
-      return;
-    }
-    link=baseline=syncLast=null;
-    dirty=false;
-    planSync();
-    syncError='';
-    updateButtons();
-    closeOptions();
-    toast('erasedFolder');
   });
 };
 // File names never enter the model. Only trusted, built-in media types get a preview.
@@ -4645,7 +5339,7 @@ async function inspectFile(blob,f) {
   const starts=(...seq)=>seq.every((v,i)=>bytes[i]===v);
   const s=String.fromCharCode(...bytes);
   const head=Array.from(bytes.subarray(0,4),n=>n.toString(16).padStart(2,'0')).join('');
-  if (s.startsWith('MZ') || starts(127,69,76,70) || ['feedface','feedfacf','cefaedfe','cffaedfe','cafebabe','bebafeca'].includes(head)) fail('unsafeFile');
+  if ((s.startsWith('MZ') && (f.ext!=='txt'||bytes.includes(0))) || starts(127,69,76,70) || ['feedface','feedfacf','cefaedfe','cffaedfe','cafebabe','bebafeca'].includes(head)) fail('unsafeFile');
   const iso=s.slice(4,8)==='ftyp', zip=starts(80,75,3,4)||starts(80,75,5,6);
   const media=s.startsWith('RIFF')?s.slice(8,12):'';
   const ogg=s.startsWith('OggS');
@@ -4707,9 +5401,9 @@ async function shareObjects(merged,before) {
     if(id!==file.id&&cached.has(file.id)&&!cached.has(id))transfers.set(id,file);
   }
   function canonical(item) {
-    if(!item?.file)return item;
-    const file=use(item.file);
-    return file===item.file?item:{...item,file};
+    if(!item?.files.length)return item;
+    const files=item.files.map(use);
+    return files.some((f,i)=>f!==item.files[i])?{...item,files}:item;
   }
   if(before.size||local.size){
     merged.items=merged.items.map(canonical);
@@ -4764,60 +5458,231 @@ function downloadAttachment(blob,f) {
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
-async function getBlob(f,allowPaused=false) {
+async function getBlob(f) {
   await pending;
   let data=await get('objects',f.id);
   if (data) data=await unwrapBlob(data,vault);
-  else data=await fetchObject(f,allowPaused);
+  else data=await fetchObject(f);
   await checkObject(data,f);
   if(!cached.has(f.id))await persist({files:new Map([[f.id,data]])});
   return data.slice(0,data.size,f.type);
 }
-// An attachment chosen in the search field belongs to its unsaved draft.
-// Store the record and bytes in a single transaction on Enter.
-let draftMeta=null;
-let draftFile=null;
+// File contents are immutable. Replacing a TXT creates a new revision, leaving
+// shared attachments, old versions and pending conflicts untouched.
+let draftFile=null,manager=null;
+const managerDialog=$('file-manager'),noteDialog=$('new-note');
+function validFiles(list){
+  return Array.isArray(list)&&list.length<=MAX_FILES&&list.every(validFile)&&
+    new Set(list.map(f=>f.digest)).size===list.length&&new Set(list.map(f=>f.id)).size===list.length;
+}
+const partBlobs=parts=>new Map(parts.filter(x=>x.blob).map(x=>[x.f.id,x.blob]));
 function updateClips(){
-  const add=$('query-attach'), staged=$('query-staged');
-  const written=!!query.value.trim();
-  if(!written){draftFile=null;draftMeta=null;}
-  if(!draftFile&&currentToast?.key==='staged')toast('',0);
-  add.hidden=!!editor || !written || !!draftFile;
-  staged.hidden=!!editor || !draftFile;
-  if(editor) {
-    const button=editor.node.querySelector('#add-attachment');
-    if(button)button.hidden=!editor.input.value.trim();
+  const clip=$('query-attach');
+  $('clear-search').hidden=!query.value.length;
+  clip.hidden=!!editor;
+  clip.querySelector('span').textContent=draftFile?.length||'';
+  clip.classList.toggle('filled',!!draftFile);
+  if(editor){
+    const add=editor.node.querySelector('#add-attachment');
+    add.replaceChildren(icon('clip'),String(editor.parts.length||''));
   }
 }
-function clearDraft(){
-  draftFile=null;
-  updateClips();
-}
-$('query-attach').onclick=e=>{
-  e.stopPropagation();
-  if(!ready||importing||editor||draftFile||!query.value.trim()||!tabEditable())return;
-  closePopup();
-  attachmentRequest={draft:true};
-  $('attachment-input').click();
-};
-$('query-staged').onclick=e=>{
+function clearDraft(){draftFile=null;updateClips();}
+$('clear-search').onclick=e=>{
   e.stopPropagation();
   if(importing)return;
   clearDraft();
-  updateEnter();
+  clearSearch();
+  queryChanged(false);
   focusInput();
 };
+$('query-attach').onclick=e=>{e.stopPropagation();manageFiles(null)};
+function manageFiles(id){
+  if(!ready||importing||review||screenLock.open||!tabEditable()||manager)return;
+  closeFileMenu();
+  closePopup();
+  const editing=!!editor&&editor.id===id;
+  if(editor&&!editing)return;
+  const row=id?index.get(id)?.item:null;
+  const parts=editing?editor.parts:row?row.files.map(f=>({f})):draftFile||[];
+  manager={parts:parts.slice(),row,editing,busy:false};
+  refreshManager();
+  managerDialog.showModal();
+}
+function closeManager(){
+  if(!manager)return;
+  manager=null;
+  if(noteDialog.open)noteDialog.close();
+  if(managerDialog.open)managerDialog.close();
+  $('note-input').value='';
+  $('parts').replaceChildren();
+  $('attachment-input').value='';
+  $('add-text').disabled=false;
+  managerDialog.inert=false;
+  if(!screenLock.open)focusInput();
+}
+function errorForPart(e){
+  const key=e.key||'saveFailed';
+  const box=$(noteDialog.open?'note-error':'part-error');
+  box.hidden=false;
+  box.textContent=t(key,MAX_FILES);
+}
+function refreshManager(){
+  const m=manager,list=m.parts;
+  $('part-count').textContent=list.length+' / '+MAX_FILES;
+  $('draft-note').hidden=!!m.row&&!m.editing;
+  $('part-error').textContent='';
+  $('pick-parts').disabled=$('new-text').disabled=list.length>=MAX_FILES;
+  const host=$('parts');
+  host.replaceChildren();
+  list.forEach((part,i)=>{
+    const row=el('div','space-row');
+    const b=button('part-preview',null,fileInfo(part.f));
+    b.attachment=part.f;
+    b.stagedPart=part;
+    b.append(el('small','',String(i+1)),el('strong','',part.f.ext),el('span','',fileInfo(part.f).split('\n')[0].split(' · ').at(-1)));
+    b.onclick=()=>openObject(b);
+    row.append(b);
+    shiftButtons(row,i,list.length,d=>{
+      list.splice(i+d,0,list.splice(i,1)[0]);
+      refreshManager();
+    });
+    const del=button('danger',null,t('removeObject'));
+    del.append(icon('x'));
+    del.onclick=()=>{list.splice(i,1);refreshManager()};
+    row.append(del);
+    host.append(row);
+  });
+}
+function applyManager(){
+  if(!manager||manager.busy||screenLock.open)return;
+  const {row,editing,parts}=manager;
+  if(editing)editor.parts=parts;
+  else if(!row)draftFile=parts.length?parts:null;
+  else{
+    const files=parts.map(x=>x.f);
+    if(files.length&&!row.text.trim())return errorForPart({key:'needText'});
+    if(!equal(files,row.files)){
+      if(row!==index.get(row.id)?.item)return errorForPart({key:'otherTab'});
+      changeRecords([{...row,files,updated:new Date().toISOString()}],[],{follow:row.id,files:partBlobs(parts)});
+    }
+  }
+  closeManager();
+  drawInputs();
+}
+function checkPart(parts,part,previous){
+  if(parts.some(p=>p!==previous&&p.f.digest===part.f.digest))fail('dupFile');
+}
+async function partOf(file){
+  const f=await describeFile(file);
+  return {f,blob:file.slice(0,file.size,f.type)};
+}
+const textPart=text=>partOf(new File([text],'text.txt',{type:formats.txt}));
+$('pick-parts').onclick=()=>$('attachment-input').click();
+$('attachment-input').onchange=async e=>{
+  const m=manager,batch=[...e.target.files];
+  e.target.value='';
+  if(!m||m.busy||!batch.length)return;
+  m.busy=managerDialog.inert=true;
+  try{
+    if(m.parts.length+batch.length>MAX_FILES)fail('fileLimit');
+    const parts=[...m.parts];
+    for(const file of batch){
+      const part=await partOf(file);
+      if(manager!==m)return;
+      checkPart(parts,part);
+      parts.push(part);
+    }
+    m.parts=parts;
+    refreshManager();
+  }catch(e){if(manager===m)errorForPart(e)}
+  finally{if(manager===m)m.busy=managerDialog.inert=false;}
+};
+function openNote(){
+  if(!manager||manager.busy||manager.parts.length>=MAX_FILES)return;
+  $('note-input').value='';
+  $('note-error').hidden=true;
+  fitTextFrame(noteDialog);
+  noteDialog.showModal();
+  $('note-input').focus();
+}
+function cancelNote(){
+  if(manager?.busy)return;
+  noteDialog.close();
+  $('note-input').value='';
+}
+$('new-text').onclick=openNote;
+$('cancel-text').onclick=cancelNote;
+$('note-form').onsubmit=async e=>{
+  e.preventDefault();
+  const m=manager;
+  if(!m||m.busy)return;
+  m.busy=$('add-text').disabled=true;
+  try{
+    const part=await textPart($('note-input').value);
+    if(manager!==m)return;
+    if(m.parts.length>=MAX_FILES)fail('fileLimit');
+    checkPart(m.parts,part);
+    m.parts.push(part);
+    noteDialog.close();
+    $('note-input').value='';
+    refreshManager();
+  }catch(e){if(manager===m)errorForPart(e)}
+  finally{m.busy=$('add-text').disabled=false;}
+};
+$('cancel-parts').onclick=closeManager;
+$('apply-parts').onclick=applyManager;
+for(const d of [noteDialog,managerDialog]){
+  const close=d===noteDialog?cancelNote:closeManager;
+  d.addEventListener('keydown',e=>e.stopPropagation());
+  d.oncancel=e=>{e.preventDefault();if(!manager?.busy)close()};
+  lightDismiss(d,close,()=>!manager?.busy);
+}
+async function saveText(view){
+  const {b,original}=view.edit;
+  if(activeView!==view||screenLock.open||importing||!tabEditable())return;
+  if(view.node.value===original){closeViewer();return}
+  $('save-text').disabled=true;
+  try{
+    const part=await textPart(view.node.value);
+    if(activeView!==view||screenLock.open)return;
+    if(b.stagedPart){
+      const list=manager.parts;
+      const i=list.indexOf(b.stagedPart);
+      if(i<0)fail('otherTab');
+      checkPart(list,part,b.stagedPart);
+      list[i]=part;
+      refreshManager();
+    }else{
+      const row=index.get(b.rowId)?.item;
+      if(!row||!row.files.includes(b.attachment))fail('otherTab');
+      const files=row.files.map(f=>f===b.attachment?part.f:f);
+      if(!validFiles(files))fail('dupFile');
+      const changed={...row,files,updated:new Date().toISOString()};
+      importing=true;
+      try{
+        await persist({put:[changed],files:partBlobs([part])});
+        remember({restore:[row],discard:[]});
+        itemOrder.set(changed,itemOrder.get(row));
+        applyRecords([changed],[],{follow:row.id},true);
+      }finally{importing=false;}
+    }
+    if(view===activeView)closeViewer();
+  }catch(e){
+    $('text-error').textContent=t(e.key||'saveFailed');
+    $('text-error').hidden=false;
+  }finally{$('save-text').disabled=false;}
+}
 async function commitDraft() {
   const file=draftFile;
   const text=query.value;
   if(!file || !text.trim() || !tabEditable() || !ready || importing || editor)return;
   importing=true;
   query.readOnly=true;
-  $('query-staged').disabled=true;
   try {
     const item=newItem(text);
-    item.file=draftMeta || await describeFile(file);
-    await persist({put:[item],files:new Map([[item.file.id,file.slice(0,file.size,item.file.type)]])});
+    item.files=file.map(p=>p.f);
+    await persist({put:[item],files:partBlobs(file)});
     clearSelection();
     remember({restore:[],discard:[item.id]});
     clearSearch();
@@ -4827,7 +5692,6 @@ async function commitDraft() {
   finally{
     importing=false;
     query.readOnly=false;
-    $('query-staged').disabled=false;
     focusInput();
   }
 }
@@ -4836,58 +5700,8 @@ function plainText(f){
   return plainExtensions.has(f.ext)||f.type.startsWith('text/');
 }
 
-let attachmentRequest=null, fileButton=null, menuTimer, longTimer, held=false;
+let fileButton=null, menuTimer, longTimer, held=false;
 const fileMenu=$('attachment-menu');
-function attachTo(id,initial=false) {
-  closeFileMenu();
-  if (importing || !tabEditable() || !index.has(id)) return;
-  if (initial ? (!editor || editor.id!==id || index.get(id).item.file) : !index.get(id).item.file) return;
-  attachmentRequest={id,initial};
-  $('attachment-input').click();
-}
-$('attachment-input').onchange=async e=>{
-  const file=e.target.files[0], wanted=attachmentRequest;
-  e.target.value='';
-  attachmentRequest=null;
-  if (!file || !wanted || screenLock.open || !tabEditable() || importing) return;
-  if(wanted.draft){
-    if(editor||!query.value.trim()||draftFile)return;
-    try {
-      const current=query.value;
-      const meta=await describeFile(file);
-      if(editor||current!==query.value||draftFile||screenLock.open||importing)return;
-      draftMeta=meta;
-      draftFile=file;
-    } catch(e) {toast(e.key||'unsafeFile',5500);return;}
-    clearSelection();
-    paintVisible();
-    updateClips();
-    toast('staged');
-    focusInput();
-    return;
-  }
-  const {id,initial}=wanted;
-  const old=index.get(id)?.item;
-  if (!old || (initial && editor?.id!==id)) return;
-  importing=true;
-  const text=initial?editor.input.value:old.text;
-  if(!text.trim()){importing=false;toast('needText');return;}
-  if (initial) editor.input.readOnly=true;
-  try {
-    const fileMeta=await describeFile(file);
-    const item={...old,text,file:fileMeta,parsed:parse(text,old.parsed),updated:new Date().toISOString()};
-    await persist({put:[item],files:new Map([[fileMeta.id,file.slice(0,file.size,fileMeta.type)]])});
-    if (initial) { editor=null; clearSelection(); closePopup(); }
-    remember({restore:[old],discard:[]});
-    itemOrder.set(item,itemOrder.get(old));
-    applyRecords([item],[],{follow:id},true);
-  } catch(e) { toast(e.key||'saveFailed',5500); }
-  finally {
-    importing=false;
-    if (editor) editor.input.readOnly=false;
-    focusInput();
-  }
-};
 function closeFileMenu() {
   clearTimeout(menuTimer);
   clearTimeout(longTimer);
@@ -4911,17 +5725,16 @@ function openFileMenu(b) {
 fileMenu.onpointerenter=()=>clearTimeout(menuTimer);
 fileMenu.onpointerleave=e=>{ if(e.pointerType==='mouse')hideSoon(); };
 $('object-download').onclick=()=>openObject(fileButton,true);
-$('object-replace').onclick=()=>attachTo(fileButton.rowId);
+$('object-replace').onclick=()=>manageFiles(fileButton.rowId);
 $('object-remove').onclick=()=>{
-  const id=fileButton.rowId,item=index.get(id)?.item;
+  const f=fileButton.attachment,id=fileButton.rowId,item=index.get(id)?.item;
   closeFileMenu();
-  if (item?.file && !importing && !review) changeRecords([{...item,file:null,updated:new Date().toISOString()}],[],{follow:id});
+  if (item?.files.includes(f) && !importing && !review) changeRecords([{...item,files:item.files.filter(x=>x!==f),updated:new Date().toISOString()}],[],{follow:id});
 };
-function attachmentIcon(item) {
-  const f=item.file, b=button('attachment',null,fileInfo(f));
+function attachmentLabel(item,f) {
+  const b=button('attachment',f.ext,fileInfo(f));
   b.attachment=f;
   b.rowId=item.id;
-  b.append(icon(category(f)));
   b.setAttribute('aria-haspopup','menu');
   b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!e.buttons) openFileMenu(b);};
   b.onpointerleave=e=>{if(e.pointerType==='mouse')hideSoon();else clearTimeout(longTimer);};
@@ -4944,6 +5757,50 @@ document.addEventListener('keydown',e=>{
 viewport.addEventListener('scroll',closeFileMenu);
 window.addEventListener('resize',closeFileMenu);
 const viewer=$('viewer'),miniPlayer=$('mini-player'),documents=new Set();
+// Keep the opposite edge fixed during a drag. A shared frame lasts until reload.
+let textFrame=null;
+function fitTextFrame(box){
+  if(!textFrame||!box.classList.contains('txt-dialog')){
+    for(const k of ['width','height','inset','margin'])box.style.removeProperty(k);
+    return;
+  }
+  const width=Math.min(textFrame.width,innerWidth-24);
+  const height=Math.min(textFrame.height,innerHeight-24);
+  const left=Math.max(12,Math.min(textFrame.left,innerWidth-width-12));
+  const top=Math.max(12,Math.min(textFrame.top,innerHeight-height-12));
+  Object.assign(box.style,{margin:'0',inset:top+'px auto auto '+left+'px',width:width+'px',height:height+'px'});
+}
+for(const box of [noteDialog,viewer]){
+  for(const edge of ['n','s','e','w','ne','nw','se','sw']){
+    const handle=el('span','txt-edge');
+    handle.dataset.edge=edge;
+    handle.setAttribute('aria-hidden','true');
+    handle.onpointerdown=e=>{
+      if(e.button!==0||!e.isPrimary)return;
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      const start=box.getBoundingClientRect(),style=getComputedStyle(box);
+      const minW=parseFloat(style.minWidth),minH=parseFloat(style.minHeight);
+      handle.onpointermove=move=>{
+        if(move.pointerId!==e.pointerId)return;
+        const dx=move.clientX-e.clientX,dy=move.clientY-e.clientY;
+        let {left,right,top,bottom}=start;
+        if(edge.includes('w'))left=Math.max(12,Math.min(left+dx,right-minW));
+        if(edge.includes('e'))right=Math.min(innerWidth-12,Math.max(right+dx,left+minW));
+        if(edge.includes('n'))top=Math.max(12,Math.min(top+dy,bottom-minH));
+        if(edge.includes('s'))bottom=Math.min(innerHeight-12,Math.max(bottom+dy,top+minH));
+        textFrame={left,top,width:right-left,height:bottom-top};
+        fitTextFrame(box);
+      };
+      handle.onlostpointercapture=()=>{handle.onpointermove=null};
+    };
+    handle.ondblclick=()=>{textFrame=null;fitTextFrame(box)};
+    box.append(handle);
+  }
+}
+window.addEventListener('resize',()=>{
+  for(const box of [noteDialog,viewer])if(box.open&&box.classList.contains('txt-dialog'))fitTextFrame(box);
+});
 let viewId=0,activeView=null,mini=null;
 const playerPaths={
   play:'M7 4v16l13-8Z',pause:'M7 5h3v14H7zM14 5h3v14h-3z',
@@ -5044,11 +5901,13 @@ function closeViewer(){
   releaseMedia(activeView);
   activeView=null;
   $('view-download').onclick=null;
+  $('save-text').onclick=null;
   $('view-info').textContent='';
   if(viewer.open)viewer.close();
   resumeMini();
 }
 function dismissFiles(){
+  closeManager();
   closeMini();
   closeViewer();
   closeFileMenu();
@@ -5079,13 +5938,22 @@ function mountPlayer(view,host,full) {
 }
 function present(view) {
   activeView=view;
+  const isTxt=view.f.ext==='txt';
+  viewer.classList.toggle('txt-dialog',isTxt);
+  viewer.classList.toggle('panel',isTxt);
+  fitTextFrame(viewer);
   $('view-info').textContent=fileInfo(view.f);
   $('view-download').onclick=()=>downloadAttachment(view.blob,view.f);
   $('view-detach').hidden=!view.playable;
+  $('save-text').hidden=!view.edit;
+  $('text-error').hidden=true;
+  $('save-text').disabled=false;
+  $('save-text').onclick=()=>saveText(view);
   const host=$('media');
   if(view.playable)mountPlayer(view,host,true);
   else host.append(view.node ??= el('span','',t('noView')));
   viewer.showModal();
+  if(view.edit)view.node.focus();
 }
 function showMini() {
   if(!activeView?.playable||screenLock.open)return;
@@ -5214,8 +6082,8 @@ async function openObject(b,download=false) {
   if(!download&&!w)holdMini();
   const session=++viewId;
   try {
-    if(!cached.has(f.id)) fileMessage('loadingObject');
-    const blob=await getBlob(f);
+    if(!b.stagedPart?.blob&&!cached.has(f.id)) fileMessage('loadingObject');
+    const blob=b.stagedPart?.blob||await getBlob(f);
     if(screenLock.open || session!==viewId) { w?.close(); return; }
     fileMessage('');
     if(download) {downloadAttachment(blob,f);return;}
@@ -5226,10 +6094,19 @@ async function openObject(b,download=false) {
     if(plainText(f)){
       const text=await blob.text();
       if(session!==viewId||screenLock.open)return;
-      const pre=el('pre','',text);
-      pre.tabIndex=0;
-      pre.dir='auto';
-      view.node=pre;
+      if(f.ext==='txt' && !review && (b.stagedPart || index.get(b.rowId)?.item.files.includes(f))){
+        const area=el('textarea','text-pad');
+        area.spellcheck=false;
+        area.setAttribute('aria-label',t('editTxt'));
+        area.value=text;
+        view.edit={b,original:area.value};
+        view.node=area;
+      }else{
+        const pre=el('pre','',text);
+        pre.tabIndex=0;
+        pre.dir='auto';
+        view.node=pre;
+      }
     }else if(tag){
       const node=view.node=el(tag);
       if(view.playable){
@@ -5261,6 +6138,7 @@ async function openObject(b,download=false) {
   }
 }
 function fileMessage(key) {
+  if(managerDialog.open){$('part-error').textContent=key?t(key):'';return;}
   if(review) $('review-note').textContent=key?t(key):'';
   else toast(key,4200);
 }
@@ -5720,6 +6598,7 @@ async function restoreJournal(header,box) {
 async function recoverChanges(header) {
   const lock=$('vault-gate');
   $('gate-error').textContent=t('recovery');
+  $('gate-cancel').onclick=()=>{sessionStorage.setItem('collist.picker','list');location.reload()};
   $('gate-secret').closest('label').hidden=!header.key;
   $('gate-secret').required=!!header.key;
   lock.oncancel=e=>e.preventDefault();
@@ -5755,7 +6634,7 @@ async function recoverChanges(header) {
 }
 async function folderOperation(dir,box,key,action) {
   const header={dir,key,wasSecure:!!vault};
-  await transaction([journalStore],s=>s(journalStore).put(header,'header'));
+  await transaction([journalStore],s=>s(journalStore).put({key,wasSecure:!!vault},'header'));
   async function replace(target,name,original,payload) {
     const before=original?await digest(original):null,after=payload?await digest(payload):null;
     const blob=!original?null:vault||!box?new Blob([await original.arrayBuffer()]):await wrapBlob(original,box);
@@ -5794,15 +6673,15 @@ async function managedFolder(dir) {
   catch(e){if(e.name!=='NotFoundError'||files.size)fail('fileMissing')}
   const names=new Map();
   if(objects)for await(const name of objects.keys()){
-    if(!managedName(name))continue;
+    if(!managedName(name))fail('orphanFile');
     const id=name.slice(0,36),file=files.get(id);
     if(!file||names.has(id))fail('orphanFile');
-    if(name!==objectName(file)&&(vault||name!==objectName(file,true)))fail('orphanFile');
+    if(name!==objectName(file))fail('orphanFile');
     names.set(id,name);
   }
   return {marker,doc,files,objects,names};
 }
-async function rewriteFolder(dir,next,newKey,erase,commit,commitFolder) {
+async function rewriteFolder(dir,next,newKey,commit,commitFolder) {
   await syncLock(dir,async()=>{
     const {marker,doc,files,objects,names}=await managedFolder(dir);
     await folderOperation(dir,vault||next,wrapped||newKey,async replace=>{
@@ -5813,9 +6692,9 @@ async function rewriteFolder(dir,next,newKey,erase,commit,commitFolder) {
         if(!bytes)fail('fileMissing');
         const plain=await unwrapBlob(bytes,vault);
         await checkObject(plain,f);
-        const converted=erase?null:await mediaBytes(plain,f,next);
+        const converted=await mediaBytes(plain,f,next);
         if(converted&&!next&&await digest(converted)!==f.digest)fail('badObject');
-        if(erase||name===nextName)await replace(objects,name,bytes,converted);
+        if(name===nextName)await replace(objects,name,bytes,converted);
         else{
           // Both names are journaled. A failed transfer must not remove
           // the only good copy or leave a plain file after encryption.
@@ -5824,7 +6703,7 @@ async function rewriteFolder(dir,next,newKey,erase,commit,commitFolder) {
         }
         progress(++n,files.size+1);
       }
-      const payload=erase?null:await encodeSnapshot(doc,next,newKey);
+      const payload=await encodeSnapshot(doc,next,newKey);
       await replace(dir,markerName,marker,payload);
 
       if(payload&&commitFolder){
@@ -5835,12 +6714,6 @@ async function rewriteFolder(dir,next,newKey,erase,commit,commitFolder) {
       }
       await commit();
     });
-    if(erase && objects){
-      try{
-        for await(const name of objects.keys())return;
-        await dir.removeEntry('attachments');
-      }catch{/* An empty directory can be retained by the file provider. */}
-    }
   });
 }
 
@@ -5858,18 +6731,6 @@ function managedName(name) {
   if(typeof name!=='string')return false;
   const dot=name.indexOf('.');
   return dot===36&&uuid.test(name.slice(0,dot))&&Object.hasOwn(formats,name.slice(dot+1));
-}
-// Inspect directory names without loading the contents of lazy attachments.
-// A plain object still named .bin can be renamed at sync after checking its
-// bytes against the current snapshot. Never treat an unrelated file as ours.
-async function plainBins(store,known) {
-  const bins=new Set();
-  for await(const name of store.keys()){
-    if(!name.endsWith('.bin'))continue;
-    const id=name.slice(0,-4),f=known.get(id);
-    if(f&&fileExtension(f)!=='bin')bins.add(id);
-  }
-  return bins;
 }
 const sameKey = (a,b) => !a && !b || !!a && !!b && a.length===b.length && a.every((v,i)=>v===b[i]);
 function unpackSnapshot(bytes) {
@@ -5897,23 +6758,14 @@ async function encodeSnapshot(state,box,key) {
 async function decodeSnapshot(packet,box,id) {
   if (!!box!==!!packet.key) fail('modeMismatch');
   const bytes = box ? await box.run('decrypt',packet.payload.slice()) : packet.payload;
-  const doc = JSON.parse(decode(bytes));
-  validateSnapshot(doc);
+  let doc;
+  try {doc=JSON.parse(decode(bytes));validateSnapshot(doc);}
+  catch(e){if(e.key)throw e;fail('folderInvalid');}
   if (id && doc.id!==id) fail('folderInvalid');
   return doc;
 }
-async function describe(dir) {
-  const file=await fileAt(dir,markerName);
-  if (!file) {
-    for await(const n of dir.keys()) if(!['.DS_Store','desktop.ini'].includes(n))fail('folderExists');
-    return {dir,secure:!!vault,fresh:true};
-  }
-  const {key}=unpackSnapshot(new Uint8Array(await file.arrayBuffer()));
-  if (!key && vault) fail('modeMismatch');
-  return {dir,secure:!!key,fresh:false,key,needPass:!sameKey(key,wrapped)};
-}
-async function fetchObject(f,allowPaused=false) {
-  if(!link?.dir || link.paused && !allowPaused) fail('fileMissing');
+async function fetchObject(f) {
+  if(!link?.dir) fail('fileMissing');
   await access(link.dir,true);
   const dir=await link.dir.getDirectoryHandle('attachments');
   const stored=await fileAt(dir,objectName(f));
@@ -5934,7 +6786,7 @@ async function folderSettings(folder,worker=vault) {
   const {dir,...info}=folder;
   return protect(info,worker);
 }
-let link=null,candidate=null,syncRunning=false,syncError='',syncLast=null;
+let link=null,syncRunning=false,syncError='',syncLast=null;
 // This scheduler belongs to the local browser. Only an interactive sync
 // may request directory permission or prompt for a different key.
 let syncTimer, pulseTimer, scheduleId=0;
@@ -5968,15 +6820,10 @@ $('auto-notify').onchange=e=>{
   ui.notify=e.target.checked;
   save({prefs:{ui}});
 };
-function resumeSchedule(){
-  const last=Date.parse(link?.at)||Date.now();
-  const elapsed=Math.max(0,Date.now()-last);
-  planSync(Math.max(1500,ui.interval*60000-elapsed));
-}
 function planSync(delay=ui.interval*60000) {
   clearTimeout(syncTimer);
   const ticket=++scheduleId;
-  if(ready&&ui.interval&&link&&!link.paused)
+  if(ready&&ui.interval&&link)
     syncTimer=setTimeout(()=>autoSync(ticket),delay);
 }
 const stamp=file=>file.size+'-'+file.lastModified;
@@ -5984,7 +6831,7 @@ function deferSync() {
   return importing||syncRunning||busyPanel||resolving||editor||drag||pendingFile||draftFile||
     (review&&historical.size)||panel.open||screenLock.open||document.querySelector('dialog[open]')||unwritten;
 }
-async function autoSync(ticket) {
+async function autoSync(ticket,opening=false) {
   if(ticket!==scheduleId)return;
   if(deferSync())return planSync(15000);
   const folder=link;
@@ -5996,8 +6843,8 @@ async function autoSync(ticket) {
       await access(folder.dir,false);
       const file=await fileAt(folder.dir,markerName);
       if(!file)fail('folderInvalid');
-      if(stamp(file)===folder.stamp||(folder.fingerprint&&await digest(file)===folder.fingerprint)){
-        folder.stamp=stamp(file);
+      if((!opening&&stamp(file)===folder.stamp)||(folder.fingerprint&&await digest(file)===folder.fingerprint)){
+        folder.stamp=stamp(file);if(opening){syncLast=new Date().toISOString();updateStatus();}
         if(syncError&&folder===link&&ticket===scheduleId){
           syncError='';
           updateStatus();
@@ -6007,7 +6854,7 @@ async function autoSync(ticket) {
     }
     if(ticket!==scheduleId||folder!==link)return;
     if(deferSync())return planSync(15000);
-    await synchronize(folder,null,true);
+    await synchronize(folder,true);
   }catch(e){
     if(folder!==link&&ticket!==scheduleId)return;
     syncError=e.key||'dirError';
@@ -6022,13 +6869,13 @@ function statusText() {
   if(staleTab)return t('otherTab');
   if(writeFailure)return t('saveFailed');
   if(syncRunning)return t('syncing');
-  if(!link||link.paused)return t('syncDisabled');
+  if(!link)return t('syncDisabled');
   if(syncError)return t(syncError);
   if(dirty)return t('localChanges');
   return syncLast||link.at?t('lastSynced',creationLabel(syncLast||link.at)):t('syncNow');
 }
 function updateStatus() {
-  const b=$('sync'),active=link&&!link.paused;
+  const b=$('sync'),active=link;
   b.title=active?t('syncNow')+' · '+statusText():t('syncSetup');
   b.setAttribute('aria-label',b.title);
   b.disabled=syncRunning;
@@ -6046,45 +6893,19 @@ function updateStatus() {
   $('settings-btn').title=label;
   $('settings-btn').setAttribute('aria-label',label);
   $('last-sync').textContent=statusText();
-  $('run-sync').textContent=t(link?.paused?'resumeSync':'syncNow');
+  $('run-sync').textContent=t('syncNow');
   $('run-sync').hidden=!link?.dir;
-  $('disconnect').hidden=!!link?.paused;
-  for(const name of ['run-sync','disconnect','choose'])$(name).disabled=syncRunning;
+  $('run-sync').disabled=syncRunning;
 }
 function folderView() {
-  candidate=null;
   scheduleView();
   resetSecrets();
-  $('link-form').hidden=true;
-  $('pick-folder').hidden=false;
-  $('choose').hidden=!canPick;
   $('folder-state').hidden=!link;
   if(link){
     $('directory').textContent=link.name;
     $('protection').textContent=t(link.secure?'syncProtected':'syncPlain');
   }
-  $('folder-help').textContent=t(!canPick?'folderUnsupported':link?'switchHelp':'newFolderHelp');
-  $('choose-text').textContent=t(link?'switchFolder':'chooseFolder');
   updateStatus();
-}
-function displayCandidate(info) {
-  candidate=info;
-  $('folder-state').hidden=$('pick-folder').hidden=true;
-  $('link-form').hidden=false;
-  $('chosen').textContent=info.dir.name;
-  $('sync-secret').hidden=!info.needPass;
-  $('link-explain').textContent=(info.fresh?'':t('folderJoin')+' ')+t(info.needPass?'joinSecure':info.secure?'folderSecure':'folderPlain');
-  if(info.needPass)setTimeout(()=>$('sync-password').focus(),0);
-}
-async function restoreDirectory(current) {
-  try {
-    const dir=await get('settings','folderHandle');
-    if(current!==link)return;
-    if(!dir||dir.kind!=='directory')fail('reselect');
-    current.dir=dir;
-  }catch{syncError='reselect'}
-  updateStatus();
-  resumeSchedule();
 }
 async function access(dir,ask) {
   const mode={mode:'readwrite'};
@@ -6113,17 +6934,17 @@ async function writeBytes(dir,name,bytes,isNew) {
 }
 function equal(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function validateSnapshot(doc) {
-  if(doc?.format!=='Collist/3'||!uuid.test(doc.id)||!uuid.test(doc.version)||
+  if(doc?.format!==SPACE_FORMAT||!validProfile(doc)||!uuid.test(doc.id)||!uuid.test(doc.version)||
     !Array.isArray(doc.items)||!Array.isArray(doc.history)||doc.history.length>LIMIT||
     !Array.isArray(doc.conflicts)||!validSettings({...defaultSettings(),savedQueries:doc.savedQueries}))fail('folderInvalid');
   const ids=new Set(),fileIds=new Map();
   function validate(r) {
     expand(r);
-    if(r.file) {
+    for(const f of r.files) {
       if(!r.text.trim())fail('badObject');
-      const expected=fileIds.get(r.file.id);
-      if(expected && expected!==r.file.digest)fail('badObject');
-      fileIds.set(r.file.id,r.file.digest);
+      const expected=fileIds.get(f.id);
+      if(expected && expected!==f.digest)fail('badObject');
+      fileIds.set(f.id,f.digest);
     }
   }
   for(const item of doc.items) {
@@ -6175,24 +6996,14 @@ function mergeState(local,other,base) {
   return {items,conflicts:groups,history,savedQueries};
 }
 function snapshotObjects(doc) {return referred(refsOf(doc.items),doc.history,doc.conflicts);}
-async function publishObjects(dir,box,previous,files,staged,retire) {
+async function publishObjects(dir,box,previous,files,staged) {
   if(!files.size && !previous.size)return null;
   const store=await dir.getDirectoryHandle('attachments',{create:true});
-  const bins=!box&&previous.size?await plainBins(store,previous):new Set();
-  for(const id of bins){
-    const name=objectName({id},true);
-    if(!files.has(id)||await fileAt(store,objectName(files.get(id),false))){
-      const src=await fileAt(store,name);
-      if(!src)fail('fileMissing');
-      await checkObject(src,previous.get(id));
-      retire.add(name);
-    }
-  }
   for(const [id,f] of files) {
     const old=previous.get(id);
     const filename=objectName(f,!!box);
     if(old&&old.digest!==f.digest)fail('badObject');
-    if(old&&!bins.has(id)&&objectName(old,!!box)===filename)continue;
+    if(old&&objectName(old,!!box)===filename)continue;
     // A prior interrupted upload may already have the bytes.
     if(await fileAt(store,filename)) {
       const remote=await unwrapBlob(await fileAt(store,filename),box);
@@ -6201,7 +7012,7 @@ async function publishObjects(dir,box,previous,files,staged,retire) {
     }
     let raw;
     if(old) {
-      const source=bins.has(id)?objectName(old,true):objectName(old,!!box);
+      const source=objectName(old,!!box);
       const stored=await fileAt(store,source);
       if(!stored)fail('fileMissing');
       raw=await unwrapBlob(stored,box);
@@ -6217,9 +7028,8 @@ async function publishObjects(dir,box,previous,files,staged,retire) {
   }
   return store;
 }
-// If the initial upload fails, no new key is available to read its objects.
 // Roll back only our own writes while the snapshot is still unchanged.
-async function rollbackUpload(dir,name,original,staged,fresh) {
+async function rollbackUpload(dir,name,original,staged) {
   try {
     const current=await fileAt(dir,name);
     if((current?await digest(current):null)!==original) return;
@@ -6228,20 +7038,15 @@ async function rollbackUpload(dir,name,original,staged,fresh) {
       if(file&&await digest(file)===fingerprint)
         await store.removeEntry(filename);
     }
-    if(fresh) {
-      const store=await dir.getDirectoryHandle('attachments');
-      for await(const key of store.keys())return;
-      await dir.removeEntry('attachments');
-    }
   }catch {/* Leave any independently changed or inaccessible data alone. */}
 }
 function syncLock(dir,action) {
   return navigator.locks?navigator.locks.request('collist-folder-'+dir.name,action):action();
 }
-async function synchronize(info,pass,automatic=false) {
+async function synchronize(info,automatic=false) {
   if(syncRunning||importing||resolving||screenLock.open) return;
   if(staleTab||writeFailure)fail(staleTab?'otherTab':'saveFailed');
-  const {dir,secure,fresh}=info;
+  const {dir,secure}=info;
   syncRunning=importing=true;
   query.readOnly=true;
   updateStatus();
@@ -6251,25 +7056,15 @@ async function synchronize(info,pass,automatic=false) {
     await pending;
     if(staleTab||writeFailure)fail(staleTab?'otherTab':'saveFailed');
     await syncLock(dir,async()=>{
+      await assertFolder(dir);
       const name=markerName, file=await fileAt(dir,name);
-      if(!!file===!!fresh)fail('folderInvalid');
-      if(fresh && !(await describe(dir)).fresh)fail('folderExists');
-      const bytes=file?await file.arrayBuffer():null;
-      const original=bytes?await digest(bytes):null;
-      const packet=bytes?unpackSnapshot(new Uint8Array(bytes)):null;
-      const key=packet?packet.key:wrapped;
-      if(!!key!==secure || (info.key && !sameKey(info.key,key)))fail('modeMismatch');
-      if(!sameKey(key,wrapped)){
-        if(!key||!info.needPass||!pass)fail('modeMismatch');
-        if(vault)await checkPassword(pass);
-        box=await openKey(key,pass);
-      }
-      const remote=packet ? await decodeSnapshot(packet,box,info.id) :
-        {id:crypto.randomUUID(),format:'Collist/3',version:crypto.randomUUID(),items:[],savedQueries:[],history:[],conflicts:[]};
-      if(box!==vault){
-        if(link && link.id!==remote.id)fail('modeMismatch');
-        await switchMode(box,key,false);
-      }
+      if(!file || info.id!==activeSpace.id)fail('folderInvalid');
+      const bytes=await file.arrayBuffer(),original=await digest(bytes);
+      const packet=unpackSnapshot(new Uint8Array(bytes)),key=packet.key;
+      if(!!key!==secure||!sameKey(key,wrapped)) fail('modeMismatch');
+      const remote=await decodeSnapshot(packet,box,info.id);
+      const profile=spaceProfile(remote);
+      if(!equal(profile,spaceProfile(activeSpace)))await updateSpace(profile);
       const local={items:Array.from(index.values(),r=>compact(r.item)),history:timeline,conflicts,savedQueries:settings.savedQueries};
       const base=link?.id===remote.id?baseline:null;
       const merged=mergeState(local,remote,base);
@@ -6279,17 +7074,17 @@ async function synchronize(info,pass,automatic=false) {
       const at=new Date().toISOString(),staged=[];
       let objects, fingerprint=original, observed;
       try {
-        const changed=fresh||!equal(merged.items,remote.items)||!equal(merged.history,remote.history)||
+        const changed=!equal(merged.items,remote.items)||!equal(merged.history,remote.history)||
           !equal(merged.conflicts,remote.conflicts)||!equal(merged.savedQueries,remote.savedQueries);
 
         const version=changed?crypto.randomUUID():remote.version;
-        const state={format:'Collist/3',id:remote.id,version,at,...merged};
-        objects=await publishObjects(dir,box,before,after,staged,expired);
+        const state={format:SPACE_FORMAT,...profile,id:remote.id,version,at,...merged};
+        objects=await publishObjects(dir,box,before,after,staged);
         if(changed) {
           const payload=await encodeSnapshot(state,box,key);
           const current=await fileAt(dir,name);
           if((current?await digest(current):null)!==original||staleTab)fail('changedRemote');
-          await writeBytes(dir,name,payload,!!fresh);
+          await writeBytes(dir,name,payload,false);
           fingerprint=await digest(payload);
         }
         // Read back even on a pull. Only commit the merge if the bytes
@@ -6298,12 +7093,12 @@ async function synchronize(info,pass,automatic=false) {
         observed=await fileAt(dir,name);
         if(!observed||await digest(observed)!==fingerprint||staleTab)fail('changedRemote');
       }catch(e){
-        await rollbackUpload(dir,name,original,staged,fresh);
+        await rollbackUpload(dir,name,original,staged);
         throw e;
       }
       for(const [id,f] of before)if(!after.has(id))expired.add(objectName(f,secure));
       for(const f of after.values())expired.delete(objectName(f,secure));
-      const folder={id:remote.id,dir,name:dir.name,secure,paused:false,stamp:stamp(observed),fingerprint,at,cleanup:[...expired]};
+      const folder={id:remote.id,dir,name:dir.name,secure,stamp:stamp(observed),fingerprint,at,cleanup:[...expired]};
       const shared={items:merged.items,conflicts:merged.conflicts,savedQueries:merged.savedQueries};
       const put=[],remove=[],incoming=[],remaining=new Set(index.keys());
       for(const r of merged.items){
@@ -6344,7 +7139,6 @@ async function synchronize(info,pass,automatic=false) {
       syncFeedback(automatic,retained);
     });
   }catch(e){
-    if(box&&box!==vault)box.close();
     syncError=e.key||'dirError';
     throw new OperationError(syncError);
   }finally{
@@ -6355,31 +7149,12 @@ async function synchronize(info,pass,automatic=false) {
   }
 }
 function syncShortcut(){
-  if(!link?.dir||link.paused){showOptions('folder');return;}
+  if(!link?.dir){showOptions('folder');return;}
   synchronize(link).catch(e=>syncToast(e.key||'dirError',true));
 }
-$('choose').onclick=()=>panelTask('',async()=>{
-  const dir=await window.showDirectoryPicker({id:'collist-sync',mode:'readwrite'});
-  displayCandidate(await describe(dir));
-});
-$('pick-cancel').onclick=()=>{tell('');folderView()};
-$('link-form').onsubmit=e=>{
-  e.preventDefault();
-  panelTask('syncing',async()=>{
-    const pass=candidate.needPass?readPassword('sync-password'):null;
-    resetSecrets();
-    await synchronize(candidate,pass);
-    closeOptions();
-  });
-};
 $('run-sync').onclick=()=>panelTask('syncing',async()=>{
   await synchronize(link);
   closeOptions();
-});
-$('disconnect').onclick=()=>panelTask('',async()=>{
-  await persist({folder:{...link,paused:true}});
-  planSync();
-  folderView();
 });
 
 const menu=$('settings-menu');
@@ -6413,6 +7188,7 @@ menu.addEventListener('click',e=>{
       language=language==='ru'?'en':'ru';
       localize();
       save({prefs:{language}});
+      rememberLanguage();
     }else toolbarAction(b.id);
     if(review){reviewLabels();refreshReview(true);}
     b.focus({preventScroll:true});
@@ -6422,6 +7198,7 @@ menu.addEventListener('click',e=>{
   switch(b.id){
     case 'menu-export':showOptions('transfer');break;
     case 'import':$('file').click();break;
+    case 'setup-spaces':spaceOptions();break;
     case 'setup-sync':showOptions('folder');break;
     case 'setup-pin':showOptions('pin');break;
     case 'setup-vault':showOptions('vault');break;
@@ -6488,7 +7265,7 @@ if(window.visualViewport){
   screenSize();
 }
 localize();
-start();
+bootSpaces();
 })();
 </script>
 </body>
