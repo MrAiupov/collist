@@ -10,8 +10,9 @@
 
 **Поиск и ввод — в одном поле.** Результаты появляются по мере ввода. `Enter` добавляет запись, двойной щелчок открывает её для редактирования.
 
-![Collist — светлая тема](/assets/screenshot-ru-light.png)
-![Collist — тёмная тема](/assets/screenshot-ru-dark.png)
+| Светлая тема | Тёмная тема |
+|:---:|:---:|
+| [![Collist — Светлая тема](/assets/screenshot-ru-light.png)](/assets/screenshot-ru-light.png) | [![Collist — Тёмная тема](/assets/screenshot-ru-dark.png)](/assets/screenshot-ru-dark.png) |
 
 ### Где хранится коллекция
 
