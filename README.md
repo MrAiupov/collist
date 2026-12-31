@@ -1,95 +1,168 @@
 # Collist
 
-Collist, from *collection list*: a collection manager in a single file. Download [`index.html`](index.html) and open it in your browser. Works offline, no installation or registration.
-
 Language: **English** · [Русский](README.ru.md)
+
+**Collist** (short for *collection list*) is a micro-note collection manager in a single HTML file, with local storage, encryption, and one field for both search and entry. It is designed for quick notes with labels: films, series and anime you have watched; books you have read; collections on any subject; medication logs, readings, habits and expenses. You can attach text notes, images, audio, video and other files to entries. Keep longer, full-length notes in Obsidian, Logseq or Notion if you like, and use Collist for the ongoing stream of short entries.
+
+1. Download [index.html](index.html) and open it in a desktop browser. Collist works offline, with no installation or sign-up.
+2. Choose a separate empty folder, give your space a name and click **Create space**. If you already have a collection, choose the folder containing `collist.zip`.
+3. Type, for example, `@Alex recommended #watchlist !film Resident Evil (2026) rating:8` and press `Enter`. Later, typing `Alex` or `watchlist` is enough to find it, even if you have forgotten the film's title.
+
+**Search and entry in one field.** Results appear as you type. Press `Enter` to add an entry; double-click an entry to edit it.
 
 ![Collist — светлая тема](/assets/screenshot-en-light.png)
 ![Collist — тёмная тема](/assets/screenshot-en-dark.png)
 
+### Where your collection lives
 
-## Philosophy
+The `index.html` file contains the app's HTML, CSS and JavaScript. Collist has no server of its own. Every change is saved immediately to [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API), a local database in your browser. Collist writes changes to the folder you selected when it syncs through the [File System Access API](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access). To move to another computer, take [index.html](index.html) and the data folder with you.
 
-A collection takes years to build and must survive a computer change, a service shutdown and a change of taste. That is why there are no accounts, servers or databases here: one HTML file, your entries live in your browser, and the "Export" button saves everything to JSON or TXT that read fine without Collist. The simpler the format, the longer it lives.
+**Without encryption**, anyone who can read the [browser database](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#client-side-databases) or the files in the folder can access the contents. **With [age](https://github.com/FiloSottile/age) encryption**, Collist protects entries, lists, history, conflicts and attachments in both locations. To search and display entries, Collist decrypts them in the tab's memory. Locking the screen with a PIN hides the interface but leaves the session open. To end the session, return to the space list or close the tab.
 
-Collist follows the [file over app](https://stephango.com/file-over-app) philosophy of Steph Ango (one of the developers of Obsidian): apps are ephemeral, files remain. An application will someday become obsolete; your notes, if kept in a simple readable format, will not.
+Collist is built around Steph Ango's [File over app](https://stephango.com/file-over-app) principle. Browsers and folder-access rules may change over the next 10, 20 or 30 years. Keep TXT and JSON backups outside your working folder. They can be read without Collist.
 
-## Format
+### One line per entry
 
-One entry is one line, a title is enough. `!type` goes first, `#tags` anywhere, `due:` and `rating:` are optional.
+A title is enough. Types (`!`), tags (`#`) and mentions (`@`) help you find entries by different criteria. From a search perspective, they are all labels; they differ in their prefixes and how they are used.
 
-    !movie Arrival #sci-fi rating:9
-    !series Twin Peaks #watching
-    !anime Cowboy Bebop #to-watch
-    !book Dune #sci-fi rating:9,5
-    !bookmark Wikipedia https://en.wikipedia.org
-    !finance Movie ticket $15 #expenses
-    !task Return a book to the library due:2027-01-15 @Alex
+```text
+!film Arrival #sci_fi rating:9
+!series Twin Peaks #watching
+!anime Cowboy Bebop #watchlist
+!book Dune #sci_fi rating:9.5 !film
+!music Concert 2027-01-12 @Lena
+!bookmark Reference https://en.wikipedia.org https://en.wiktionary.org
+!expenses Cinema ticket $12 #spending
+!task !* Return the library book @Alex due:2027-01-15
+```
 
-An entry can have several types: write `!book !movie` in a row, and the entry lands in both.
+The creation date appears on the left. Hover over it to see the time, if one was saved. Next comes the checkbox, if present, followed by the text in the order you entered it.
 
-Mentions: `@Alex` is slightly highlighted in the text and found by search as an ordinary word. Mentions are clickable like tags and types: a click puts @Alex into the search field and shows all entries with this mention. A mention is an at sign preceded by a space or the start of the line, so `mail@example.com` stays an email. Email addresses are clickable too: a click opens the mail client. While typing after `@`, Collist suggests names of already existing mentions: pick with the arrows and insert with Enter.
+<details>
+<summary>Entry syntax, autocomplete and links</summary>
 
-This is how movies, series, anime, books, music, bookmarks, expenses, tasks and any other lists are kept: one base instead of ten apps.
+- Types, tags and mentions can appear anywhere on a line. Separate them with spaces. The Dune entry above can be found by either `!book` or `!film`. A standalone `!` or `#` remains an ordinary character.
+- Names can contain English and Russian letters, digits 0–9 and underscores within a word. Examples include `!sci_fi`, `#2027` and `@Alex_Smith`. In `#money,`, the comma remains ordinary text. `!film_` is recognised as the type `!film`, while `!_film` remains plain text.
+- Put `@` at the beginning of a line or after a space. Type `@Al`, choose a familiar name with `↑` and `↓`, then press `Enter`. Collist also suggests types and tags. To save a new entry without accepting a suggestion, press `Ctrl+Enter`.
+- Clicking an email address such as `mail@example.org` opens your email app. You can add several `https://` or `http://` links to an entry. Short site names appear in the line. Hover over a site name to see its full address. Copying a line preserves every URL in full.
+- Ratings can use a decimal point or comma. A due date must be a calendar date in `YYYY-MM-DD` format. If you enter multiple ratings or due dates, the first value of each kind is used for sorting.
+- Both `rating:9` and `рейтинг:9`, and `due:2027-01-15` and `срок:2027-01-15`, work in either interface language. Search also understands `type` / `тип` and `tag` / `тег`. Label names stay exactly as you enter them, so `!book` and `!книга` are different types.
 
-## Columns and rows
+</details>
 
-Left to right: Date, Checkbox, Title, Tags, Rating, Due. The date shows when the entry was created and is muted so as not to distract from the content.
+### Search and order
 
-Types sit right before the title, and titles of all rows start on the same vertical line even when an entry has no types.
+Combine words and filters in any order, separated by spaces. Click a type, tag, mention or date to add it to the search. Click `?` to open the help.
 
-Tags line up in one row from right to left: the first tag at the right edge, the ones that do not fit are cut off on the left. Hover over the tags or the title, and a layer will unfold over the row with the full content: all tags and the whole title.
+| Search | Matches |
+| --- | --- |
+| `#sci_fi rating:>=9` | Arrival and Dune |
+| `@Alex` | Entries mentioning Alex |
+| `!*open due:2027-01` | Incomplete tasks due in January 2027 |
+| `!book file:pdf` | Books with a PDF attached |
+| `архив:да` | Archived entries only |
 
-The width of the Title and Tags columns can be changed by dragging the border between the headers; the chosen width is remembered. The Date, Checkbox, Rating and Due columns stay at their minimal width.
+By default, entries are ordered from oldest to newest. Pinned entries stay at the bottom, next to the entry field. In search results, this rule applies to entries matching the query. When sorting by due date or rating, entries without a value stay at the top of their group. Click again to reverse the sort direction for the other entries.
 
-A pinned entry stands at the bottom of the list, next to the search field, under any sorting.
+**Overview** brings together all types, tags and mentions in a space. The number beside a label shows how many times it appears in entries, including archived ones. History and Conflicts are not included. Find a label in the Overview window and click it to open matching entries. In **Settings**, you can hide the Overview button from the top bar or restore it.
 
-## Search and order
+### Lists
 
-As you type, Collist searches by words, tags, types and mentions. The query `#sci-fi rating:>=9` finds "Arrival" and "Dune", `due:<2027` shows everything overdue, `@Alex` gathers entries with this mention.
+Enter `!film`, choose a sort order and click `+`. Name the list “Movies” and choose an icon and color. If you set **Required attribute** to `!film`, simply open “Movies”, type `Resident Evil` and press `Enter`. Collist adds `!film Resident Evil`. You can use a tag, a mention or any text as the attribute, or leave the field empty.
 
-By default entries stand by creation date: new ones at the bottom, next to the search field. Sorting by due date or rating puts entries with a value at the bottom and keeps entries without one above; the sorting direction changes the order only among those that have a value.
+You can save up to 30 lists in a space. Pinned lists appear beside the sort control. Open a list to restore its query and sort order. Searching within a list narrows the results. Click `×` beside the query to leave the list.
 
-A selected row is copied whole by `Ctrl+C`: the creation date and the text of the entry.
+When the entry field is empty, the button in place of `+` opens **Lists**. This window is also available in Settings. You can rename a list, change its icon or color, reorder it or unpin it. Your entries remain unchanged.
 
-The `+` button above the search saves a query, for example `#watching`, together with its sorting: picking a saved query returns you to both the search and its sorting. Up to 5 saved queries in total; remove an unneeded one with the cross on it.
+### Working with your collection
 
-## Tasks and archive
+<details>
+<summary>Tasks, selection and the archive</summary>
 
-Mark a done task with a checkmark, and the entry will remember the completion date. Select entries and press `Del`: a window opens where buttons are chosen with the left and right arrows and confirmed with Enter, for example "To archive". Return an entry by removing `#archive`. A double click opens the entry for editing.
+Add `!*` as a separate word anywhere on a line. Check the box to record the completion date. `Ctrl+Space` toggles the checkbox for the selected tasks.
 
-## Data
+Click an entry to select it. Hold `Shift` to select a range or `Ctrl` (`⌘` on Mac) to select individual entries. The buttons next to `+` let you pin, unpin, archive or immediately delete the selected entries. Press `Del` to open the actions menu. Choose an action with `←` or `→`, confirm with `Enter` or close the menu with `Esc`.
 
-Everything is stored in your browser, so make backups. The "Export" button works in two formats: JSON and TXT.
+**Archive** adds the tag `#архив`. Archived entries are hidden from the main list and appear above other entries in search results. Find them with `#архив`, select them and click **Unarchive**, or remove the tag while editing an entry.
 
-JSON is a full copy of the collection: all entries with all their properties, including dates, pinning and completion checkmarks. "Import" restores everything whole or adds only entries.
+`Ctrl+C` copies selected entries in display order, including their creation dates and original text. In the list, each press of `Ctrl+Z` undoes one action. The last 50 actions remain available until the page is reloaded. In the entry field, undo applies to text edits. On Mac, you can use `⌘` instead of `Ctrl` for copy and undo.
 
-TXT is what a human reads as is, and a convenient path for mass entry: write the entries by hand in an ordinary txt file, one per line, following the markup, and import. Collist checks every line by the same rules as manual input: if at least one line has a markup error, the import is rejected entirely with the number of the offending line, so no junk gets into the collection. The creation date at the start of a line is recognized and does not get into the entry text. TXT export outputs entries exactly as `Ctrl+C` copies them.
+</details>
 
-The markup understands both languages regardless of the interface language: `!book` and `!книга`, `#tag` and `#тег`, `rating:9` and `рейтинг:9`, `due:2027-01-15` and `срок:2027-01-15` — both variants work.
+<details>
+<summary>Attachments, text notes and the mini player</summary>
 
-### Line markup: elements of a line
+Click the paperclip while entering or editing an entry. In the **Add file** window, choose up to 10 different files, or click `txt` to write a longer note for the entry. Set the order with the arrows, click **Done** and press `Enter` to save the entry.
 
-    2026-12-19 15:30:07 !movie Arrival #sci-fi rating:9 due:2027-01-15 @Alex
+Click a file extension after the text. Collist previews text, images, audio and video; PDFs open in a separate tab. TXT files open in read-only mode. **Copy** copies the entire text. To edit it, click **Edit**, make your changes and click **Save**. Drag an edge or corner of the TXT window to resize it; its center stays in place. Double-click an edge to restore the original size. Audio and video have a mini player with S, M and L sizes. Files without a preview can be downloaded and opened in your usual app.
 
-Left to right, though only the middle is required:
+Collist stores only one copy of identical attachments. After an entry is deleted, its file remains as long as it is referenced by another entry, a version in History or an unresolved conflict. Once the last reference is gone, Collist deletes the local copy and, on sync, the file in the folder.
 
-- **Creation date and time** — at the start of the line, `YYYY-MM-DD HH:MM:SS` or just `YYYY-MM-DD`. The date is separated from the rest of the text by a space. In a line without a date, the import moment becomes the creation date.
-- **Types** — `!type` at the start of the entry, one or more in a row: `!book !movie`. An empty type does not exist: a bare `!` is just an exclamation mark.
-- **Title** — the required part, everything after the types.
-- **Tags** — `#tag` anywhere in the line, as many as you like. An empty tag `#` is just a hash sign.
-- **Rating** — `rating:number`, the decimal part with a comma: `rating:9`, `rating:9,5`. Not a number — `rating:good` — ERROR!
-- **Due date** — `due:YYYY-MM-DD`, for example `due:2027-01-15`. Not a date — `due:tomorrow` — ERROR!
-- **Mention** — `@name`: an at sign preceded by a space or the start of the line, followed by letters and digits, at least one character.
+</details>
 
-Empty lines are skipped. A couple of subtleties so as not to be surprised: `mail@example.com` in the text is an email, not a mention, and is not an error; a line that accidentally starts with a valid date will be understood as a creation date — start such an entry with a type or a word if that is not what you meant.
+<details>
+<summary>History and conflicts</summary>
 
-A whole-file example:
+**History** keeps the last 100 actions, including edits and deletions. Find an earlier entry, select the version you need, press `Del` and choose **Restore to collection**. If the current version still exists, it remains as a separate entry. Selected versions can be permanently deleted from History. `Ctrl+Z` cannot restore them.
 
-    2026-12-19 15:30:07 !movie Arrival #sci-fi rating:9
-    !book The Master and Margarita #read rating:10
-    2026-12-01 !task Call @Alex due:2027-01-05
-    !bookmark Wikipedia https://en.wikipedia.org
-    !finance Movie ticket $15 #expenses
+**Conflicts** appear when the same entry is changed differently on two devices before they sync. You can also choose between an edited version and a deletion. Compare the versions and attachments, select the ones you want and press `Del`. You can restore multiple versions as separate entries. Versions removed from Conflicts, along with their attachments, are moved to History. If only one version remains, Collist accepts it automatically.
 
-[MIT](LICENSE) · Thanks GPT Astra · [t.me/MrAiupov](https://t.me/MrAiupov)
+</details>
+
+<details>
+<summary>Spaces, sync and appearance</summary>
+
+Click the icon showing your space name next to Collist to switch spaces. You can connect up to 10 spaces, each with its own folder, entries and lists. Each space can have a separate encryption password. Change its name, icon and icon color under **Settings → Spaces → Name and icon**. General settings let you choose a light or dark theme, one of eight accent colors, font size and language. You can pin frequently used buttons to the top bar.
+
+The support reminder stays open until you click `×`. Once dismissed, it will not appear again in this browser for at least 30 days. The cooldown is shared across all spaces.
+
+The folder contains `collist.zip` with entries, lists, history and conflicts. Attachments are stored separately in `attachments/`. On another device, Collist reads them as needed, for example when you open or download them. To share data between devices, sync the entire folder using a cloud drive or Syncthing.
+
+By default, Collist checks the folder when you enter a space, after a page reload and every 15 minutes while the space is open and unlocked. You can choose a 30-minute, hourly, daily or manual sync interval. An amber dot on the sync button means there are unsynced changes. Sync changes to the folder before [clearing browser data](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria), or they will be lost. Before switching devices, click **Sync now** and wait for the folder to reach the other device.
+
+</details>
+
+<details>
+<summary>Encryption, PIN and deleting a space</summary>
+
+You can turn age encryption on or off under **Data and encryption**. Your password protects the key for the space. When you enter the password, Collist unlocks the key in a browser background thread (Web Worker). Turning encryption off leaves unencrypted copies in the database and folder. Existing exports and older cloud versions keep their original protection settings.
+
+The space name, icon and color are visible in the space list before you sign in. Even an encrypted folder reveals the number and sizes of its files. For personal data, use a long, unique password and store it separately. A forgotten password cannot be recovered. [How to read your files with age without Collist](README-sync.md#reading-your-data-without-collist).
+
+A **PIN** of 4–8 characters works only in this browser and does not encrypt the data. You can set, change or remove it under **PIN settings**. The lock button hides the screen immediately. Automatic locking starts after 5, 15, 30 or 60 minutes of inactivity. An optional hint of up to 50 characters is visible to everyone. If both protections are enabled, enter the PIN first and then the encryption password when opening the space.
+
+Forgot your PIN? On the space selection screen, choose **Remove from list** and reconnect the same folder. This removes only the local link and PIN. Your data remains. Encrypted spaces still require the password.
+
+By default, **Delete space** only disconnects the folder. If you also select the option to delete data, **Collist permanently deletes the local database and the entire folder, including attachments**. Your cloud drive may propagate the deletion to other devices.
+
+</details>
+
+<details>
+<summary>Backups, export and bulk import</summary>
+
+**Settings → Export** saves all entries in the current space, including archived entries. To include attachments, select **Include files · ZIP**. Export encryption is configured separately for each format. You can export unencrypted files even from an encrypted space.
+
+- **JSON** preserves each entry's markup, dates, pins, completion states, lists and appearance settings. When importing, choose **Merge** to add entries to the existing ones, or **Replace all** to replace entries, lists and settings with the data from the file. To preserve History and Conflicts, copy the entire folder after syncing.
+- **TXT** stores lines in the current sort order, as with `Ctrl+C`. Pins and checkbox states are not included. For bulk entry, prepare a UTF-8 file with one entry per line and choose **Import**.
+
+```text
+2026-12-19 15:30:07 !film Arrival #sci_fi rating:9
+!book The Master and Margarita #read rating:10
+2027-01-03 !task !* Return the library book due:2027-01-15
+```
+
+When importing TXT, a date at the beginning of a line (`YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DD`) becomes the creation date. If there is no date, the import time is used. When pasting normally, the date remains part of the text. Blank lines are skipped. If a line contains a markup error, such as `rating:good` or `due:tomorrow`, Collist shows its line number and text. Fix the file and import it again. Nothing is added until the file is corrected.
+
+</details>
+
+### About the project
+
+I came across [Notational Velocity](https://notational.net/) for Mac while working on Collist. It already had tagged notes [back in 2010](https://github.com/scrod/nv/wiki/FAQ%3A-Synchronization). Both apps use a single field for searching and entering notes, and a short line in the list can stand for a much longer note. In Collist, you can attach a TXT note as well as other files, with full encryption available.
+
+The [age](https://github.com/FiloSottile/age/blob/main/LICENSE) encryption tool and the bundled [age-encryption](https://github.com/FiloSottile/typage/blob/main/LICENSE) library are distributed under the BSD-3-Clause license. `fflate`, `@noble/curves`, `@noble/ciphers`, `@noble/hashes`, `@noble/post-quantum` and `@scure/base` are distributed under the MIT license. The full license texts for the bundled libraries are included in [index.html](index.html).
+
+To shorten links without network access, Collist includes the multi-label rules from the [Public Suffix List](https://publicsuffix.org/list/public_suffix_list.dat), distributed under the [MPL 2.0](https://mozilla.org/MPL/2.0/) license.
+
+Thanks to GPT Astra for helping with development.
+
+[MIT](LICENSE) · [Donate](https://messenger.sbrf.ru/sl/paW4Lya33dla5x35m) · [t.me/MrAiupov](https://t.me/MrAiupov)
