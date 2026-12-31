@@ -10,8 +10,9 @@ Language: **English** · [Русский](README.ru.md)
 
 **Search and entry in one field.** Results appear as you type. Press `Enter` to add an entry; double-click an entry to edit it.
 
-![Collist — светлая тема](/assets/screenshot-en-light.png)
-![Collist — тёмная тема](/assets/screenshot-en-dark.png)
+| Light theme | Dark theme |
+|:---:|:---:|
+| [![Collist — Light theme](/assets/screenshot-en-light.png)](/assets/screenshot-en-light.png) | [![Collist — Dark theme](/assets/screenshot-en-dark.png)](/assets/screenshot-en-dark.png) |
 
 ### Where your collection lives
 
